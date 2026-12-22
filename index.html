@@ -315,7 +315,7 @@
             <button type="button" id="endVideoBtn" class="ctrl-btn end-btn">✕</button>
             <button type="button" id="toggleCamBtn" class="ctrl-btn">📷</button>
           </div>
-          <a id="videoExtLink" class="video-ext-link" href="#" target="_blank" rel="noopener">کردنەوەی ژوور لە بڕۆزەر (ئەگەر کامێرا نەکرایەوە)</a>
+          <a id="videoExtLink" class="video-ext-link" href="#" target="_blank" rel="noopener">کردنەوەی ژوور لە بڕۆزەر</a>
         </div>
       </div>
 
@@ -980,8 +980,6 @@
       const toggleCamBtn = document.getElementById('toggleCamBtn');
       const videoExtLink = document.getElementById('videoExtLink');
       let jitsiFrame = null;
-      let micMuted = false;
-      let camMuted = false;
 
       function makeRoomName(a, b) {
         const pair = [a || 'user1', b || 'user2']
@@ -991,49 +989,53 @@
         return 'kurdchat-' + (pair || 'room1');
       }
 
-      function buildJitsiUrl(room) {
-        return `https://meet.jit.si/${room}#config.prejoinPageEnabled=false&config.startWithAudioMuted=${micMuted}&config.startWithVideoMuted=${camMuted}`;
+      function isIOSStandalone() {
+        const ua = navigator.userAgent || '';
+        const isIOS = /iPad|iPhone|iPod/.test(ua);
+        const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+        return isIOS && isStandalone;
       }
 
       document.getElementById('startVideoBtn').addEventListener('click', () => {
         if (!active) return;
         const me = getCurrentUser();
         const room = makeRoomName(me.email || me.name, active.email || active.name);
-        micMuted = false;
-        camMuted = false;
+        const roomUrl = `https://meet.jit.si/${room}#config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false`;
+
         toggleMicBtn.classList.remove('muted');
         toggleCamBtn.classList.remove('muted');
+        videoExtLink.href = roomUrl;
+        document.getElementById('videoAvatar').textContent = active.letter;
+        document.getElementById('videoName').textContent = active.name;
+
+        if (isIOSStandalone()) {
+          document.getElementById('videoStatus').textContent = 'لە iPhoneـدا بۆ کامێرا لە بڕۆزەر دەکرێتەوە...';
+          window.open(roomUrl, '_blank', 'noopener');
+          videoModal.classList.remove('hidden');
+          return;
+        }
 
         if (!jitsiFrame) {
           jitsiFrame = document.createElement('iframe');
           jitsiFrame.allow = 'camera; microphone; fullscreen; display-capture; autoplay';
+          jitsiFrame.referrerPolicy = 'no-referrer';
           jitsiFrame.style.cssText = 'width:100%;flex:1;min-height:0;border:0;border-radius:16px;background:#000;';
           videoBox.insertBefore(jitsiFrame, videoBox.querySelector('.video-controls'));
         }
 
-        const roomUrl = buildJitsiUrl(room);
         jitsiFrame.src = roomUrl;
-        videoExtLink.href = `https://meet.jit.si/${room}`;
-        document.getElementById('videoAvatar').textContent = active.letter;
-        document.getElementById('videoName').textContent = active.name;
         document.getElementById('videoStatus').textContent = 'ژووری ڤیدیۆ کرایەوە';
         videoModal.classList.remove('hidden');
       });
 
       toggleMicBtn.addEventListener('click', () => {
-        micMuted = !micMuted;
-        toggleMicBtn.classList.toggle('muted', micMuted);
-        if (jitsiFrame && jitsiFrame.contentWindow) {
-          jitsiFrame.contentWindow.postMessage({ type: 'toggleAudio' }, '*');
-        }
+        toggleMicBtn.classList.toggle('muted');
+        document.getElementById('videoStatus').textContent = 'بۆ مایک/کامێرا دوگمەکانی ناو ژووری ڤیدیۆ بەکاربێنە';
       });
 
       toggleCamBtn.addEventListener('click', () => {
-        camMuted = !camMuted;
-        toggleCamBtn.classList.toggle('muted', camMuted);
-        if (jitsiFrame && jitsiFrame.contentWindow) {
-          jitsiFrame.contentWindow.postMessage({ type: 'toggleVideo' }, '*');
-        }
+        toggleCamBtn.classList.toggle('muted');
+        document.getElementById('videoStatus').textContent = 'بۆ مایک/کامێرا دوگمەکانی ناو ژووری ڤیدیۆ بەکاربێنە';
       });
 
       document.getElementById('endVideoBtn').addEventListener('click', () => {
