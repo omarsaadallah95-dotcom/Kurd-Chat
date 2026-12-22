@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="apple-touch-icon" href="./icon-512.png?v=36">
-  <link rel="icon" type="image/png" href="./icon-512.png?v=36">
+  <link rel="manifest" href="./manifest.json?v=37">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=37">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=37">
   <meta name="theme-color" content="#16a34a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -202,7 +202,7 @@
 
     <section id="authScreen" class="auth-screen">
       <div class="brand-box">
-        <div class="brand-logo"><img src="./icon-512.png?v=36" alt="Kurd Chat"></div>
+        <div class="brand-logo"><img src="./icon-512.png?v=37" alt="Kurd Chat"></div>
         <h1>کورد چات</h1>
         <p>چات و یەکترناسینی ڕاستەوخۆی کوردستان</p>
       </div>
@@ -1069,7 +1069,6 @@
       document.getElementById('sendChatBtn').addEventListener('click', sendMsg);
       chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
 
-      // WebRTC Direct Video Call + Timer + Camera Switch
       const videoModal = document.getElementById('videoModal');
       const localVideo = document.getElementById('localVideo');
       const remoteVideo = document.getElementById('remoteVideo');
