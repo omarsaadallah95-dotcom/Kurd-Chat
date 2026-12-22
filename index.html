@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#16a34a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="کورد چات">
-        <meta charset="UTF-8">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#16a34a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="کورد چات">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>کورد چات</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -134,8 +134,15 @@
     #chatInput { flex: 1; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(34, 197, 94, 0.3); background: #131d18; color: #fff; outline: none; }
     .send-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: #22c55e; color: #041109; font-weight: 800; cursor: pointer; }
     #profileScreen { overflow-y: auto; padding: 18px; text-align: center; }
-    .my-avatar { width: 70px; height: 70px; border-radius: 50%; background: #22c55e; color: #041109; font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+    .my-avatar { width: 76px; height: 76px; border-radius: 50%; background: #22c55e; color: #041109; font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; overflow: hidden; cursor: pointer; }
+    .my-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+    .avatar-actions { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .avatar-btn { padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.15); color: #86efac; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .avatar-btn.remove { border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.12); color: #fca5a5; }
     #profileScreen > p { font-size: 12.5px; color: #86efac; margin-bottom: 14px; }
+    .status-online { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #22c55e !important; font-weight: 600; }
+    .status-online::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    #cityFilter, #myCityInput { appearance: none; -webkit-appearance: none; padding-inline-end: 24px; }
     .video-modal { position: absolute; inset: 0; background: #050706; z-index: 50; display: flex; align-items: center; justify-content: center; }
     .video-box { height: 100%; width: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 60px 20px 40px; text-align: center; }
     .remote-avatar { width: 100px; height: 100px; border-radius: 50%; background: #22c55e; color: #041109; font-size: 38px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
@@ -223,9 +230,14 @@
         </section>
 
         <section id="profileScreen" class="screen">
-          <div class="my-avatar" id="myAvatar">ک</div>
+          <div class="my-avatar" id="myAvatar" title="وێنەی پڕۆفایل بگۆڕە">ک</div>
+          <input type="file" id="avatarFile" accept="image/*" style="display:none;">
+          <div class="avatar-actions">
+            <button type="button" id="changeAvatarBtn" class="avatar-btn">هەڵبژاردنی وێنە لە گەلەری</button>
+            <button type="button" id="removeAvatarBtn" class="avatar-btn remove">سڕینەوەی وێنە</button>
+          </div>
           <h2 id="myNameDisplay">میوان</h2>
-          <p id="myCityDisplay">هەولێر • ئۆنلاین</p>
+          <p id="myCityDisplay" class="status-online">هەولێر • ئۆنلاین</p>
           <div class="input-group">
             <label>ناوی خۆت</label>
             <input type="text" id="myNameInput">
@@ -289,6 +301,10 @@
       const nameGroup = document.getElementById('nameGroup');
       const authSubmitBtn = document.getElementById('authSubmitBtn');
       const authError = document.getElementById('authError');
+      const myAvatar = document.getElementById('myAvatar');
+      const avatarFile = document.getElementById('avatarFile');
+      const changeAvatarBtn = document.getElementById('changeAvatarBtn');
+      const removeAvatarBtn = document.getElementById('removeAvatarBtn');
 
       function getCurrentUser() {
         try {
@@ -296,6 +312,15 @@
           if (u && u.email) return u;
         } catch (e) {}
         return { name: 'عومەر', email: 'guest@kurdchat.app' };
+      }
+
+      function renderMyAvatar(name) {
+        const savedImg = getS('kurdchat_avatar');
+        if (savedImg) {
+          myAvatar.innerHTML = `<img src="${savedImg}" alt="avatar">`;
+        } else {
+          myAvatar.textContent = (name || 'ک').trim().charAt(0) || 'ک';
+        }
       }
 
       function setMode(m) {
@@ -313,7 +338,7 @@
         mainApp.classList.remove('hidden');
         document.getElementById('myNameDisplay').textContent = name;
         document.getElementById('myNameInput').value = name;
-        document.getElementById('myAvatar').textContent = name.charAt(0);
+        renderMyAvatar(name);
       }
 
       loginTab.addEventListener('click', () => setMode('login'));
@@ -355,6 +380,43 @@
         delS('kurdchat_curr');
         mainApp.classList.add('hidden');
         authScreen.classList.remove('hidden');
+      });
+
+      changeAvatarBtn.addEventListener('click', () => avatarFile.click());
+      myAvatar.addEventListener('click', () => avatarFile.click());
+
+      avatarFile.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const img = new Image();
+        const reader = new FileReader();
+        reader.onload = () => {
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const size = 320;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            const compressed = canvas.toDataURL('image/jpeg', 0.8);
+            setS('kurdchat_avatar', compressed);
+            renderMyAvatar(document.getElementById('myNameDisplay').textContent);
+            const s = document.getElementById('saveStatus');
+            s.textContent = 'وێنەی پڕۆفایل گۆڕدرا.';
+            setTimeout(() => { s.textContent = ''; }, 2000);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        avatarFile.value = '';
+      });
+
+      removeAvatarBtn.addEventListener('click', () => {
+        delS('kurdchat_avatar');
+        renderMyAvatar(document.getElementById('myNameDisplay').textContent);
       });
 
       const people = [
@@ -554,7 +616,7 @@
         const name = document.getElementById('myNameInput').value.trim() || 'هاوڕێ';
         const city = document.getElementById('myCityInput').value;
         document.getElementById('myNameDisplay').textContent = name;
-        document.getElementById('myAvatar').textContent = name.charAt(0);
+        renderMyAvatar(name);
         document.getElementById('myCityDisplay').textContent = `${city} • ئۆنلاین`;
         const s = document.getElementById('saveStatus');
         s.textContent = 'پاشەکەوت کرا.';
@@ -563,36 +625,37 @@
 
       renderStories();
       renderDeck();
+      renderMyAvatar('ک');
       try { const saved = JSON.parse(getS('kurdchat_curr')); if (saved) openApp(saved); } catch (e) {}
     })();
   </script>
-<button id="install-kurd-chat" style="display:none;position:fixed;bottom:16px;left:16px;z-index:9999;padding:10px 14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;">
-  دامەزراندنی کورد چات
-</button>
+  <button id="install-kurd-chat" style="display:none;position:fixed;bottom:16px;left:16px;z-index:9999;padding:10px 14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;">
+    دامەزراندنی کورد چات
+  </button>
 
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('install-kurd-chat');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.style.display = 'block';
     });
-  }
 
-  let deferredPrompt;
-  const installBtn = document.getElementById('install-kurd-chat');
-
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    if (installBtn) installBtn.style.display = 'block';
-  });
-
-  installBtn?.addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    installBtn.style.display = 'none';
-  });
-</script>
+    installBtn?.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+  </script>
 </body>
 </html>
