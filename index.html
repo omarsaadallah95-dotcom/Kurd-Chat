@@ -97,8 +97,9 @@
     .stories-strip::-webkit-scrollbar { display: none; }
     .story-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex-shrink: 0; }
     .story-ring { width: 48px; height: 48px; border-radius: 50%; padding: 2px; background: #22c55e; }
-    .story-inner { width: 100%; height: 100%; border-radius: 50%; background: #0d1411; color: #4ade80; display: flex; align-items: center; justify-content: center; font-weight: 700; }
-    .story-chip span { font-size: 11px; color: #d1fae5; }
+    .story-inner { width: 100%; height: 100%; border-radius: 50%; background: #0d1411; color: #4ade80; display: flex; align-items: center; justify-content: center; font-weight: 700; overflow: hidden; }
+    .story-inner img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+    .story-chip span { font-size: 11px; color: #d1fae5; max-width: 58px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-list { flex: 1; display: flex; align-items: center; justify-content: center; }
     .hero-card {
       width: 100%; height: 100%; border-radius: 22px; padding: 18px;
@@ -108,6 +109,7 @@
       border: 1px solid rgba(34, 197, 94, 0.3);
     }
     .hero-bg-letter { position: absolute; top: 14%; left: 50%; transform: translateX(-50%); font-size: 135px; font-weight: 900; color: rgba(74, 222, 128, 0.14); }
+    .hero-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.25; }
     .hero-content { position: relative; z-index: 2; }
     .hero-badge { display: inline-block; background: rgba(34, 197, 94, 0.2); color: #86efac; padding: 4px 10px; border-radius: 999px; font-size: 11px; margin-bottom: 8px; }
     .hero-name { font-size: 25px; font-weight: 800; }
@@ -121,7 +123,8 @@
     .deck-counter { text-align: center; font-size: 11.5px; color: #6ee7b7; }
     .chat-header-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #0d1411; border-bottom: 1px solid rgba(34, 197, 94, 0.2); }
     .chat-user-info { display: flex; align-items: center; gap: 10px; flex: 1; margin: 0 8px; }
-    .mini-avatar { width: 36px; height: 36px; border-radius: 50%; background: #22c55e; color: #041109; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+    .mini-avatar { width: 36px; height: 36px; border-radius: 50%; background: #22c55e; color: #041109; display: flex; align-items: center; justify-content: center; font-weight: 800; overflow: hidden; }
+    .mini-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
     .chat-user-info span { font-size: 11px; color: #4ade80; }
     .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.1); color: #fff; cursor: pointer; }
     .video-call-btn { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
@@ -288,6 +291,7 @@
     (function () {
       const sb = window.supabaseClient;
       const TABLE_NAME = 'Chat kurd';
+      const PROFILES_TABLE = 'profiles';
       const mem = {};
       const getS = k => { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } };
       const setS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } };
@@ -295,6 +299,9 @@
 
       let mode = 'login';
       let realtimeChannel = null;
+      let profilesChannel = null;
+      let remoteProfiles = [];
+
       const authScreen = document.getElementById('authScreen');
       const mainApp = document.getElementById('mainApp');
       const loginTab = document.getElementById('loginTab');
@@ -307,12 +314,32 @@
       const changeAvatarBtn = document.getElementById('changeAvatarBtn');
       const removeAvatarBtn = document.getElementById('removeAvatarBtn');
 
+      const people = [
+        { name: 'نازدار', age: 23, city: 'هەولێر', bio: 'قاوە و گەشتکردن لە کوردستان.', letter: 'ن' },
+        { name: 'ئاڤان', age: 25, city: 'سلێمانی', bio: 'مۆسیقا و خوێندنەوەی کتێب.', letter: 'ئ' },
+        { name: 'شەهلا', age: 22, city: 'دهۆک', bio: 'گفتوگۆی ڕاستگۆ و هاوڕێیەتی.', letter: 'ش' },
+        { name: 'دڵنیا', age: 24, city: 'کەرکووک', bio: 'بەدوای هاوڕێیەتییەکی پاکدا دەگەڕێم.', letter: 'د' },
+        { name: 'ڕۆژین', age: 26, city: 'هەڵەبجە', bio: 'سروشت و وێنەگرتن.', letter: 'ڕ' }
+      ];
+
+      let idx = 0, active = people[0];
+      const cityFilter = document.getElementById('cityFilter');
+      const storiesStrip = document.getElementById('storiesStrip');
+      const profileList = document.getElementById('profileList');
+      const deckCounter = document.getElementById('deckCounter');
+      const screens = document.querySelectorAll('.screen');
+      const navBtns = document.querySelectorAll('.nav-btn');
+
       function getCurrentUser() {
         try {
           const u = JSON.parse(getS('kurdchat_curr') || 'null');
           if (u && u.email) return u;
         } catch (e) {}
         return { name: 'عومەر', email: 'guest@kurdchat.app' };
+      }
+
+      function getDirectoryPeople() {
+        return remoteProfiles.length ? remoteProfiles : people;
       }
 
       function renderMyAvatar(name) {
@@ -333,6 +360,66 @@
         authSubmitBtn.textContent = m === 'signup' ? 'دروستکردنی هەژمار' : 'چوونەژوورەوە';
       }
 
+      async function upsertProfileToDb(userObj) {
+        if (!sb || !userObj || !userObj.email) return;
+        const email = userObj.email.trim().toLowerCase();
+        const name = (userObj.name || 'هاوڕێ').trim();
+        const city = document.getElementById('myCityInput')?.value || 'هەولێر';
+        const bio = document.getElementById('myBioInput')?.value?.trim() || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.';
+        const avatarUrl = getS('kurdchat_avatar') || null;
+
+        await sb.from(PROFILES_TABLE).upsert(
+          {
+            email,
+            name,
+            city,
+            bio,
+            avatar_url: avatarUrl,
+            updated_at: new Date().toISOString()
+          },
+          { onConflict: 'email' }
+        );
+      }
+
+      async function fetchProfilesFromDb() {
+        if (!sb) return;
+        const me = getCurrentUser();
+        const { data, error } = await sb
+          .from(PROFILES_TABLE)
+          .select('email, name, city, bio, avatar_url, updated_at')
+          .order('updated_at', { ascending: false });
+
+        if (error || !Array.isArray(data)) return;
+
+        remoteProfiles = data
+          .filter(p => p.email && p.email.toLowerCase() !== (me.email || '').toLowerCase())
+          .map(p => ({
+            email: p.email,
+            name: p.name || 'هاوڕێ',
+            age: 24,
+            city: p.city || 'هەولێر',
+            bio: p.bio || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.',
+            avatar_url: p.avatar_url || '',
+            letter: (p.name || 'ک').trim().charAt(0) || 'ک'
+          }));
+
+        idx = 0;
+        renderStories();
+        renderDeck();
+      }
+
+      function subscribeProfilesRealtime() {
+        if (!sb || profilesChannel) return;
+        profilesChannel = sb
+          .channel('profiles-live')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: PROFILES_TABLE },
+            () => { fetchProfilesFromDb(); }
+          )
+          .subscribe();
+      }
+
       function openApp(user) {
         const name = (user && user.name) ? user.name.trim() : 'هاوڕێ';
         authScreen.classList.add('hidden');
@@ -340,6 +427,10 @@
         document.getElementById('myNameDisplay').textContent = name;
         document.getElementById('myNameInput').value = name;
         renderMyAvatar(name);
+        upsertProfileToDb(user).then(() => {
+          fetchProfilesFromDb();
+          subscribeProfilesRealtime();
+        });
       }
 
       loginTab.addEventListener('click', () => setMode('login'));
@@ -405,6 +496,7 @@
             const compressed = canvas.toDataURL('image/jpeg', 0.8);
             setS('kurdchat_avatar', compressed);
             renderMyAvatar(document.getElementById('myNameDisplay').textContent);
+            upsertProfileToDb(getCurrentUser()).then(fetchProfilesFromDb);
             const s = document.getElementById('saveStatus');
             s.textContent = 'وێنەی پڕۆفایل گۆڕدرا.';
             setTimeout(() => { s.textContent = ''; }, 2000);
@@ -418,23 +510,8 @@
       removeAvatarBtn.addEventListener('click', () => {
         delS('kurdchat_avatar');
         renderMyAvatar(document.getElementById('myNameDisplay').textContent);
+        upsertProfileToDb(getCurrentUser()).then(fetchProfilesFromDb);
       });
-
-      const people = [
-        { name: 'نازدار', age: 23, city: 'هەولێر', bio: 'قاوە و گەشتکردن لە کوردستان.', letter: 'ن' },
-        { name: 'ئاڤان', age: 25, city: 'سلێمانی', bio: 'مۆسیقا و خوێندنەوەی کتێب.', letter: 'ئ' },
-        { name: 'شەهلا', age: 22, city: 'دهۆک', bio: 'گفتوگۆی ڕاستگۆ و هاوڕێیەتی.', letter: 'ش' },
-        { name: 'دڵنیا', age: 24, city: 'کەرکووک', bio: 'بەدوای هاوڕێیەتییەکی پاکدا دەگەڕێم.', letter: 'د' },
-        { name: 'ڕۆژین', age: 26, city: 'هەڵەبجە', bio: 'سروشت و وێنەگرتن.', letter: 'ڕ' }
-      ];
-
-      let idx = 0, active = people[0];
-      const cityFilter = document.getElementById('cityFilter');
-      const storiesStrip = document.getElementById('storiesStrip');
-      const profileList = document.getElementById('profileList');
-      const deckCounter = document.getElementById('deckCounter');
-      const screens = document.querySelectorAll('.screen');
-      const navBtns = document.querySelectorAll('.nav-btn');
 
       function showScreen(id) {
         screens.forEach(s => s.classList.remove('active'));
@@ -443,19 +520,24 @@
       }
 
       function renderStories() {
+        const list = getDirectoryPeople();
         storiesStrip.innerHTML = '';
-        people.forEach(u => {
+        list.forEach(u => {
           const d = document.createElement('div');
           d.className = 'story-chip';
-          d.innerHTML = `<div class="story-ring"><div class="story-inner">${u.letter}</div></div><span>${u.name}</span>`;
+          const avatarHtml = u.avatar_url
+            ? `<img src="${u.avatar_url}" alt="${u.name}">`
+            : u.letter;
+          d.innerHTML = `<div class="story-ring"><div class="story-inner">${avatarHtml}</div></div><span>${u.name}</span>`;
           d.addEventListener('click', () => openChat(u));
           storiesStrip.appendChild(d);
         });
       }
 
       function renderDeck() {
+        const source = getDirectoryPeople();
         const c = cityFilter.value;
-        const list = c === 'هەمووان' ? people : people.filter(u => u.city === c);
+        const list = c === 'هەمووان' ? source : source.filter(u => u.city === c);
         if (idx >= list.length) idx = 0;
         profileList.innerHTML = '';
         if (!list.length) {
@@ -465,10 +547,13 @@
         }
         const u = list[idx];
         active = u;
+        const bgHtml = u.avatar_url
+          ? `<img class="hero-bg-img" src="${u.avatar_url}" alt="${u.name}">`
+          : `<div class="hero-bg-letter">${u.letter}</div>`;
         const card = document.createElement('div');
         card.className = 'hero-card';
         card.innerHTML = `
-          <div class="hero-bg-letter">${u.letter}</div>
+          ${bgHtml}
           <div class="hero-content">
             <div class="hero-badge">● ئۆنلاین لە ${u.city}</div>
             <div class="hero-name">${u.name}، ${u.age}</div>
@@ -557,7 +642,8 @@
 
       async function openChat(u) {
         active = u;
-        document.getElementById('chatAvatar').textContent = u.letter;
+        const chatAvatar = document.getElementById('chatAvatar');
+        chatAvatar.innerHTML = u.avatar_url ? `<img src="${u.avatar_url}" alt="${u.name}">` : u.letter;
         document.getElementById('chatUserName').textContent = `${u.name} • ${u.city}`;
         showScreen('chatScreen');
         await loadMessages(u.name);
@@ -613,20 +699,30 @@
       });
       document.getElementById('endVideoBtn').addEventListener('click', () => videoModal.classList.add('hidden'));
 
-      document.getElementById('saveProfileBtn').addEventListener('click', () => {
+      document.getElementById('saveProfileBtn').addEventListener('click', async () => {
         const name = document.getElementById('myNameInput').value.trim() || 'هاوڕێ';
         const city = document.getElementById('myCityInput').value;
+        const curr = getCurrentUser();
+        const updatedUser = { ...curr, name };
+        setS('kurdchat_curr', JSON.stringify(updatedUser));
+
         document.getElementById('myNameDisplay').textContent = name;
         renderMyAvatar(name);
         document.getElementById('myCityDisplay').textContent = `${city} • ئۆنلاین`;
+
+        await upsertProfileToDb(updatedUser);
+        await fetchProfilesFromDb();
+
         const s = document.getElementById('saveStatus');
-        s.textContent = 'پاشەکەوت کرا.';
+        s.textContent = 'پاشەکەوت کرا و بڵاو بووەوە.';
         setTimeout(() => { s.textContent = ''; }, 2000);
       });
 
       renderStories();
       renderDeck();
       renderMyAvatar('ک');
+      fetchProfilesFromDb();
+      subscribeProfilesRealtime();
       try { const saved = JSON.parse(getS('kurdchat_curr')); if (saved) openApp(saved); } catch (e) {}
     })();
   </script>
