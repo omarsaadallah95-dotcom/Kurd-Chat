@@ -159,11 +159,14 @@
     .status-online::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
     #cityFilter, #myCityInput { appearance: none; -webkit-appearance: none; padding-inline-end: 24px; }
     .video-modal { position: absolute; inset: 0; background: #050706; z-index: 50; display: flex; align-items: center; justify-content: center; }
-    .video-box { height: 100%; width: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 60px 20px 40px; text-align: center; }
-    .remote-avatar { width: 100px; height: 100px; border-radius: 50%; background: #22c55e; color: #041109; font-size: 38px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
-    .video-controls { display: flex; gap: 16px; }
-    .ctrl-btn { width: 52px; height: 52px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 20px; cursor: pointer; }
+    .video-box { height: 100%; width: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 18px 14px 20px; gap: 10px; text-align: center; }
+    .video-header-mini { display: flex; align-items: center; gap: 10px; }
+    .remote-avatar { width: 42px; height: 42px; border-radius: 50%; background: #22c55e; color: #041109; font-size: 18px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .video-controls { display: flex; gap: 14px; align-items: center; }
+    .ctrl-btn { width: 50px; height: 50px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 20px; cursor: pointer; }
+    .ctrl-btn.muted { background: rgba(239, 68, 68, 0.35); }
     .end-btn { background: #ef4444; }
+    .video-ext-link { color: #86efac; font-size: 12px; text-decoration: underline; }
     .bottom-nav { display: flex; background: #0d1411; border-top: 1px solid rgba(34, 197, 94, 0.2); padding: 8px 0; }
     .nav-btn { flex: 1; background: transparent; border: 0; color: #6b7280; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font-size: 17px; }
     .nav-btn small { font-size: 11px; }
@@ -298,16 +301,19 @@
 
       <div id="videoModal" class="video-modal hidden">
         <div class="video-box">
-          <div>
+          <div class="video-header-mini">
             <div class="remote-avatar" id="videoAvatar">ک</div>
-            <h3 id="videoName">ناو</h3>
-            <p id="videoStatus">پەیوەندیکردن بە ڤیدیۆ...</p>
+            <div style="text-align:right;">
+              <h3 id="videoName">ناو</h3>
+              <p id="videoStatus" style="font-size:12px;color:#86efac;">پەیوەندیکردن بە ڤیدیۆ...</p>
+            </div>
           </div>
           <div class="video-controls">
             <button type="button" id="toggleMicBtn" class="ctrl-btn">🎤</button>
             <button type="button" id="endVideoBtn" class="ctrl-btn end-btn">✕</button>
             <button type="button" id="toggleCamBtn" class="ctrl-btn">📷</button>
           </div>
+          <a id="videoExtLink" class="video-ext-link" href="#" target="_blank" rel="noopener">کردنەوەی ژوور لە بڕۆزەر (ئەگەر کامێرا نەکرایەوە)</a>
         </div>
       </div>
 
@@ -967,13 +973,71 @@
       chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
 
       const videoModal = document.getElementById('videoModal');
+      const videoBox = videoModal.querySelector('.video-box');
+      const toggleMicBtn = document.getElementById('toggleMicBtn');
+      const toggleCamBtn = document.getElementById('toggleCamBtn');
+      const videoExtLink = document.getElementById('videoExtLink');
+      let jitsiFrame = null;
+      let micMuted = false;
+      let camMuted = false;
+
+      function makeRoomName(a, b) {
+        const pair = [a || 'user1', b || 'user2']
+          .map(s => String(s).toLowerCase().replace(/[^a-z0-9]/g, ''))
+          .sort()
+          .join('-');
+        return 'kurdchat-' + (pair || 'room1');
+      }
+
+      function buildJitsiUrl(room) {
+        return `https://meet.jit.si/${room}#config.prejoinPageEnabled=false&config.startWithAudioMuted=${micMuted}&config.startWithVideoMuted=${camMuted}`;
+      }
+
       document.getElementById('startVideoBtn').addEventListener('click', () => {
         if (!active) return;
+        const me = getCurrentUser();
+        const room = makeRoomName(me.email || me.name, active.email || active.name);
+        micMuted = false;
+        camMuted = false;
+        toggleMicBtn.classList.remove('muted');
+        toggleCamBtn.classList.remove('muted');
+
+        if (!jitsiFrame) {
+          jitsiFrame = document.createElement('iframe');
+          jitsiFrame.allow = 'camera; microphone; fullscreen; display-capture; autoplay';
+          jitsiFrame.style.cssText = 'width:100%;flex:1;min-height:0;border:0;border-radius:16px;background:#000;';
+          videoBox.insertBefore(jitsiFrame, videoBox.querySelector('.video-controls'));
+        }
+
+        const roomUrl = buildJitsiUrl(room);
+        jitsiFrame.src = roomUrl;
+        videoExtLink.href = `https://meet.jit.si/${room}`;
         document.getElementById('videoAvatar').textContent = active.letter;
         document.getElementById('videoName').textContent = active.name;
+        document.getElementById('videoStatus').textContent = 'ژووری ڤیدیۆ کرایەوە';
         videoModal.classList.remove('hidden');
       });
-      document.getElementById('endVideoBtn').addEventListener('click', () => videoModal.classList.add('hidden'));
+
+      toggleMicBtn.addEventListener('click', () => {
+        micMuted = !micMuted;
+        toggleMicBtn.classList.toggle('muted', micMuted);
+        if (jitsiFrame && jitsiFrame.contentWindow) {
+          jitsiFrame.contentWindow.postMessage({ type: 'toggleAudio' }, '*');
+        }
+      });
+
+      toggleCamBtn.addEventListener('click', () => {
+        camMuted = !camMuted;
+        toggleCamBtn.classList.toggle('muted', camMuted);
+        if (jitsiFrame && jitsiFrame.contentWindow) {
+          jitsiFrame.contentWindow.postMessage({ type: 'toggleVideo' }, '*');
+        }
+      });
+
+      document.getElementById('endVideoBtn').addEventListener('click', () => {
+        if (jitsiFrame) jitsiFrame.src = 'about:blank';
+        videoModal.classList.add('hidden');
+      });
 
       document.getElementById('saveProfileBtn').addEventListener('click', async () => {
         const name = document.getElementById('myNameInput').value.trim() || 'هاوڕێ';
