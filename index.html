@@ -2,6 +2,8 @@
 <html lang="ku" dir="rtl">
 <head>
   <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-512.png?v=36">
+  <link rel="icon" type="image/png" href="./icon-512.png?v=36">
   <meta name="theme-color" content="#16a34a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -48,12 +50,13 @@
     }
     .brand-box { text-align: center; margin-bottom: 18px; }
     .brand-logo {
-      width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 20px;
+      width: 72px; height: 72px; margin: 0 auto 10px; border-radius: 22px;
       background: linear-gradient(135deg, #22c55e, #059669);
-      color: #041109; font-size: 28px; font-weight: 900;
-      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
       box-shadow: 0 0 25px rgba(34, 197, 94, 0.45);
+      border: 2px solid rgba(34, 197, 94, 0.45);
     }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .brand-box h1 { color: #4ade80; font-size: 23px; font-weight: 800; }
     .brand-box p { color: #9ca3af; font-size: 13px; margin-top: 4px; }
     .auth-tabs {
@@ -141,12 +144,14 @@
     .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.1); color: #fff; cursor: pointer; flex-shrink: 0; }
     .video-call-btn { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); padding: 6px 12px; border-radius: 999px; cursor: pointer; flex-shrink: 0; }
     .chat-messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; -webkit-overflow-scrolling: touch; }
-    .msg { max-width: 78%; padding: 9px 13px; border-radius: 15px; font-size: 14px; word-break: break-word; }
+    .msg { position: relative; max-width: 78%; padding: 9px 13px; border-radius: 15px; font-size: 14px; word-break: break-word; }
     .msg.received { align-self: flex-start; background: #141f1a; }
     .msg.sent { align-self: flex-end; background: #22c55e; color: #041109; font-weight: 600; }
     .msg.error { align-self: center; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; font-size: 12px; }
-    .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: 4px; font-size: 10.5px; opacity: 0.85; }
+    .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 4px; font-size: 10.5px; opacity: 0.85; }
+    .msg-action { border: 0; background: transparent; color: inherit; font-size: 10.5px; cursor: pointer; opacity: 0.8; }
     .msg-tick.read { color: #0f172a; font-weight: 900; }
+    .typing-bar { padding: 0 14px 6px; font-size: 11.5px; color: #86efac; min-height: 18px; }
     .chat-input-bar { display: flex; gap: 8px; padding: 10px; background: #0d1411; border-top: 1px solid rgba(34, 197, 94, 0.2); flex-shrink: 0; }
     #chatInput { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(34, 197, 94, 0.3); background: #131d18; color: #fff; outline: none; font-size: 16px; }
     .send-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: #22c55e; color: #041109; font-weight: 800; cursor: pointer; flex-shrink: 0; }
@@ -171,7 +176,7 @@
     .incoming-actions { display: flex; gap: 6px; }
     .accept-btn { border: 0; border-radius: 999px; background: #22c55e; color: #041109; font-weight: 800; padding: 6px 12px; cursor: pointer; }
     .decline-btn { border: 0; border-radius: 999px; background: #ef4444; color: #fff; font-weight: 800; padding: 6px 12px; cursor: pointer; }
-    .video-controls { display: flex; gap: 14px; align-items: center; }
+    .video-controls { display: flex; gap: 12px; align-items: center; }
     .ctrl-btn { width: 50px; height: 50px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 20px; cursor: pointer; }
     .ctrl-btn.muted { background: rgba(239, 68, 68, 0.35); }
     .end-btn { background: #ef4444; }
@@ -197,7 +202,7 @@
 
     <section id="authScreen" class="auth-screen">
       <div class="brand-box">
-        <div class="brand-logo">ک</div>
+        <div class="brand-logo"><img src="./icon-512.png?v=36" alt="Kurd Chat"></div>
         <h1>کورد چات</h1>
         <p>چات و یەکترناسینی ڕاستەوخۆی کوردستان</p>
       </div>
@@ -280,6 +285,7 @@
             <button type="button" id="startVideoBtn" class="video-call-btn">📹 ڤیدیۆ</button>
           </div>
           <div class="chat-messages" id="chatMessages"></div>
+          <div id="typingIndicator" class="typing-bar"></div>
           <div class="chat-input-bar">
             <input type="text" id="chatInput" placeholder="نامەکەت بنووسە..." autocomplete="off">
             <button type="button" id="sendChatBtn" class="send-btn">➤</button>
@@ -332,9 +338,10 @@
             <video id="localVideo" autoplay playsinline muted></video>
           </div>
           <div class="video-controls">
-            <button type="button" id="toggleMicBtn" class="ctrl-btn">🎤</button>
-            <button type="button" id="endVideoBtn" class="ctrl-btn end-btn">✕</button>
-            <button type="button" id="toggleCamBtn" class="ctrl-btn">📷</button>
+            <button type="button" id="toggleMicBtn" class="ctrl-btn" title="مایک">🎤</button>
+            <button type="button" id="switchCamBtn" class="ctrl-btn" title="گۆڕینی کامێرا">🔄</button>
+            <button type="button" id="endVideoBtn" class="ctrl-btn end-btn" title="داخستن">✕</button>
+            <button type="button" id="toggleCamBtn" class="ctrl-btn" title="کامێرا">📷</button>
           </div>
         </div>
       </div>
@@ -369,6 +376,8 @@
       let realtimeChannel = null;
       let profilesChannel = null;
       let callSignalingChannel = null;
+      let typingChannel = null;
+      let typingTimeout = null;
       let remoteProfiles = [];
       let idx = 0;
       let active = null;
@@ -402,6 +411,7 @@
       const deckCounter = document.getElementById('deckCounter');
       const screens = document.querySelectorAll('.screen');
       const navBtns = document.querySelectorAll('.nav-btn');
+      const typingIndicator = document.getElementById('typingIndicator');
 
       function playMessageRing() {
         try {
@@ -523,6 +533,20 @@
           .subscribe();
       }
 
+      function subscribeTyping() {
+        if (!sb || typingChannel) return;
+        typingChannel = sb
+          .channel('kurdchat-typing')
+          .on('broadcast', { event: 'typing' }, ({ payload }) => {
+            const me = getCurrentUser();
+            if (!payload || !active || payload.from === me.id || payload.to !== me.id) return;
+            typingIndicator.textContent = `${payload.name || active.name} خەریکە دەنووسێت...`;
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => { typingIndicator.textContent = ''; }, 1800);
+          })
+          .subscribe();
+      }
+
       function openApp(user) {
         const name = (user && user.name) ? user.name.trim() : 'هاوڕێ';
         authScreen.classList.add('hidden');
@@ -537,6 +561,7 @@
           fetchProfilesFromDb();
           subscribeProfilesRealtime();
           subscribeCallSignaling(user.id);
+          subscribeTyping();
         });
       }
 
@@ -809,9 +834,10 @@
         tick.classList.toggle('read', Boolean(isRead));
       }
 
-      function addMsg(t, type, isRead = false, createdAt = null) {
+      function addMsg(t, type, isRead = false, createdAt = null, msgId = null) {
         const d = document.createElement('div');
         d.className = `msg ${type}`;
+        if (msgId != null) d.dataset.msgId = String(msgId);
         const textNode = document.createElement('div');
         textNode.textContent = t;
         d.appendChild(textNode);
@@ -819,6 +845,30 @@
         if (type === 'sent' || type === 'received') {
           const meta = document.createElement('div');
           meta.className = 'msg-meta';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'msg-action';
+          copyBtn.textContent = 'کۆپی';
+          copyBtn.addEventListener('click', () => {
+            navigator.clipboard?.writeText(t).catch(() => {});
+            copyBtn.textContent = 'کۆپی کرا';
+            setTimeout(() => { copyBtn.textContent = 'کۆپی'; }, 1000);
+          });
+          meta.appendChild(copyBtn);
+
+          if (type === 'sent' && msgId != null && sb) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'msg-action';
+            delBtn.textContent = 'سڕینەوە';
+            delBtn.addEventListener('click', async () => {
+              const { error } = await sb.from(TABLE_NAME).delete().eq('id', msgId);
+              if (!error) d.remove();
+            });
+            meta.appendChild(delBtn);
+          }
+
           const timeText = createdAt
             ? new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -875,10 +925,10 @@
                 el => el.dataset.msgId === String(m.id)
               );
               if (!exists) {
-                const el = addMsg(m.body, type, Boolean(m.is_read), m.created_at);
-                if (m.id != null) el.dataset.msgId = String(m.id);
+                addMsg(m.body, type, Boolean(m.is_read), m.created_at, m.id);
               }
               if (type === 'received') {
+                typingIndicator.textContent = '';
                 playMessageRing();
                 if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
                   new Notification('کورد چات', { body: `${m.sender_email || 'هاوڕێ'}: ${m.body}` });
@@ -901,11 +951,24 @@
               if (el) setMsgReadState(el, Boolean(m.is_read));
             }
           )
+          .on(
+            'postgres_changes',
+            { event: 'DELETE', schema: 'public', table: TABLE_NAME },
+            payload => {
+              const oldRow = payload.old;
+              if (!oldRow || oldRow.id == null) return;
+              const el = [...chatMessages.querySelectorAll('.msg')].find(
+                node => node.dataset.msgId === String(oldRow.id)
+              );
+              if (el) el.remove();
+            }
+          )
           .subscribe();
       }
 
       async function loadMessages(receiverName) {
         chatMessages.innerHTML = '';
+        typingIndicator.textContent = '';
         if (!sb) {
           chatOnlineStatus.textContent = 'بێ پەیوەندی';
           return;
@@ -930,8 +993,7 @@
         );
         filtered.forEach(m => {
           const type = m.sender_email === me.email ? 'sent' : 'received';
-          const el = addMsg(m.body, type, Boolean(m.is_read), m.created_at);
-          if (m.id != null) el.dataset.msgId = String(m.id);
+          addMsg(m.body, type, Boolean(m.is_read), m.created_at, m.id);
         });
         if (active?.email && me.name) {
           await markMessagesRead(active.email, me.name);
@@ -975,11 +1037,21 @@
             return;
           }
           if (data && data.id != null) {
-            optimisticEl.dataset.msgId = String(data.id);
-            setMsgReadState(optimisticEl, Boolean(data.is_read));
+            optimisticEl.remove();
+            addMsg(data.body, 'sent', Boolean(data.is_read), data.created_at, data.id);
           }
         }
       }
+
+      chatInput.addEventListener('input', () => {
+        if (!typingChannel || !active?.id) return;
+        const me = getCurrentUser();
+        typingChannel.send({
+          type: 'broadcast',
+          event: 'typing',
+          payload: { from: me.id, to: active.id, name: me.name }
+        }).catch(() => {});
+      });
 
       cityFilter.addEventListener('change', () => { idx = 0; renderDeck(); });
       navBtns.forEach(b => b.addEventListener('click', () => {
@@ -997,13 +1069,14 @@
       document.getElementById('sendChatBtn').addEventListener('click', sendMsg);
       chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
 
-      // WebRTC Direct Video Call (No Jitsi)
+      // WebRTC Direct Video Call + Timer + Camera Switch
       const videoModal = document.getElementById('videoModal');
       const localVideo = document.getElementById('localVideo');
       const remoteVideo = document.getElementById('remoteVideo');
       const videoStatus = document.getElementById('videoStatus');
       const toggleMicBtn = document.getElementById('toggleMicBtn');
       const toggleCamBtn = document.getElementById('toggleCamBtn');
+      const switchCamBtn = document.getElementById('switchCamBtn');
       const incomingCallBanner = document.getElementById('incomingCallBanner');
       const incomingCallerName = document.getElementById('incomingCallerName');
       const acceptCallBtn = document.getElementById('acceptCallBtn');
@@ -1022,6 +1095,27 @@
       let pendingOffer = null;
       let micMuted = false;
       let camMuted = false;
+      let callTimerInterval = null;
+      let callSeconds = 0;
+
+      function startCallTimer() {
+        stopCallTimer();
+        callSeconds = 0;
+        callTimerInterval = setInterval(() => {
+          callSeconds += 1;
+          const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+          const s = String(callSeconds % 60).padStart(2, '0');
+          videoStatus.textContent = `پەیوەندی چالاکە • ${m}:${s}`;
+        }, 1000);
+      }
+
+      function stopCallTimer() {
+        if (callTimerInterval) {
+          clearInterval(callTimerInterval);
+          callTimerInterval = null;
+        }
+        callSeconds = 0;
+      }
 
       async function sendSignal(targetUserId, payload) {
         if (!sb || !callSignalingChannel || !targetUserId) return;
@@ -1053,7 +1147,7 @@
         }
         pc.ontrack = (event) => {
           remoteVideo.srcObject = event.streams[0];
-          videoStatus.textContent = 'پەیوەندی بەسترا • دەنگ و وێنە چالاکە';
+          startCallTimer();
         };
         pc.onicecandidate = (event) => {
           if (event.candidate) {
@@ -1062,6 +1156,7 @@
         };
         pc.onconnectionstatechange = () => {
           if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+            stopCallTimer();
             videoStatus.textContent = 'پەیوەندی پچڕا';
           }
         };
@@ -1090,7 +1185,7 @@
               playMessageRing();
             } else if (payload.type === 'answer' && peerConnection) {
               await peerConnection.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-              videoStatus.textContent = 'وەڵام درایەوە • دەنگ و وێنە دەست پێ دەکات...';
+              startCallTimer();
             } else if (payload.type === 'ice' && peerConnection && payload.candidate) {
               try {
                 await peerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate));
@@ -1170,7 +1265,30 @@
         toggleCamBtn.classList.toggle('muted', camMuted);
       });
 
+      switchCamBtn.addEventListener('click', async () => {
+        if (!localStream || !navigator.mediaDevices?.getUserMedia) return;
+        const currentTrack = localStream.getVideoTracks()[0];
+        const currentFacing = currentTrack?.getSettings?.().facingMode;
+        const nextFacing = currentFacing === 'environment' ? 'user' : 'environment';
+        try {
+          const newStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: nextFacing }, audio: false });
+          const newVideoTrack = newStream.getVideoTracks()[0];
+          if (peerConnection) {
+            const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+            if (sender) await sender.replaceTrack(newVideoTrack);
+          }
+          if (currentTrack) {
+            localStream.removeTrack(currentTrack);
+            currentTrack.stop();
+          }
+          localStream.addTrack(newVideoTrack);
+          localVideo.srcObject = localStream;
+          localVideo.style.transform = nextFacing === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
+        } catch (e) {}
+      });
+
       function endCall(notifyPeer = true) {
+        stopCallTimer();
         if (notifyPeer && callPeerId) {
           sendSignal(callPeerId, { type: 'hangup' });
         }
