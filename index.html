@@ -298,10 +298,9 @@
       const setS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } };
       const delS = k => { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } };
 
-      // پاککردنەوەی هەر داتایەکی کۆن/فەیک لەناو localStorage یەک جار
-      if (!getS('kurdchat_profiles_migrated_v1')) {
+      if (!getS('kurdchat_profiles_migrated_v2')) {
         delS('kurdchat_users');
-        setS('kurdchat_profiles_migrated_v1', '1');
+        setS('kurdchat_profiles_migrated_v2', '1');
       }
 
       let mode = 'login';
@@ -333,9 +332,9 @@
       function getCurrentUser() {
         try {
           const u = JSON.parse(getS('kurdchat_curr') || 'null');
-          if (u && u.email) return u;
+          if (u && u.id && u.email) return u;
         } catch (e) {}
-        return { name: 'میوان', email: '' };
+        return { id: '', name: 'میوان', email: '' };
       }
 
       function renderMyAvatar(name) {
@@ -357,8 +356,9 @@
       }
 
       async function upsertProfileToDb(userObj) {
-        if (!sb || !userObj || !userObj.email) return { error: null };
-        const email = userObj.email.trim().toLowerCase();
+        if (!sb || !userObj || !userObj.id) return { error: null };
+        const id = userObj.id;
+        const email = (userObj.email || '').trim().toLowerCase();
         const name = (userObj.name || 'هاوڕێ').trim();
         const city = document.getElementById('myCityInput')?.value || 'هەولێر';
         const bio = document.getElementById('myBioInput')?.value?.trim() || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.';
@@ -366,14 +366,16 @@
 
         const { error } = await sb.from(PROFILES_TABLE).upsert(
           {
+            id,
             email,
+            username: email ? email.split('@')[0] : name,
             name,
             city,
             bio,
             avatar_url: avatarUrl,
             updated_at: new Date().toISOString()
           },
-          { onConflict: 'email' }
+          { onConflict: 'id' }
         );
         return { error };
       }
@@ -383,7 +385,7 @@
         const me = getCurrentUser();
         const { data, error } = await sb
           .from(PROFILES_TABLE)
-          .select('email, name, city, bio, avatar_url, updated_at')
+          .select('id, email, name, city, bio, avatar_url, updated_at')
           .order('updated_at', { ascending: false });
 
         if (error || !Array.isArray(data)) {
@@ -393,11 +395,12 @@
           return;
         }
 
-        const myEmail = (me.email || '').trim().toLowerCase();
+        const myId = me.id || '';
         remoteProfiles = data
-          .filter(p => p.email && p.email.trim().toLowerCase() !== myEmail)
+          .filter(p => p.id && p.id !== myId)
           .map(p => ({
-            email: p.email.trim().toLowerCase(),
+            id: p.id,
+            email: (p.email || '').trim().toLowerCase(),
             name: p.name || 'هاوڕێ',
             city: p.city || 'هەولێر',
             bio: p.bio || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.',
@@ -406,7 +409,7 @@
           }));
 
         if (idx >= remoteProfiles.length) idx = 0;
-        if (active && !remoteProfiles.some(p => p.email === active.email)) {
+        if (active && !remoteProfiles.some(p => p.id === active.id)) {
           active = remoteProfiles[0] || null;
         }
 
@@ -452,43 +455,59 @@
           authError.textContent = 'تکایە هەموو خانەکان پڕ بکەرەوە.';
           return;
         }
+        if (!sb) {
+          authError.textContent = 'پەیوەندی بە Supabase نییە.';
+          return;
+        }
 
         if (mode === 'signup') {
-          const u = { name, email };
-          setS('kurdchat_curr', JSON.stringify(u));
-          const { error } = await upsertProfileToDb(u);
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { data: { name } }
+          });
           if (error) {
-            authError.textContent = 'هەڵە لە تۆمارکردنی هەژمار لە داتابەیس: ' + error.message;
+            authError.textContent = 'هەڵە لە دروستکردنی هەژمار: ' + error.message;
             return;
           }
-          openApp(u);
+          const userId = data.user?.id;
+          if (userId && data.session) {
+            const u = { id: userId, name, email };
+            setS('kurdchat_curr', JSON.stringify(u));
+            const { error: pErr } = await upsertProfileToDb(u);
+            if (pErr) {
+              authError.textContent = 'هەڵە لە پڕۆفایل: ' + pErr.message;
+              return;
+            }
+            openApp(u);
+          } else {
+            authError.textContent = 'هەژمار دروست کرا؛ ئیمەیڵەکەت پشتڕاست بکەرەوە و پاشان بچۆ ژوورەوە.';
+          }
         } else {
-          // پشکنینی هەژمار لە خشتەی profilesـی Supabase
-          let foundProfile = null;
-          if (sb) {
-            const { data } = await sb
-              .from(PROFILES_TABLE)
-              .select('email, name, city, bio, avatar_url')
-              .eq('email', email)
-              .maybeSingle();
-            foundProfile = data || null;
-          }
-
-          if (!foundProfile) {
-            authError.textContent = 'ئەم هەژمارە لە داتابەیس نەدۆزرایەوە؛ سەرەتا هەژماری نوێ دروست بکە.';
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) {
+            authError.textContent = 'ئیمەیڵ یان پاسۆرد هەڵەیە.';
             return;
           }
+          const userId = data.user.id;
+          const { data: prof } = await sb
+            .from(PROFILES_TABLE)
+            .select('id, email, name, city, bio, avatar_url')
+            .eq('id', userId)
+            .maybeSingle();
 
-          const u = { name: foundProfile.name || email.split('@')[0], email };
+          const displayName = prof?.name || data.user.user_metadata?.name || email.split('@')[0];
+          const u = { id: userId, name: displayName, email };
           setS('kurdchat_curr', JSON.stringify(u));
-          if (foundProfile.city) document.getElementById('myCityInput').value = foundProfile.city;
-          if (foundProfile.bio) document.getElementById('myBioInput').value = foundProfile.bio;
-          if (foundProfile.avatar_url) setS('kurdchat_avatar', foundProfile.avatar_url);
+          if (prof?.city) document.getElementById('myCityInput').value = prof.city;
+          if (prof?.bio) document.getElementById('myBioInput').value = prof.bio;
+          if (prof?.avatar_url) setS('kurdchat_avatar', prof.avatar_url);
           openApp(u);
         }
       });
 
-      document.getElementById('logoutBtn').addEventListener('click', () => {
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
         delS('kurdchat_curr');
         active = null;
         mainApp.classList.add('hidden');
@@ -752,7 +771,31 @@
       renderMyAvatar('ک');
       fetchProfilesFromDb();
       subscribeProfilesRealtime();
-      try { const saved = JSON.parse(getS('kurdchat_curr')); if (saved && saved.email) openApp(saved); } catch (e) {}
+
+      (async () => {
+        if (sb) {
+          const { data } = await sb.auth.getSession();
+          const sessUser = data?.session?.user;
+          if (sessUser) {
+            const { data: prof } = await sb
+              .from(PROFILES_TABLE)
+              .select('id, email, name, city, bio, avatar_url')
+              .eq('id', sessUser.id)
+              .maybeSingle();
+            const u = {
+              id: sessUser.id,
+              name: prof?.name || sessUser.user_metadata?.name || sessUser.email.split('@')[0],
+              email: sessUser.email
+            };
+            setS('kurdchat_curr', JSON.stringify(u));
+            if (prof?.city) document.getElementById('myCityInput').value = prof.city;
+            if (prof?.bio) document.getElementById('myBioInput').value = prof.bio;
+            if (prof?.avatar_url) setS('kurdchat_avatar', prof.avatar_url);
+            openApp(u);
+            return;
+          }
+        }
+      })();
     })();
   </script>
   <button id="install-kurd-chat" style="display:none;position:fixed;bottom:16px;left:16px;z-index:9999;padding:10px 14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;">
