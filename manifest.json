@@ -2,7 +2,7 @@
   "name": "کورد چات",
   "short_name": "کورد چات",
   "description": "چات و یەکترناسینی ڕاستەوخۆی کوردستان",
-  "start_url": "./?v=36",
+  "start_url": "./?v=37",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -12,13 +12,13 @@
   "lang": "ku",
   "icons": [
     {
-      "src": "./icon-512.png?v=36",
+      "src": "./icon-512.png?v=37",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png?v=36",
+      "src": "./icon-512.png?v=37",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
