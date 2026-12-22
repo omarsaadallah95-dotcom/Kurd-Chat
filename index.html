@@ -187,7 +187,7 @@
       </div>
       <div class="input-group">
         <label>ئیمەیڵ</label>
-        <input type="email" id="authEmail" placeholder="example@gmail.com">
+        <input type="email" id="authEmail" placeholder="example@gmail.com" autocapitalize="none" autocorrect="off">
       </div>
       <div class="input-group">
         <label>پاسۆرد</label>
@@ -201,7 +201,7 @@
       <div id="resetBox" class="reset-box hidden">
         <div class="input-group" style="margin-bottom:8px;">
           <label>ئیمەیڵ بۆ ناردنی لینکی گۆڕینی پاسۆرد</label>
-          <input type="email" id="resetEmail" placeholder="example@gmail.com">
+          <input type="email" id="resetEmail" placeholder="example@gmail.com" autocapitalize="none" autocorrect="off">
         </div>
         <button type="button" id="sendResetBtn" class="auth-submit-btn" style="padding:9px;font-size:13px;">ناردنی لینک</button>
         <div id="resetStatus" class="status-text"></div>
@@ -327,6 +327,9 @@
       const setS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } };
       const delS = k => { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } };
 
+      const normalizeEmail = val => (val || '').replace(/[\u200B-\u200D\uFEFF\s]+/g, '').toLowerCase();
+      const isValidEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+
       if (!getS('kurdchat_profiles_migrated_v2')) {
         delS('kurdchat_users');
         setS('kurdchat_profiles_migrated_v2', '1');
@@ -372,7 +375,7 @@
       function getCurrentUser() {
         try {
           const u = JSON.parse(getS('kurdchat_curr') || 'null');
-          if (u && u.id && u.email) return u;
+          if (u && u.id) return u;
         } catch (e) {}
         return { id: '', name: 'میوان', email: '' };
       }
@@ -398,7 +401,7 @@
       async function upsertProfileToDb(userObj) {
         if (!sb || !userObj || !userObj.id) return { error: null };
         const id = userObj.id;
-        const email = (userObj.email || '').trim().toLowerCase();
+        const email = normalizeEmail(userObj.email);
         const name = (userObj.name || 'هاوڕێ').trim();
         const city = document.getElementById('myCityInput')?.value || 'هەولێر';
         const bio = document.getElementById('myBioInput')?.value?.trim() || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.';
@@ -440,7 +443,7 @@
           .filter(p => p.id && p.id !== myId)
           .map(p => ({
             id: p.id,
-            email: (p.email || '').trim().toLowerCase(),
+            email: normalizeEmail(p.email),
             name: p.name || 'هاوڕێ',
             city: p.city || 'هەولێر',
             bio: p.bio || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.',
@@ -482,23 +485,47 @@
         });
       }
 
+      async function syncAuthSessionToApp(session) {
+        const sessUser = session?.user;
+        if (!sessUser || !sb) return;
+        const { data: prof } = await sb
+          .from(PROFILES_TABLE)
+          .select('id, email, name, city, bio, avatar_url')
+          .eq('id', sessUser.id)
+          .maybeSingle();
+
+        const email = normalizeEmail(sessUser.email);
+        const metaName =
+          sessUser.user_metadata?.full_name ||
+          sessUser.user_metadata?.name ||
+          (email ? email.split('@')[0] : 'هاوڕێ');
+
+        const u = { id: sessUser.id, name: prof?.name || metaName, email };
+        setS('kurdchat_curr', JSON.stringify(u));
+        if (prof?.city) document.getElementById('myCityInput').value = prof.city;
+        if (prof?.bio) document.getElementById('myBioInput').value = prof.bio;
+        if (prof?.avatar_url) setS('kurdchat_avatar', prof.avatar_url);
+        openApp(u);
+      }
+
       loginTab.addEventListener('click', () => setMode('login'));
       signupTab.addEventListener('click', () => setMode('signup'));
 
       forgotBtn.addEventListener('click', () => {
         resetBox.classList.toggle('hidden');
-        const currentEmail = document.getElementById('authEmail').value.trim();
+        const currentEmail = normalizeEmail(document.getElementById('authEmail').value);
         if (currentEmail && !resetEmail.value) resetEmail.value = currentEmail;
         resetStatus.textContent = '';
       });
 
       sendResetBtn.addEventListener('click', async () => {
-        const email = (resetEmail.value || document.getElementById('authEmail').value || '').trim().toLowerCase();
+        const email = normalizeEmail(resetEmail.value || document.getElementById('authEmail').value);
+        resetEmail.value = email;
         resetStatus.style.color = '#4ade80';
         resetStatus.textContent = '';
-        if (!email) {
+        if (!isValidEmail(email)) {
           resetStatus.style.color = '#f87171';
-          resetStatus.textContent = 'تکایە ئیمەیڵەکەت بنووسە.';
+          resetStatus.textContent = 'تکایە ئیمەیڵێکی دروست بنووسە (بێ بۆشایی).';
           return;
         }
         if (!sb) {
@@ -540,22 +567,32 @@
         }, 1500);
       });
 
-      sb?.auth.onAuthStateChange((event) => {
+      sb?.auth.onAuthStateChange((event, session) => {
         if (event === 'PASSWORD_RECOVERY') {
           authScreen.classList.remove('hidden');
           mainApp.classList.add('hidden');
           recoveryBox.classList.remove('hidden');
+          return;
+        }
+        if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session) {
+          syncAuthSessionToApp(session);
         }
       });
 
       authSubmitBtn.addEventListener('click', async () => {
         const name = document.getElementById('authName').value.trim();
-        const email = document.getElementById('authEmail').value.trim().toLowerCase();
+        const emailInput = document.getElementById('authEmail');
+        const email = normalizeEmail(emailInput.value);
+        emailInput.value = email;
         const password = document.getElementById('authPassword').value.trim();
         authError.textContent = '';
 
         if (!email || !password || (mode === 'signup' && !name)) {
           authError.textContent = 'تکایە هەموو خانەکان پڕ بکەرەوە.';
+          return;
+        }
+        if (!isValidEmail(email)) {
+          authError.textContent = 'شێوازی ئیمەیڵ دروست نییە؛ بێ بۆشایی بنووسە.';
           return;
         }
         if (!sb) {
@@ -592,20 +629,7 @@
             authError.textContent = 'ئیمەیڵ یان پاسۆرد هەڵەیە.';
             return;
           }
-          const userId = data.user.id;
-          const { data: prof } = await sb
-            .from(PROFILES_TABLE)
-            .select('id, email, name, city, bio, avatar_url')
-            .eq('id', userId)
-            .maybeSingle();
-
-          const displayName = prof?.name || data.user.user_metadata?.name || email.split('@')[0];
-          const u = { id: userId, name: displayName, email };
-          setS('kurdchat_curr', JSON.stringify(u));
-          if (prof?.city) document.getElementById('myCityInput').value = prof.city;
-          if (prof?.bio) document.getElementById('myBioInput').value = prof.bio;
-          if (prof?.avatar_url) setS('kurdchat_avatar', prof.avatar_url);
-          openApp(u);
+          await syncAuthSessionToApp(data.session);
         }
       });
 
@@ -878,24 +902,8 @@
       (async () => {
         if (sb) {
           const { data } = await sb.auth.getSession();
-          const sessUser = data?.session?.user;
-          if (sessUser) {
-            const { data: prof } = await sb
-              .from(PROFILES_TABLE)
-              .select('id, email, name, city, bio, avatar_url')
-              .eq('id', sessUser.id)
-              .maybeSingle();
-            const u = {
-              id: sessUser.id,
-              name: prof?.name || sessUser.user_metadata?.name || sessUser.email.split('@')[0],
-              email: sessUser.email
-            };
-            setS('kurdchat_curr', JSON.stringify(u));
-            if (prof?.city) document.getElementById('myCityInput').value = prof.city;
-            if (prof?.bio) document.getElementById('myBioInput').value = prof.bio;
-            if (prof?.avatar_url) setS('kurdchat_avatar', prof.avatar_url);
-            openApp(u);
-            return;
+          if (data?.session) {
+            await syncAuthSessionToApp(data.session);
           }
         }
       })();
