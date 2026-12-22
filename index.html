@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <link rel="manifest" href="./manifest.json?v=38">
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=38">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=38">
+  <link rel="manifest" href="./manifest.json?v=39">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=39">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=39">
   <meta name="theme-color" content="#16a34a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -203,7 +203,7 @@
 
     <section id="authScreen" class="auth-screen">
       <div class="brand-box">
-        <div class="brand-logo"><img src="./icon-512.png?v=38" alt="Kurd Chat"></div>
+        <div class="brand-logo"><img src="./icon-512.png?v=39" alt="Kurd Chat"></div>
         <h1>کورد چات</h1>
         <p>چات و یەکترناسینی ڕاستەوخۆی کوردستان</p>
       </div>
@@ -385,6 +385,7 @@
       let active = null;
       let appOpenedOnce = false;
       let ringInterval = null;
+      let ringRetryTimer = null;
 
       const authScreen = document.getElementById('authScreen');
       const mainApp = document.getElementById('mainApp');
@@ -1143,6 +1144,7 @@
       let localStream = null;
       let callPeerId = null;
       let pendingOffer = null;
+      let pendingIceCandidates = [];
       let micMuted = false;
       let camMuted = false;
       let callTimerInterval = null;
@@ -1167,13 +1169,46 @@
         callSeconds = 0;
       }
 
+      function clearRingRetry() {
+        if (ringRetryTimer) {
+          clearInterval(ringRetryTimer);
+          ringRetryTimer = null;
+        }
+      }
+
       async function sendSignal(targetUserId, payload) {
-        if (!sb || !callSignalingChannel || !targetUserId) return;
-        await callSignalingChannel.send({
+        if (!sb || !targetUserId) return;
+        const me = getCurrentUser();
+        const ch = sb.channel(`webrtc-${targetUserId}`, {
+          config: { broadcast: { ack: true } }
+        });
+
+        await new Promise((resolve) => {
+          let settled = false;
+          const done = () => {
+            if (!settled) {
+              settled = true;
+              resolve();
+            }
+          };
+          const timer = setTimeout(done, 1500);
+          ch.subscribe((status) => {
+            if (status === 'SUBSCRIBED') {
+              clearTimeout(timer);
+              done();
+            }
+          });
+        });
+
+        await ch.send({
           type: 'broadcast',
           event: 'webrtc-signal',
-          payload: { to: targetUserId, from: getCurrentUser().id, ...payload }
+          payload: { to: targetUserId, from: me.id, ...payload }
         });
+
+        setTimeout(() => {
+          sb.removeChannel(ch);
+        }, 1200);
       }
 
       async function ensureLocalMedia() {
@@ -1183,7 +1218,17 @@
           audio: true
         });
         localVideo.srcObject = localStream;
+        await localVideo.play().catch(() => {});
         return localStream;
+      }
+
+      async function flushPendingIce(pc) {
+        if (!pc || !pc.remoteDescription || !pendingIceCandidates.length) return;
+        const queue = [...pendingIceCandidates];
+        pendingIceCandidates = [];
+        for (const c of queue) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
+        }
       }
 
       function createPeerConnection(targetUserId) {
@@ -1195,8 +1240,9 @@
         if (localStream) {
           localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
         }
-        pc.ontrack = (event) => {
+        pc.ontrack = async (event) => {
           remoteVideo.srcObject = event.streams[0];
+          await remoteVideo.play().catch(() => {});
           startCallTimer();
         };
         pc.onicecandidate = (event) => {
@@ -1205,7 +1251,9 @@
           }
         };
         pc.onconnectionstatechange = () => {
-          if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+          if (pc.connectionState === 'connected') {
+            startCallTimer();
+          } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
             stopCallTimer();
             videoStatus.textContent = 'پەیوەندی پچڕا';
           }
@@ -1220,27 +1268,41 @@
           sb.removeChannel(callSignalingChannel);
           callSignalingChannel = null;
         }
-        callSignalingChannel = sb.channel(`webrtc-${myUserId}`);
+        callSignalingChannel = sb.channel(`webrtc-${myUserId}`, {
+          config: { broadcast: { ack: true } }
+        });
         callSignalingChannel
           .on('broadcast', { event: 'webrtc-signal' }, async ({ payload }) => {
             if (!payload || payload.to !== myUserId) return;
             const fromId = payload.from;
 
             if (payload.type === 'offer') {
-              const caller = remoteProfiles.find(p => p.id === fromId) || { id: fromId, name: payload.fromName || 'هاوڕێ', letter: 'ک' };
+              if (callPeerId && callPeerId !== fromId && peerConnection) return;
+              const caller = remoteProfiles.find(p => p.id === fromId) || {
+                id: fromId,
+                name: payload.fromName || 'هاوڕێ',
+                letter: (payload.fromName || 'ک').trim().charAt(0) || 'ک'
+              };
+              const isNewCall = !pendingOffer && !peerConnection;
               callPeerId = fromId;
               pendingOffer = payload.sdp;
               incomingCallerName.textContent = caller.name;
               incomingCallBanner.classList.remove('hidden');
-              startIncomingRingTone();
+              if (isNewCall) startIncomingRingTone();
             } else if (payload.type === 'answer' && peerConnection) {
+              clearRingRetry();
               stopIncomingRingTone();
-              await peerConnection.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-              startCallTimer();
-            } else if (payload.type === 'ice' && peerConnection && payload.candidate) {
-              try {
-                await peerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate));
-              } catch (e) {}
+              if (!peerConnection.currentRemoteDescription) {
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+                await flushPendingIce(peerConnection);
+                videoStatus.textContent = 'بەسترا...';
+              }
+            } else if (payload.type === 'ice' && payload.candidate) {
+              if (peerConnection && peerConnection.remoteDescription) {
+                try { await peerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch (e) {}
+              } else {
+                pendingIceCandidates.push(payload.candidate);
+              }
             } else if (payload.type === 'hangup' || payload.type === 'decline') {
               endCall(false);
             }
@@ -1252,6 +1314,7 @@
         if (!active || !active.id) return;
         const me = getCurrentUser();
         callPeerId = active.id;
+        pendingIceCandidates = [];
         micMuted = false;
         camMuted = false;
         toggleMicBtn.classList.remove('muted');
@@ -1266,7 +1329,16 @@
           const pc = createPeerConnection(callPeerId);
           const offer = await pc.createOffer();
           await pc.setLocalDescription(offer);
-          await sendSignal(callPeerId, { type: 'offer', sdp: offer, fromName: me.name });
+          const sendOffer = () => sendSignal(callPeerId, { type: 'offer', sdp: offer, fromName: me.name });
+          await sendOffer();
+          clearRingRetry();
+          ringRetryTimer = setInterval(() => {
+            if (peerConnection && !peerConnection.currentRemoteDescription && callPeerId) {
+              sendOffer().catch(() => {});
+            } else {
+              clearRingRetry();
+            }
+          }, 3000);
           videoStatus.textContent = 'زەنگ لێ دەدات بۆ بەرامبەر...';
         } catch (err) {
           videoStatus.textContent = 'کامێرا یان مایک نەکرایەوە: ' + (err.message || 'مۆڵەت بدە');
@@ -1275,6 +1347,7 @@
 
       acceptCallBtn.addEventListener('click', async () => {
         stopIncomingRingTone();
+        clearRingRetry();
         incomingCallBanner.classList.add('hidden');
         if (!callPeerId || !pendingOffer) return;
         const caller = remoteProfiles.find(p => p.id === callPeerId) || { name: 'هاوڕێ', letter: 'ک' };
@@ -1287,10 +1360,12 @@
           await ensureLocalMedia();
           const pc = createPeerConnection(callPeerId);
           await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer));
+          await flushPendingIce(pc);
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
           await sendSignal(callPeerId, { type: 'answer', sdp: answer });
           pendingOffer = null;
+          videoStatus.textContent = 'بەسترا...';
         } catch (err) {
           videoStatus.textContent = 'هەڵە لە وەڵامدانەوە: ' + (err.message || '');
         }
@@ -1298,9 +1373,11 @@
 
       declineCallBtn.addEventListener('click', () => {
         stopIncomingRingTone();
+        clearRingRetry();
         incomingCallBanner.classList.add('hidden');
         if (callPeerId) sendSignal(callPeerId, { type: 'decline' });
         pendingOffer = null;
+        pendingIceCandidates = [];
         callPeerId = null;
       });
 
@@ -1336,12 +1413,14 @@
           }
           localStream.addTrack(newVideoTrack);
           localVideo.srcObject = localStream;
+          await localVideo.play().catch(() => {});
           localVideo.style.transform = nextFacing === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
         } catch (e) {}
       });
 
       function endCall(notifyPeer = true) {
         stopIncomingRingTone();
+        clearRingRetry();
         stopCallTimer();
         if (notifyPeer && callPeerId) {
           sendSignal(callPeerId, { type: 'hangup' });
@@ -1357,6 +1436,7 @@
         localVideo.srcObject = null;
         remoteVideo.srcObject = null;
         pendingOffer = null;
+        pendingIceCandidates = [];
         callPeerId = null;
         incomingCallBanner.classList.add('hidden');
         videoModal.classList.add('hidden');
@@ -1406,7 +1486,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=38').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=39').catch(() => {});
       });
     }
 
