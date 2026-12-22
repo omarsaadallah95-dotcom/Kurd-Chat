@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <link rel="manifest" href="./manifest.json?v=41">
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=41">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=41">
+  <link rel="manifest" href="./manifest.json?v=42">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=42">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=42">
   <meta name="theme-color" content="#16a34a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -172,10 +172,76 @@
     .webrtc-stage { position: relative; flex: 1; width: 100%; min-height: 0; border-radius: 18px; overflow: hidden; background: #0c1310; border: 1px solid rgba(34, 197, 94, 0.3); }
     #remoteVideo { width: 100%; height: 100%; object-fit: cover; background: #050706; display: block; }
     #localVideo { position: absolute; bottom: 12px; left: 12px; width: 108px; height: 146px; object-fit: cover; border-radius: 14px; border: 2px solid #22c55e; background: #111a15; transform: scaleX(-1); }
-    .incoming-banner { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 396px; z-index: 9999; background: #0d1a13; border: 2px solid #22c55e; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 12px 35px rgba(0,0,0,0.8); }
-    .incoming-actions { display: flex; gap: 6px; }
-    .accept-btn { border: 0; border-radius: 999px; background: #22c55e; color: #041109; font-weight: 800; padding: 8px 14px; cursor: pointer; }
-    .decline-btn { border: 0; border-radius: 999px; background: #ef4444; color: #fff; font-weight: 800; padding: 8px 14px; cursor: pointer; }
+
+    /* Full-Screen Incoming Call UI (WhatsApp / Messenger style inside app) */
+    .incoming-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 24%, rgba(34, 197, 94, 0.25), #07140e 65%, #040706 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(64px + env(safe-area-inset-top)) 24px calc(54px + env(safe-area-inset-bottom));
+      text-align: center;
+    }
+    .incoming-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .incoming-avatar-ring {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, #22c55e, #86efac);
+      box-shadow: 0 0 0 12px rgba(34, 197, 94, 0.14), 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+    .incoming-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #10241a;
+      color: #4ade80;
+      font-size: 52px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .incoming-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .incoming-name { font-size: 30px; font-weight: 800; color: #f8fafc; letter-spacing: 0.2px; }
+    .incoming-sub { font-size: 16px; color: #a7f3d0; }
+    .incoming-actions {
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 28px;
+    }
+    .call-action-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .accept-btn, .decline-btn {
+      width: 72px;
+      height: 72px;
+      border: 0;
+      border-radius: 50%;
+      font-size: 28px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+    .accept-btn { background: #22c55e; color: #041109; }
+    .decline-btn { background: #ef4444; color: #fff; }
+    .call-action-label { font-size: 13px; color: #e2e8f0; font-weight: 600; }
+
     .video-controls { display: flex; gap: 12px; align-items: center; }
     .ctrl-btn { width: 50px; height: 50px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 20px; cursor: pointer; }
     .ctrl-btn.muted { background: rgba(239, 68, 68, 0.35); }
@@ -191,19 +257,28 @@
 <body>
   <div class="app-container">
     <div id="incomingCallBanner" class="incoming-banner hidden">
-      <div style="text-align:right;">
-        <strong id="incomingCallerName" style="color:#4ade80;font-size:14px;">پەیوەندیی ڤیدیۆیی</strong>
-        <div style="font-size:11.5px;color:#d1fae5;">دەیەوێت بە ڤیدیۆ قسەت لەگەڵ بکات</div>
+      <div class="incoming-center">
+        <div class="incoming-avatar-ring">
+          <div id="incomingCallerAvatar" class="incoming-avatar">ک</div>
+        </div>
+        <div id="incomingCallerName" class="incoming-name">پەیوەندیی ڤیدیۆیی</div>
+        <div class="incoming-sub">Incoming • دەیەوێت بە ڤیدیۆ قسەت لەگەڵ بکات</div>
       </div>
       <div class="incoming-actions">
-        <button type="button" id="acceptCallBtn" class="accept-btn">وەڵامدانەوە</button>
-        <button type="button" id="declineCallBtn" class="decline-btn">ڕەتکردنەوە</button>
+        <div class="call-action-wrap">
+          <button type="button" id="declineCallBtn" class="decline-btn" aria-label="ڕەتکردنەوە">✕</button>
+          <span class="call-action-label">ڕەتکردنەوە</span>
+        </div>
+        <div class="call-action-wrap">
+          <button type="button" id="acceptCallBtn" class="accept-btn" aria-label="وەڵامدانەوە">📞</button>
+          <span class="call-action-label">وەڵامدانەوە</span>
+        </div>
       </div>
     </div>
 
     <section id="authScreen" class="auth-screen">
       <div class="brand-box">
-        <div class="brand-logo"><img src="./icon-512.png?v=41" alt="Kurd Chat"></div>
+        <div class="brand-logo"><img src="./icon-512.png?v=42" alt="Kurd Chat"></div>
         <h1>کورد چات</h1>
         <p>چات و یەکترناسینی ڕاستەوخۆی کوردستان</p>
       </div>
@@ -1131,6 +1206,7 @@
       const switchCamBtn = document.getElementById('switchCamBtn');
       const incomingCallBanner = document.getElementById('incomingCallBanner');
       const incomingCallerName = document.getElementById('incomingCallerName');
+      const incomingCallerAvatar = document.getElementById('incomingCallerAvatar');
       const acceptCallBtn = document.getElementById('acceptCallBtn');
       const declineCallBtn = document.getElementById('declineCallBtn');
 
@@ -1186,12 +1262,16 @@
           const caller = remoteProfiles.find(p => p.id === fromId) || {
             id: fromId,
             name: payload.fromName || 'هاوڕێ',
+            avatar_url: '',
             letter: (payload.fromName || 'ک').trim().charAt(0) || 'ک'
           };
           const isNewCall = !pendingOffer && !peerConnection;
           callPeerId = fromId;
           pendingOffer = payload.sdp;
           incomingCallerName.textContent = caller.name;
+          incomingCallerAvatar.innerHTML = caller.avatar_url
+            ? `<img src="${caller.avatar_url}" alt="${caller.name}">`
+            : caller.letter;
           incomingCallBanner.classList.remove('hidden');
           if (isNewCall) startIncomingRingTone();
         } else if (payload.type === 'answer' && peerConnection) {
@@ -1513,7 +1593,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=41').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=42').catch(() => {});
       });
     }
 
