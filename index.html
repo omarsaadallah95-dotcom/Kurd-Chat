@@ -143,6 +143,8 @@
     .msg.received { align-self: flex-start; background: #141f1a; }
     .msg.sent { align-self: flex-end; background: #22c55e; color: #041109; font-weight: 600; }
     .msg.error { align-self: center; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; font-size: 12px; }
+    .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: 4px; font-size: 10.5px; opacity: 0.85; }
+    .msg-tick.read { color: #0f172a; font-weight: 900; }
     .chat-input-bar { display: flex; gap: 8px; padding: 10px; background: #0d1411; border-top: 1px solid rgba(34, 197, 94, 0.2); }
     #chatInput { flex: 1; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(34, 197, 94, 0.3); background: #131d18; color: #fff; outline: none; }
     .send-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: #22c55e; color: #041109; font-weight: 800; cursor: pointer; }
@@ -745,13 +747,53 @@
       const chatInput = document.getElementById('chatInput');
       const chatOnlineStatus = document.getElementById('chatOnlineStatus');
 
-      function addMsg(t, type) {
+      function setMsgReadState(el, isRead) {
+        if (!el) return;
+        const tick = el.querySelector('.msg-tick');
+        if (!tick) return;
+        tick.textContent = isRead ? '✓✓' : '✓';
+        tick.classList.toggle('read', Boolean(isRead));
+      }
+
+      function addMsg(t, type, isRead = false, createdAt = null) {
         const d = document.createElement('div');
         d.className = `msg ${type}`;
-        d.textContent = t;
+        const textNode = document.createElement('div');
+        textNode.textContent = t;
+        d.appendChild(textNode);
+
+        if (type === 'sent' || type === 'received') {
+          const meta = document.createElement('div');
+          meta.className = 'msg-meta';
+          const timeText = createdAt
+            ? new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const timeSpan = document.createElement('span');
+          timeSpan.textContent = timeText;
+          meta.appendChild(timeSpan);
+
+          if (type === 'sent') {
+            const tick = document.createElement('span');
+            tick.className = 'msg-tick' + (isRead ? ' read' : '');
+            tick.textContent = isRead ? '✓✓' : '✓';
+            meta.appendChild(tick);
+          }
+          d.appendChild(meta);
+        }
+
         chatMessages.appendChild(d);
         chatMessages.scrollTop = chatMessages.scrollHeight;
         return d;
+      }
+
+      async function markMessagesRead(senderEmail, receiverName) {
+        if (!sb || !senderEmail || !receiverName) return;
+        await sb
+          .from(TABLE_NAME)
+          .update({ is_read: true })
+          .eq('sender_email', senderEmail)
+          .eq('receiver_name', receiverName)
+          .eq('is_read', false);
       }
 
       function subscribeMessages(receiverName) {
@@ -765,7 +807,7 @@
           .on(
             'postgres_changes',
             { event: 'INSERT', schema: 'public', table: TABLE_NAME },
-            payload => {
+            async payload => {
               const m = payload.new;
               if (!m || !active) return;
               const me = getCurrentUser();
@@ -779,9 +821,24 @@
                 el => el.dataset.msgId === String(m.id)
               );
               if (!exists) {
-                const el = addMsg(m.body, type);
+                const el = addMsg(m.body, type, Boolean(m.is_read), m.created_at);
                 if (m.id != null) el.dataset.msgId = String(m.id);
               }
+              if (type === 'received' && m.sender_email) {
+                await markMessagesRead(m.sender_email, me.name);
+              }
+            }
+          )
+          .on(
+            'postgres_changes',
+            { event: 'UPDATE', schema: 'public', table: TABLE_NAME },
+            payload => {
+              const m = payload.new;
+              if (!m || m.id == null) return;
+              const el = [...chatMessages.querySelectorAll('.msg')].find(
+                node => node.dataset.msgId === String(m.id)
+              );
+              if (el) setMsgReadState(el, Boolean(m.is_read));
             }
           )
           .subscribe();
@@ -813,9 +870,12 @@
         );
         filtered.forEach(m => {
           const type = m.sender_email === me.email ? 'sent' : 'received';
-          const el = addMsg(m.body, type);
+          const el = addMsg(m.body, type, Boolean(m.is_read), m.created_at);
           if (m.id != null) el.dataset.msgId = String(m.id);
         });
+        if (active?.email && me.name) {
+          await markMessagesRead(active.email, me.name);
+        }
         subscribeMessages(receiverName);
       }
 
@@ -835,7 +895,7 @@
         chatInput.value = '';
 
         const currentUser = getCurrentUser();
-        const optimisticEl = addMsg(t, 'sent');
+        const optimisticEl = addMsg(t, 'sent', false);
 
         if (sb) {
           const { data, error } = await sb
@@ -843,7 +903,8 @@
             .insert({
               sender_email: currentUser.email,
               receiver_name: active.name,
-              body: t
+              body: t,
+              is_read: false
             })
             .select()
             .single();
@@ -855,6 +916,7 @@
           }
           if (data && data.id != null) {
             optimisticEl.dataset.msgId = String(data.id);
+            setMsgReadState(optimisticEl, Boolean(data.is_read));
           }
         }
       }
