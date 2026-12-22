@@ -298,6 +298,12 @@
       const setS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } };
       const delS = k => { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } };
 
+      // پاککردنەوەی هەر داتایەکی کۆن/فەیک لەناو localStorage یەک جار
+      if (!getS('kurdchat_profiles_migrated_v1')) {
+        delS('kurdchat_users');
+        setS('kurdchat_profiles_migrated_v1', '1');
+      }
+
       let mode = 'login';
       let realtimeChannel = null;
       let profilesChannel = null;
@@ -332,10 +338,6 @@
         return { name: 'میوان', email: '' };
       }
 
-      function getDirectoryPeople() {
-        return remoteProfiles;
-      }
-
       function renderMyAvatar(name) {
         const savedImg = getS('kurdchat_avatar');
         if (savedImg) {
@@ -355,14 +357,14 @@
       }
 
       async function upsertProfileToDb(userObj) {
-        if (!sb || !userObj || !userObj.email) return;
+        if (!sb || !userObj || !userObj.email) return { error: null };
         const email = userObj.email.trim().toLowerCase();
         const name = (userObj.name || 'هاوڕێ').trim();
         const city = document.getElementById('myCityInput')?.value || 'هەولێر';
         const bio = document.getElementById('myBioInput')?.value?.trim() || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.';
         const avatarUrl = getS('kurdchat_avatar') || null;
 
-        await sb.from(PROFILES_TABLE).upsert(
+        const { error } = await sb.from(PROFILES_TABLE).upsert(
           {
             email,
             name,
@@ -373,6 +375,7 @@
           },
           { onConflict: 'email' }
         );
+        return { error };
       }
 
       async function fetchProfilesFromDb() {
@@ -403,7 +406,6 @@
           }));
 
         if (idx >= remoteProfiles.length) idx = 0;
-        if (!active && remoteProfiles.length) active = remoteProfiles[0];
         if (active && !remoteProfiles.some(p => p.email === active.email)) {
           active = remoteProfiles[0] || null;
         }
@@ -440,35 +442,49 @@
       loginTab.addEventListener('click', () => setMode('login'));
       signupTab.addEventListener('click', () => setMode('signup'));
 
-      authSubmitBtn.addEventListener('click', () => {
+      authSubmitBtn.addEventListener('click', async () => {
         const name = document.getElementById('authName').value.trim();
         const email = document.getElementById('authEmail').value.trim().toLowerCase();
         const password = document.getElementById('authPassword').value.trim();
+        authError.textContent = '';
+
         if (!email || !password || (mode === 'signup' && !name)) {
           authError.textContent = 'تکایە هەموو خانەکان پڕ بکەرەوە.';
           return;
         }
-        let users = [];
-        try { users = JSON.parse(getS('kurdchat_users')) || []; } catch (e) {}
 
         if (mode === 'signup') {
-          if (users.some(u => u.email === email)) {
-            authError.textContent = 'ئەم ئیمەیڵە پێشتر هەیە.';
+          const u = { name, email };
+          setS('kurdchat_curr', JSON.stringify(u));
+          const { error } = await upsertProfileToDb(u);
+          if (error) {
+            authError.textContent = 'هەڵە لە تۆمارکردنی هەژمار لە داتابەیس: ' + error.message;
             return;
           }
-          const u = { name, email, password };
-          users.push(u);
-          setS('kurdchat_users', JSON.stringify(users));
-          setS('kurdchat_curr', JSON.stringify(u));
           openApp(u);
         } else {
-          const found = users.find(u => u.email === email && u.password === password);
-          if (!found) {
-            authError.textContent = 'هەژمار نەدۆزرایەوە؛ سەرەتا هەژماری نوێ دروست بکە.';
+          // پشکنینی هەژمار لە خشتەی profilesـی Supabase
+          let foundProfile = null;
+          if (sb) {
+            const { data } = await sb
+              .from(PROFILES_TABLE)
+              .select('email, name, city, bio, avatar_url')
+              .eq('email', email)
+              .maybeSingle();
+            foundProfile = data || null;
+          }
+
+          if (!foundProfile) {
+            authError.textContent = 'ئەم هەژمارە لە داتابەیس نەدۆزرایەوە؛ سەرەتا هەژماری نوێ دروست بکە.';
             return;
           }
-          setS('kurdchat_curr', JSON.stringify(found));
-          openApp(found);
+
+          const u = { name: foundProfile.name || email.split('@')[0], email };
+          setS('kurdchat_curr', JSON.stringify(u));
+          if (foundProfile.city) document.getElementById('myCityInput').value = foundProfile.city;
+          if (foundProfile.bio) document.getElementById('myBioInput').value = foundProfile.bio;
+          if (foundProfile.avatar_url) setS('kurdchat_avatar', foundProfile.avatar_url);
+          openApp(u);
         }
       });
 
@@ -525,13 +541,12 @@
       }
 
       function renderStories() {
-        const list = getDirectoryPeople();
         storiesStrip.innerHTML = '';
-        if (!list.length) {
-          storiesStrip.innerHTML = '<span style="color:#6b7280;font-size:12px;align-self:center;">هێشتا کەس تۆمار نەبووە</span>';
+        if (!remoteProfiles.length) {
+          storiesStrip.innerHTML = '<span style="color:#6b7280;font-size:12px;align-self:center;">هێشتا هەژمارێک لە داتابەیس نییە</span>';
           return;
         }
-        list.forEach(u => {
+        remoteProfiles.forEach(u => {
           const d = document.createElement('div');
           d.className = 'story-chip';
           const avatarHtml = u.avatar_url
@@ -544,13 +559,12 @@
       }
 
       function renderDeck() {
-        const source = getDirectoryPeople();
         const c = cityFilter.value;
-        const list = c === 'هەمووان' ? source : source.filter(u => u.city === c);
+        const list = c === 'هەمووان' ? remoteProfiles : remoteProfiles.filter(u => u.city === c);
         if (idx >= list.length) idx = 0;
         profileList.innerHTML = '';
         if (!list.length) {
-          profileList.innerHTML = '<p style="color:#9ca3af;font-size:13.5px;">هێشتا هیچ هەژمارێک لە داتابەیسدا نییە؛ کاتێک کەسێک هەژمار دروست بکات لێرە دەردەکەوێت.</p>';
+          profileList.innerHTML = '<p style="color:#9ca3af;font-size:13.5px;">تەنیا ئەو کەسانە لێرە دەردەکەون کە هەژماریان لە داتابەیس داناوە.</p>';
           deckCounter.textContent = '0 / 0';
           return;
         }
@@ -564,7 +578,7 @@
         card.innerHTML = `
           ${bgHtml}
           <div class="hero-content">
-            <div class="hero-badge">● ئەندامی داتابەیس لە ${u.city}</div>
+            <div class="hero-badge">● هەژماری تۆمارکراو لە ${u.city}</div>
             <div class="hero-name">${u.name}</div>
             <div class="hero-city">📍 ${u.city}</div>
             <div class="hero-bio">${u.bio}</div>
@@ -725,12 +739,12 @@
         renderMyAvatar(name);
         document.getElementById('myCityDisplay').textContent = `${city} • ئۆنلاین`;
 
-        await upsertProfileToDb(updatedUser);
+        const { error } = await upsertProfileToDb(updatedUser);
         await fetchProfilesFromDb();
 
         const s = document.getElementById('saveStatus');
-        s.textContent = 'پاشەکەوت کرا و بڵاو بووەوە.';
-        setTimeout(() => { s.textContent = ''; }, 2000);
+        s.textContent = error ? ('هەڵە: ' + error.message) : 'پاشەکەوت کرا و بڵاو بووەوە.';
+        setTimeout(() => { s.textContent = ''; }, 2500);
       });
 
       renderStories();
@@ -738,7 +752,7 @@
       renderMyAvatar('ک');
       fetchProfilesFromDb();
       subscribeProfilesRealtime();
-      try { const saved = JSON.parse(getS('kurdchat_curr')); if (saved) openApp(saved); } catch (e) {}
+      try { const saved = JSON.parse(getS('kurdchat_curr')); if (saved && saved.email) openApp(saved); } catch (e) {}
     })();
   </script>
   <button id="install-kurd-chat" style="display:none;position:fixed;bottom:16px;left:16px;z-index:9999;padding:10px 14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;">
