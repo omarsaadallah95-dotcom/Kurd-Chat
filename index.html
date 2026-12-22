@@ -374,6 +374,26 @@
       const screens = document.querySelectorAll('.screen');
       const navBtns = document.querySelectorAll('.nav-btn');
 
+      function playMessageRing() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(1174, ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.26);
+          if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+        } catch (e) {}
+      }
+
       function getCurrentUser() {
         try {
           const u = JSON.parse(getS('kurdchat_curr') || 'null');
@@ -481,6 +501,9 @@
         document.getElementById('myNameDisplay').textContent = name;
         document.getElementById('myNameInput').value = name;
         renderMyAvatar(name);
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().catch(() => {});
+        }
         upsertProfileToDb(user).then(() => {
           fetchProfilesFromDb();
           subscribeProfilesRealtime();
@@ -824,8 +847,14 @@
                 const el = addMsg(m.body, type, Boolean(m.is_read), m.created_at);
                 if (m.id != null) el.dataset.msgId = String(m.id);
               }
-              if (type === 'received' && m.sender_email) {
-                await markMessagesRead(m.sender_email, me.name);
+              if (type === 'received') {
+                playMessageRing();
+                if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+                  new Notification('کورد چات', { body: `${m.sender_email || 'هاوڕێ'}: ${m.body}` });
+                }
+                if (m.sender_email) {
+                  await markMessagesRead(m.sender_email, me.name);
+                }
               }
             }
           )
