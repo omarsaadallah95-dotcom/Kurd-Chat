@@ -761,15 +761,20 @@
           realtimeChannel = null;
         }
         realtimeChannel = sb
-          .channel('chat-kurd-' + encodeURIComponent(receiverName))
+          .channel('chat-kurd-all')
           .on(
             'postgres_changes',
-            { event: 'INSERT', schema: 'public', table: TABLE_NAME, filter: `receiver_name=eq.${receiverName}` },
+            { event: 'INSERT', schema: 'public', table: TABLE_NAME },
             payload => {
               const m = payload.new;
-              if (!m) return;
-              const currentUser = getCurrentUser();
-              const type = m.sender_email === currentUser.email ? 'sent' : 'received';
+              if (!m || !active) return;
+              const me = getCurrentUser();
+              const isPair =
+                (m.sender_email === me.email && m.receiver_name === active.name) ||
+                (m.receiver_name === me.name) ||
+                (m.receiver_name === active.email && m.sender_email === me.email);
+              if (!isPair) return;
+              const type = m.sender_email === me.email ? 'sent' : 'received';
               const exists = [...chatMessages.querySelectorAll('.msg')].some(
                 el => el.dataset.msgId === String(m.id)
               );
@@ -788,11 +793,12 @@
           chatOnlineStatus.textContent = 'بێ پەیوەندی';
           return;
         }
+        const me = getCurrentUser();
         const { data, error } = await sb
           .from(TABLE_NAME)
           .select('*')
-          .eq('receiver_name', receiverName)
-          .order('created_at', { ascending: true });
+          .order('created_at', { ascending: true })
+          .limit(100);
 
         if (error) {
           chatOnlineStatus.textContent = 'هەڵە لە هێنان';
@@ -800,9 +806,13 @@
           return;
         }
         chatOnlineStatus.textContent = 'ئۆنلاین';
-        const currentUser = getCurrentUser();
-        (data || []).forEach(m => {
-          const type = m.sender_email === currentUser.email ? 'sent' : 'received';
+        const filtered = (data || []).filter(m =>
+          (m.sender_email === me.email && m.receiver_name === receiverName) ||
+          (m.receiver_name === active?.email && m.sender_email === me.email) ||
+          (m.receiver_name === me.name)
+        );
+        filtered.forEach(m => {
+          const type = m.sender_email === me.email ? 'sent' : 'received';
           const el = addMsg(m.body, type);
           if (m.id != null) el.dataset.msgId = String(m.id);
         });
