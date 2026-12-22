@@ -1,149 +1,1000 @@
 <!DOCTYPE html>
-<html lang="ckb" dir="rtl">
+<html lang="ku" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="کورد چات" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>کورد چات</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://xdrjksrnntibywcaeoix.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhkcmprc3JubnRpYnl3Y2Flb2l4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NzgwNjEsImV4cCI6MjExMzQ1NDA2MX0.ubDqsu9sbbGfHE9aYTnVoJLlZAaKGOKg7xOOPcilpgo';
+    window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  </script>
   <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
-      margin: 0;
-      height: 100dvh;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(34, 197, 94, 0.22), transparent 45%),
+        #050706;
+      color: #ecfdf5;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      height: 92dvh;
+      min-height: 540px;
+      max-height: 780px;
+      background: #090d0b;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 26px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(34, 197, 94, 0.14);
     }
-    header {
-      padding: 14px 16px;
-      background: #1e293b;
-      font-weight: 700;
-      border-bottom: 1px solid #334155;
+    .auth-screen {
+      flex: 1; padding: 26px 20px; overflow-y: auto;
+      background: linear-gradient(180deg, #0d1812 0%, #060907 100%);
+      display: flex; flex-direction: column; justify-content: center;
     }
-    #messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .brand-box { text-align: center; margin-bottom: 18px; }
+    .brand-logo {
+      width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 20px;
+      background: linear-gradient(135deg, #22c55e, #059669);
+      color: #041109; font-size: 28px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 25px rgba(34, 197, 94, 0.45);
     }
-    .msg {
-      background: #1e293b;
-      padding: 10px 12px;
-      border-radius: 10px;
-      word-break: break-word;
+    .brand-box h1 { color: #4ade80; font-size: 23px; font-weight: 800; }
+    .brand-box p { color: #9ca3af; font-size: 13px; margin-top: 4px; }
+    .auth-tabs {
+      display: flex; gap: 6px; background: #111a15; padding: 4px;
+      border-radius: 12px; margin-bottom: 16px; border: 1px solid rgba(34, 197, 94, 0.2);
     }
-    .err {
-      background: #450a0a;
-      border: 1px solid #dc2626;
-      color: #fecaca;
-      padding: 10px 12px;
-      border-radius: 10px;
+    .auth-tab { flex: 1; padding: 9px; border: 0; border-radius: 9px; background: transparent; color: #9ca3af; font-weight: 700; cursor: pointer; }
+    .auth-tab.active { background: #22c55e; color: #041109; }
+    .input-group { margin-bottom: 12px; text-align: right; }
+    .input-group label { display: block; color: #86efac; font-size: 12px; margin-bottom: 4px; }
+    .input-group input, .input-group select, .input-group textarea {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid rgba(34, 197, 94, 0.3); background: #0f1813; color: #ecfdf5; outline: none;
     }
-    form {
-      display: flex;
-      gap: 8px;
-      padding: 10px 12px;
-      background: #1e293b;
-      border-top: 1px solid #334155;
+    .auth-submit-btn {
+      width: 100%; padding: 12px; border: 0; border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      color: #041109; font-weight: 800; font-size: 15px; cursor: pointer;
     }
-    input {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 16px;
+    .auth-error, .status-text { font-size: 12.5px; text-align: center; margin-top: 8px; min-height: 18px; }
+    .auth-error { color: #f87171; }
+    .status-text { color: #4ade80; }
+    .main-app { display: flex; flex-direction: column; height: 100%; }
+    .app-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; background: #0d1411; border-bottom: 1px solid rgba(34, 197, 94, 0.2);
     }
-    button {
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: 0;
-      background: #22c55e;
-      color: #052e16;
-      font-weight: 700;
-      font-size: 15px;
+    .logo { display: flex; align-items: center; gap: 8px; }
+    .dot-live { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .logo h1 { font-size: 18px; color: #4ade80; }
+    .header-right { display: flex; gap: 8px; align-items: center; }
+    #cityFilter { background: #131d18; color: #ecfdf5; border: 1px solid rgba(34, 197, 94, 0.3); padding: 6px 10px; border-radius: 999px; font-size: 12px; outline: none; }
+    .logout-mini { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.15); color: #f87171; cursor: pointer; }
+    .app-main { flex: 1; overflow: hidden; position: relative; }
+    .screen { display: none; height: 100%; flex-direction: column; }
+    .screen.active { display: flex; }
+    #discoverScreen { padding: 8px 14px; gap: 10px; }
+    .stories-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+    .stories-strip::-webkit-scrollbar { display: none; }
+    .story-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex-shrink: 0; }
+    .story-ring { width: 48px; height: 48px; border-radius: 50%; padding: 2px; background: #22c55e; }
+    .story-inner { width: 100%; height: 100%; border-radius: 50%; background: #0d1411; color: #4ade80; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .story-chip span { font-size: 11px; color: #d1fae5; }
+    .card-list { flex: 1; display: flex; align-items: center; justify-content: center; }
+    .hero-card {
+      width: 100%; height: 100%; border-radius: 22px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      position: relative; overflow: hidden;
+      background: linear-gradient(160deg, #064e3b, #090d0b 78%);
+      border: 1px solid rgba(34, 197, 94, 0.3);
     }
+    .hero-bg-letter { position: absolute; top: 14%; left: 50%; transform: translateX(-50%); font-size: 135px; font-weight: 900; color: rgba(74, 222, 128, 0.14); }
+    .hero-content { position: relative; z-index: 2; }
+    .hero-badge { display: inline-block; background: rgba(34, 197, 94, 0.2); color: #86efac; padding: 4px 10px; border-radius: 999px; font-size: 11px; margin-bottom: 8px; }
+    .hero-name { font-size: 25px; font-weight: 800; }
+    .hero-city { color: #a7f3d0; font-size: 13px; margin: 4px 0 6px; }
+    .hero-bio { color: #d1d5db; font-size: 13px; margin-bottom: 12px; }
+    .hero-actions { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 8px; }
+    .action-circle { height: 46px; border-radius: 999px; border: 1px solid rgba(34, 197, 94, 0.3); font-weight: 700; cursor: pointer; }
+    .btn-skip { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .btn-chat { background: #22c55e; color: #041109; }
+    .btn-like { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .deck-counter { text-align: center; font-size: 11.5px; color: #6ee7b7; }
+    .chat-header-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #0d1411; border-bottom: 1px solid rgba(34, 197, 94, 0.2); }
+    .chat-user-info { display: flex; align-items: center; gap: 10px; flex: 1; margin: 0 8px; }
+    .mini-avatar { width: 36px; height: 36px; border-radius: 50%; background: #22c55e; color: #041109; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+    .chat-user-info span { font-size: 11px; color: #4ade80; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.1); color: #fff; cursor: pointer; }
+    .video-call-btn { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+    .chat-messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 78%; padding: 9px 13px; border-radius: 15px; font-size: 13.5px; word-break: break-word; }
+    .msg.received { align-self: flex-start; background: #141f1a; }
+    .msg.sent { align-self: flex-end; background: #22c55e; color: #041109; font-weight: 600; }
+    .msg.error { align-self: center; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; font-size: 12px; }
+    .chat-input-bar { display: flex; gap: 8px; padding: 10px; background: #0d1411; border-top: 1px solid rgba(34, 197, 94, 0.2); }
+    #chatInput { flex: 1; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(34, 197, 94, 0.3); background: #131d18; color: #fff; outline: none; }
+    .send-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: #22c55e; color: #041109; font-weight: 800; cursor: pointer; }
+    #profileScreen { overflow-y: auto; padding: 18px; text-align: center; }
+    .my-avatar { width: 70px; height: 70px; border-radius: 50%; background: #22c55e; color: #041109; font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+    #profileScreen > p { font-size: 12.5px; color: #86efac; margin-bottom: 14px; }
+    .video-modal { position: absolute; inset: 0; background: #050706; z-index: 50; display: flex; align-items: center; justify-content: center; }
+    .video-box { height: 100%; width: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 60px 20px 40px; text-align: center; }
+    .remote-avatar { width: 100px; height: 100px; border-radius: 50%; background: #22c55e; color: #041109; font-size: 38px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+    .video-controls { display: flex; gap: 16px; }
+    .ctrl-btn { width: 52px; height: 52px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 20px; cursor: pointer; }
+    .end-btn { background: #ef4444; }
+    .bottom-nav { display: flex; background: #0d1411; border-top: 1px solid rgba(34, 197, 94, 0.2); padding: 8px 0; }
+    .nav-btn { flex: 1; background: transparent; border: 0; color: #6b7280; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font-size: 17px; }
+    .nav-btn small { font-size: 11px; }
+    .nav-btn.active { color: #4ade80; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <header>کورد چات</header>
-  <div id="messages"></div>
-  <form id="chat-form">
-    <button type="submit">ناردن</button>
-    <input id="msg-input" type="text" placeholder="نامەیەک بنووسە..." autocomplete="off" required />
-  </form>
+  <div class="app-container">
+    <section id="authScreen" class="auth-screen">
+      <div class="brand-box">
+        <div class="brand-logo">ک</div>
+        <h1>کورد چات</h1>
+        <p>چات و یەکترناسینی ڕاستەوخۆی کوردستان</p>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="loginTab">چوونەژوورەوە</button>
+        <button type="button" class="auth-tab" id="signupTab">هەژماری نوێ</button>
+      </div>
+      <div class="input-group hidden" id="nameGroup">
+        <label>ناوی تەواو</label>
+        <input type="text" id="authName" placeholder="ناوی خۆت بنووسە">
+      </div>
+      <div class="input-group">
+        <label>ئیمەیڵ</label>
+        <input type="email" id="authEmail" placeholder="example@gmail.com">
+      </div>
+      <div class="input-group">
+        <label>پاسۆرد</label>
+        <input type="password" id="authPassword" placeholder="••••••••">
+      </div>
+      <button type="button" class="auth-submit-btn" id="authSubmitBtn">چوونەژوورەوە</button>
+      <div class="auth-error" id="authError"></div>
+    </section>
 
-  <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    <div id="mainApp" class="main-app hidden">
+      <header class="app-header">
+        <div class="logo">
+          <span class="dot-live"></span>
+          <h1>کورد چات</h1>
+        </div>
+        <div class="header-right">
+          <select id="cityFilter">
+            <option value="هەمووان">هەموو شارەکان</option>
+            <option value="هەولێر">هەولێر</option>
+            <option value="سلێمانی">سلێمانی</option>
+            <option value="دهۆک">دهۆک</option>
+            <option value="کەرکووک">کەرکووک</option>
+            <option value="هەڵەبجە">هەڵەبجە</option>
+          </select>
+          <button type="button" id="logoutBtn" class="logout-mini">⎋</button>
+        </div>
+      </header>
 
-    const SUPABASE_URL = 'https://xdrjksrnntibywcaeoix.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhkcmprc3JubnRpYnl3Y2Flb2l4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NzgwNjEsImV4cCI6MjExMzQ1NDA2MX0.ubDqsu9sbbGfHE9aYTnVoJLlZAaKGOKg7xOOPcilpgo';
+      <main class="app-main">
+        <section id="discoverScreen" class="screen active">
+          <div class="stories-strip" id="storiesStrip"></div>
+          <div class="card-list" id="profileList"></div>
+          <div class="deck-counter" id="deckCounter"></div>
+        </section>
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    const messagesEl = document.getElementById('messages');
-    const formEl = document.getElementById('chat-form');
-    const inputEl = document.getElementById('msg-input');
+        <section id="chatScreen" class="screen">
+          <div class="chat-header-bar">
+            <button type="button" id="backToDiscover" class="icon-btn">→</button>
+            <div class="chat-user-info">
+              <div class="mini-avatar" id="chatAvatar">ن</div>
+              <div>
+                <h3 id="chatUserName">ناو</h3>
+                <span id="chatOnlineStatus">ئۆنلاین</span>
+              </div>
+            </div>
+            <button type="button" id="startVideoBtn" class="video-call-btn">📹 ڤیدیۆ</button>
+          </div>
+          <div class="chat-messages" id="chatMessages"></div>
+          <div class="chat-input-bar">
+            <input type="text" id="chatInput" placeholder="نامەکەت بنووسە..." autocomplete="off">
+            <button type="button" id="sendChatBtn" class="send-btn">➤</button>
+          </div>
+        </section>
 
-    function showError(text) {
-      const div = document.createElement('div');
-      div.className = 'err';
-      div.textContent = `هەڵە: ${text}`;
-      messagesEl.appendChild(div);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-    }
+        <section id="profileScreen" class="screen">
+          <div class="my-avatar" id="myAvatar">ک</div>
+          <h2 id="myNameDisplay">میوان</h2>
+          <p id="myCityDisplay">هەولێر • ئۆنلاین</p>
+          <div class="input-group">
+            <label>ناوی خۆت</label>
+            <input type="text" id="myNameInput">
+          </div>
+          <div class="input-group">
+            <label>شاری خۆت</label>
+            <select id="myCityInput">
+              <option value="هەولێر">هەولێر</option>
+              <option value="سلێمانی">سلێمانی</option>
+              <option value="دهۆک">دهۆک</option>
+              <option value="کەرکووک">کەرکووک</option>
+              <option value="هەڵەبجە">هەڵەبجە</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>دەربارەی خۆت</label>
+            <textarea id="myBioInput" rows="2">بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.</textarea>
+          </div>
+          <button type="button" id="saveProfileBtn" class="auth-submit-btn">پاشەکەوتکردن</button>
+          <p id="saveStatus" class="status-text"></p>
+        </section>
+      </main>
 
-    function appendMessage(row) {
-      const div = document.createElement('div');
-      div.className = 'msg';
-      div.textContent = row.content ?? row.text ?? row.message ?? JSON.stringify(row);
-      messagesEl.appendChild(div);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-    }
+      <div id="videoModal" class="video-modal hidden">
+        <div class="video-box">
+          <div>
+            <div class="remote-avatar" id="videoAvatar">ن</div>
+            <h3 id="videoName">ناو</h3>
+            <p id="videoStatus">پەیوەندیکردن بە ڤیدیۆ...</p>
+          </div>
+          <div class="video-controls">
+            <button type="button" id="toggleMicBtn" class="ctrl-btn">🎤</button>
+            <button type="button" id="endVideoBtn" class="ctrl-btn end-btn">✕</button>
+            <button type="button" id="toggleCamBtn" class="ctrl-btn">📷</button>
+          </div>
+        </div>
+      </div>
 
-    async function loadMessages() {
-      const { data, error } = await supabase
-        .from('messages')
-        .select('*')
-        .order('id', { ascending: true });
+      <nav class="bottom-nav">
+        <button type="button" class="nav-btn active" data-target="discoverScreen"><span>🔍</span><small>گەڕان</small></button>
+        <button type="button" class="nav-btn" data-target="chatScreen"><span>💬</span><small>چات</small></button>
+        <button type="button" class="nav-btn" data-target="profileScreen"><span>👤</span><small>پڕۆفایل</small></button>
+      </nav>
+    </div>
+  </div>
 
-      if (error) {
-        showError(error.message);
-        return;
+  <script>
+    (function () {
+      const sb = window.supabaseClient;
+      const mem = {};
+      const getS = k => { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } };
+      const setS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } };
+      const delS = k => { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } };
+
+      let mode = 'login';
+      let realtimeChannel = null;
+      const authScreen = document.getElementById('authScreen');
+      const mainApp = document.getElementById('mainApp');
+      const loginTab = document.getElementById('loginTab');
+      const signupTab = document.getElementById('signupTab');
+      const nameGroup = document.getElementById('nameGroup');
+      const authSubmitBtn = document.getElementById('authSubmitBtn');
+      const authError = document.getElementById('authError');
+
+      function getCurrentUser() {
+        try {
+          const u = JSON.parse(getS('kurdchat_curr') || 'null');
+          if (u && u.email) return u;
+        } catch (e) {}
+        return { name: 'عومەر', email: 'guest@kurdchat.app' };
       }
-      messagesEl.innerHTML = '';
-      (data || []).forEach(appendMessage);
-    }
 
-    formEl.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const text = inputEl.value.trim();
-      if (!text) return;
-
-      const { error } = await supabase
-        .from('messages')
-        .insert([{ content: text }]);
-
-      if (error) {
-        showError(error.message);
-        return;
+      function setMode(m) {
+        mode = m;
+        authError.textContent = '';
+        loginTab.classList.toggle('active', m === 'login');
+        signupTab.classList.toggle('active', m === 'signup');
+        nameGroup.classList.toggle('hidden', m !== 'signup');
+        authSubmitBtn.textContent = m === 'signup' ? 'دروستکردنی هەژمار' : 'چوونەژوورەوە';
       }
-      inputEl.value = '';
-    });
 
-    supabase
-      .channel('public:messages')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
-        appendMessage(payload.new);
-      })
-      .subscribe();
+      function openApp(user) {
+        const name = (user && user.name) ? user.name.trim() : 'هاوڕێ';
+        authScreen.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+        document.getElementById('myNameDisplay').textContent = name;
+        document.getElementById('myNameInput').value = name;
+        document.getElementById('myAvatar').textContent = name.charAt(0);
+      }
 
-    loadMessages();
+      loginTab.addEventListener('click', () => setMode('login'));
+      signupTab.addEventListener('click', () => setMode('signup'));
+
+      authSubmitBtn.addEventListener('click', () => {
+        const name = document.getElementById('authName').value.trim();
+        const email = document.getElementById('authEmail').value.trim().toLowerCase();
+        const password = document.getElementById('authPassword').value.trim();
+        if (!email || !password || (mode === 'signup' && !name)) {
+          authError.textContent = 'تکایە هەموو خانەکان پڕ بکەرەوە.';
+          return;
+        }
+        let users = [];
+        try { users = JSON.parse(getS('kurdchat_users')) || []; } catch (e) {}
+
+        if (mode === 'signup') {
+          if (users.some(u => u.email === email)) {
+            authError.textContent = 'ئەم ئیمەیڵە پێشتر هەیە.';
+            return;
+          }
+          const u = { name, email, password };
+          users.push(u);
+          setS('kurdchat_users', JSON.stringify(users));
+          setS('kurdchat_curr', JSON.stringify(u));
+          openApp(u);
+        } else {
+          const found = users.find(u => u.email === email && u.password === password);
+          if (!found) {
+            authError.textContent = 'هەژمار نەدۆزرایەوە؛ سەرەتا هەژماری نوێ دروست بکە.';
+            return;
+          }
+          setS('kurdchat_curr', JSON.stringify(found));
+          openApp(found);
+        }
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        delS('kurdchat_curr');
+        mainApp.classList.add('hidden');
+        authScreen.classList.remove('hidden');
+      });
+
+      const people = [
+        { name: 'نازدار', age: 23, city: 'هەولێر', bio: 'قاوە و گەشتکردن لە کوردستان.', letter: 'ن' },
+        { name: 'ئاڤان', age: 25, city: 'سلێمانی', bio: 'مۆسیقا و خوێندنەوەی کتێب.', letter: 'ئ' },
+        { name: 'شەهلا', age: 22, city: 'دهۆک', bio: 'گفتوگۆی ڕاستگۆ و هاوڕێیەتی.', letter: 'ش' },
+        { name: 'دڵنیا', age: 24, city: 'کەرکووک', bio: 'بەدوای هاوڕێیەتییەکی پاکدا دەگەڕێم.', letter: 'د' },
+        { name: 'ڕۆژین', age: 26, city: 'هەڵەبجە', bio: 'سروشت و وێنەگرتن.', letter: 'ڕ' }
+      ];
+
+      let idx = 0, active = people[0];
+      const cityFilter = document.getElementById('cityFilter');
+      const storiesStrip = document.getElementById('storiesStrip');
+      const profileList = document.getElementById('profileList');
+      const deckCounter = document.getElementById('deckCounter');
+      const screens = document.querySelectorAll('.screen');
+      const navBtns = document.querySelectorAll('.nav-btn');
+
+      function showScreen(id) {
+        screens.forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        navBtns.forEach(b => b.classList.toggle('active', b.dataset.target === id));
+      }
+
+      function renderStories() {
+        storiesStrip.innerHTML = '';
+        people.forEach(u => {
+          const d = document.createElement('div');
+          d.className = 'story-chip';
+          d.innerHTML = `<div class="story-ring"><div class="story-inner">${u.letter}</div></div><span>${u.name}</span>`;
+          d.addEventListener('click', () => openChat(u));
+          storiesStrip.appendChild(d);
+        });
+      }
+
+      function renderDeck() {
+        const c = cityFilter.value;
+        const list = c === 'هەمووان' ? people : people.filter(u => u.city === c);
+        if (idx >= list.length) idx = 0;
+        profileList.innerHTML = '';
+        if (!list.length) {
+          profileList.innerHTML = '<p style="color:#9ca3af">کەس لەم شارە نییە.</p>';
+          deckCounter.textContent = '0 / 0';
+          return;
+        }
+        const u = list[idx];
+        active = u;
+        const card = document.createElement('div');
+        card.className = 'hero-card';
+        card.innerHTML = `
+          <div class="hero-bg-letter">${u.letter}</div>
+          <div class="hero-content">
+            <div class="hero-badge">● ئۆنلاین لە ${u.city}</div>
+            <div class="hero-name">${u.name}، ${u.age}</div>
+            <div class="hero-city">📍 ${u.city}</div>
+            <div class="hero-bio">${u.bio}</div>
+            <div class="hero-actions">
+              <button type="button" class="action-circle btn-skip">✕</button>
+              <button type="button" class="action-circle btn-chat">💬 چات</button>
+              <button type="button" class="action-circle btn-like">♥</button>
+            </div>
+          </div>`;
+        card.querySelector('.btn-skip').addEventListener('click', () => { idx = (idx + 1) % list.length; renderDeck(); });
+        card.querySelector('.btn-chat').addEventListener('click', () => openChat(u));
+        card.querySelector('.btn-like').addEventListener('click', () => { idx = (idx + 1) % list.length; renderDeck(); });
+        profileList.appendChild(card);
+        deckCounter.textContent = `${idx + 1} / ${list.length}`;
+      }
+
+      const chatMessages = document.getElementById('chatMessages');
+      const chatInput = document.getElementById('chatInput');
+      const chatOnlineStatus = document.getElementById('chatOnlineStatus');
+
+      function addMsg(t, type) {
+        const d = document.createElement('div');
+        d.className = `msg ${type}`;
+        d.textContent = t;
+        chatMessages.appendChild(d);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        return d;
+      }
+
+      function subscribeMessages(receiverName) {
+        if (!sb) return;
+        if (realtimeChannel) {
+          sb.removeChannel(realtimeChannel);
+          realtimeChannel = null;
+        }
+        realtimeChannel = sb
+          .channel('messages-' + receiverName)
+          .on(
+            'postgres_changes',
+            { event: 'INSERT', schema: 'public', table: 'messages', filter: `receiver_name=eq.${receiverName}` },
+            payload => {
+              const m = payload.new;
+              if (!m) return;
+              const currentUser = getCurrentUser();
+              const type = m.sender_email === currentUser.email ? 'sent' : 'received';
+              const exists = [...chatMessages.querySelectorAll('.msg')].some(
+                el => el.dataset.msgId === String(m.id)
+              );
+              if (!exists) {
+                const el = addMsg(m.body, type);
+                if (m.id != null) el.dataset.msgId = String(m.id);
+              }
+            }
+          )
+          .subscribe();
+      }
+
+      async function loadMessages(receiverName) {
+        chatMessages.innerHTML = '';
+        if (!sb) {
+          chatOnlineStatus.textContent = 'بێ پەیوەندی';
+          return;
+        }
+        const { data, error } = await sb
+          .from('messages')
+          .select('*')
+          .eq('receiver_name', receiverName)
+          .order('created_at', { ascending: true });
+
+        if (error) {
+          chatOnlineStatus.textContent = 'هەڵە لە هێنان';
+          addMsg('هەڵە لە هێنانی نامەکان: ' + error.message, 'error');
+          return;
+        }
+        chatOnlineStatus.textContent = 'ئۆنلاین';
+        const currentUser = getCurrentUser();
+        (data || []).forEach(m => {
+          const type = m.sender_email === currentUser.email ? 'sent' : 'received';
+          const el = addMsg(m.body, type);
+          if (m.id != null) el.dataset.msgId = String(m.id);
+        });
+        subscribeMessages(receiverName);
+      }
+
+      async function openChat(u) {
+        active = u;
+        document.getElementById('chatAvatar').textContent = u.letter;
+        document.getElementById('chatUserName').textContent = `${u.name} • ${u.city}`;
+        showScreen('chatScreen');
+        await loadMessages(u.name);
+      }
+
+      async function sendMsg() {
+        const t = chatInput.value.trim();
+        if (!t) return;
+        chatInput.value = '';
+
+        const currentUser = getCurrentUser();
+        const optimisticEl = addMsg(t, 'sent');
+
+        if (sb) {
+          const { data, error } = await sb
+            .from('messages')
+            .insert({
+              sender_email: currentUser.email,
+              receiver_name: active.name,
+              body: t
+            })
+            .select()
+            .single();
+
+          if (error) {
+            optimisticEl.remove();
+            addMsg('نامەکە پاشەکەوت نەبوو: ' + error.message, 'error');
+            return;
+          }
+          if (data && data.id != null) {
+            optimisticEl.dataset.msgId = String(data.id);
+          }
+        }
+      }
+
+      cityFilter.addEventListener('change', () => { idx = 0; renderDeck(); });
+      navBtns.forEach(b => b.addEventListener('click', () => {
+        const target = b.dataset.target;
+        showScreen(target);
+        if (target === 'chatScreen') {
+          openChat(active);
+        }
+      }));
+      document.getElementById('backToDiscover').addEventListener('click', () => showScreen('discoverScreen'));
+      document.getElementById('sendChatBtn').addEventListener('click', sendMsg);
+      chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
+
+      const videoModal = document.getElementById('videoModal');
+      document.getElementById('startVideoBtn').addEventListener('click', () => {
+        document.getElementById('videoAvatar').textContent = active.letter;
+        document.getElementById('videoName').textContent = active.name;
+        videoModal.classList.remove('hidden');
+      });
+      document.getElementById('endVideoBtn').addEventListener('click', () => videoModal.classList.add('hidden'));
+
+      document.getElementById('saveProfileBtn').addEventListener('click', () => {
+        const name = document.getElementById('myNameInput').value.trim() || 'هاوڕێ';
+        const city = document.getElementById('myCityInput').value;
+        document.getElementById('myNameDisplay').textContent = name;
+        document.getElementById('myAvatar').textContent = name.charAt(0);
+        document.getElementById('myCityDisplay').textContent = `${city} • ئۆنلاین`;
+        const s = document.getElementById('saveStatus');
+        s.textContent = 'پاشەکەوت کرا.';
+        setTimeout(() => { s.textContent = ''; }, 2000);
+      });
+
+      renderStories();
+      renderDeck();
+      try { const saved = JSON.parse(getS('kurdchat_curr')); if (saved) openApp(saved); } catch (e) {}
+    })();
   </script>
 </body>
 </html>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background:
+        radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.22), transparent 40%),
+        radial-gradient(circle at 80% 90%, rgba(34, 197, 94, 0.16), transparent 45%),
+        #050706;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #ecfdf5;
+    padding: 8px;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 420px;
+    height: 92dvh;
+    min-height: 540px;
+    max-height: 780px;
+    background: #090d0b;
+    border: 1px solid rgba(34, 197, 94, 0.28);
+    border-radius: 28px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(16, 185, 129, 0.12);
+}
+
+/* ================= چوونەژوورەوە (ڕەش و سەوز) ================= */
+.auth-screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 24px 22px;
+    overflow-y: auto;
+    position: relative;
+    background: linear-gradient(180deg, #0b1410 0%, #070a08 100%);
+}
+
+.auth-glow {
+    position: absolute;
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(34, 197, 94, 0.35), transparent 70%);
+    pointer-events: none;
+}
+
+.brand-box {
+    text-align: center;
+    margin-top: 10px;
+    margin-bottom: 22px;
+    position: relative;
+    z-index: 1;
+}
+
+.brand-logo {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #22c55e, #059669);
+    color: #041109;
+    font-size: 32px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 28px rgba(34, 197, 94, 0.55);
+}
+
+.brand-box h1 {
+    font-size: 24px;
+    font-weight: 800;
+    color: #4ade80;
+    margin-bottom: 5px;
+}
+
+.brand-box p {
+    font-size: 13px;
+    color: #9ca3af;
+}
+
+.auth-tabs {
+    display: flex;
+    background: #111915;
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 18px;
+}
+
+.auth-tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    font-size: 13.5px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.auth-tab.active {
+    background: linear-gradient(135deg, #22c55e, #10b981);
+    color: #041109;
+    box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
+}
+
+.input-group {
+    margin-bottom: 13px;
+    text-align: right;
+}
+
+.input-group label {
+    display: block;
+    font-size: 12.5px;
+    color: #86efac;
+    margin-bottom: 5px;
+}
+
+.input-group input,
+.input-group select,
+.input-group textarea {
+    width: 100%;
+    background: #0f1713;
+    border: 1px solid rgba(34, 197, 94, 0.28);
+    border-radius: 13px;
+    padding: 11px 14px;
+    color: #ecfdf5;
+    font-size: 13.5px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.input-group input:focus,
+.input-group select:focus,
+.input-group textarea:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16);
+}
+
+.auth-submit-btn {
+    width: 100%;
+    padding: 12.5px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #22c55e, #10b981);
+    color: #041109;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 6px;
+    box-shadow: 0 8px 22px rgba(34, 197, 94, 0.35);
+    transition: transform 0.15s;
+}
+
+.auth-submit-btn:active {
+    transform: scale(0.97);
+}
+
+.auth-error {
+    color: #f87171;
+    font-size: 12.5px;
+    text-align: center;
+    margin-top: 10px;
+    min-height: 18px;
+}
+
+/* ================= ئەپی سەرەکی ================= */
+.main-app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.app-header {
+    background: #0d1411;
+    padding: 12px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(34, 197, 94, 0.18);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dot-live {
+    width: 10px;
+    height: 10px;
+   (function () {
+    const memoryStore = {};
+    const safeGet = k => { try { return localStorage.getItem(k); } catch (e) { return memoryStore[k] || null; } };
+    const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { memoryStore[k] = v; } };
+    const safeDel = k => { try { localStorage.removeItem(k); } catch (e) { delete memoryStore[k]; } };
+
+    // Auth elements
+    let authMode = 'login';
+    const authScreen = document.getElementById('authScreen');
+    const mainApp = document.getElementById('mainApp');
+    const loginTab = document.getElementById('loginTab');
+    const signupTab = document.getElementById('signupTab');
+    const nameGroup = document.getElementById('nameGroup');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+    const authError = document.getElementById('authError');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    function setAuthMode(mode) {
+        authMode = mode;
+        authError.textContent = '';
+        loginTab.classList.toggle('active', mode === 'login');
+        signupTab.classList.toggle('active', mode === 'signup');
+        nameGroup.classList.toggle('hidden', mode !== 'signup');
+        authSubmitBtn.textContent = mode === 'signup' ? 'دروستکردنی هەژمار' : 'چوونەژوورەوە';
+    }
+
+    function openApp(user) {
+        const safeName = (user && user.name) ? user.name.trim() : 'عومەر سەعدوڵا';
+        authScreen.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+        document.getElementById('myNameDisplay').textContent = safeName;
+        document.getElementById('myNameInput').value = safeName;
+        document.getElementById('myAvatar').textContent = safeName.charAt(0);
+    }
+
+    loginTab.addEventListener('click', () => setAuthMode('login'));
+    signupTab.addEventListener('click', () => setAuthMode('signup'));
+
+    authSubmitBtn.addEventListener('click', () => {
+        const name = document.getElementById('authName').value.trim();
+        const email = document.getElementById('authEmail').value.trim().toLowerCase();
+        const password = document.getElementById('authPassword').value.trim();
+
+        if (!email || !password || (authMode === 'signup' && !name)) {
+            authError.textContent = 'تکایە هەموو خانەکان پڕ بکەرەوە!';
+            return;
+        }
+
+        let users = [];
+        try { users = JSON.parse(safeGet('naz_users')) || []; } catch (e) { users = []; }
+
+        if (authMode === 'signup') {
+            if (users.some(u => u.email === email)) {
+                authError.textContent = 'ئەم ئیمەیڵە پێشتر تۆمار کراوە!';
+                return;
+            }
+            const newUser = { name, email, password };
+            users.push(newUser);
+            safeSet('naz_users', JSON.stringify(users));
+            safeSet('naz_current', JSON.stringify(newUser));
+            openApp(newUser);
+        } else {
+            const found = users.find(u => u.email === email && u.password === password);
+            if (!found) {
+                // ئەگەر هەژمار نەبوو، بە ئاسانی داوای دروستکردنی هەژمار دەکات
+                authError.textContent = 'ئیمەیڵ یان پاسۆرد هەڵەیە! سەرەتا هەژماری نوێ دروست بکە.';
+                return;
+            }
+            safeSet('naz_current', JSON.stringify(found));
+            openApp(found);
+        }
+    });
+
+    logoutBtn.addEventListener('click', () => {
+        safeDel('naz_current');
+        mainApp.classList.add('hidden');
+        authScreen.classList.remove('hidden');
+        document.getElementById('authPassword').value = '';
+    });
+
+    // App data
+    const people = [
+        { name: "نازدار", age: 23, city: "هەولێر", bio: "حەزم لە قاوە، شەوانی هەولێر و گەشتکردنە.", letter: "ن" },
+        { name: "ئاڤان", age: 25, city: "سلێمانی", bio: "خوێندکاری زانکۆ، ئارەزووی مۆسیقا و شیعر.", letter: "ئ" },
+        { name: "شەهلا", age: 22, city: "دهۆک", bio: "سادە و ڕووخۆش، بەدوای گفتوگۆی قووڵدا دەگەڕێم.", letter: "ش" },
+        { name: "دڵنیا", age: 24, city: "کەرکووک", bio: "هاوڕێیەتییەکی ڕاستگۆ و پڕ لە پێکەنین.", letter: "د" },
+        { name: "هێڤی", age: 21, city: "هەولێر", bio: "وێنەگرتنی مۆبایل و سروشتی کوردستان.", letter: "ه" },
+        { name: "ڕۆژین", age: 26, city: "هەڵەبجە", bio: "ئارام، خوێنەر و حەزم لە فیلمی کۆنە.", letter: "ڕ" }
+    ];
+
+    let currentIdx = 0;
+    let activeUser = people[0];
+
+    const cityFilter = document.getElementById('cityFilter');
+    const storiesStrip = document.getElementById('storiesStrip');
+    const profileList = document.getElementById('profileList');
+    const deckCounter = document.getElementById('deckCounter');
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const screens = document.querySelectorAll('.screen');
+
+    const chatAvatar = document.getElementById('chatAvatar');
+    const chatUserName = document.getElementById('chatUserName');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendChatBtn = document.getElementById('sendChatBtn');
+    const backToDiscover = document.getElementById('backToDiscover');
+
+    const videoModal = document.getElementById('videoModal');
+    const startVideoBtn = document.getElementById('startVideoBtn');
+    const endVideoBtn = document.getElementById('endVideoBtn');
+    const videoAvatar = document.getElementById('videoAvatar');
+    const videoName = document.getElementById('videoName');
+
+    const saveProfileBtn = document.getElementById('saveProfileBtn');
+    const saveStatus = document.getElementById('saveStatus');
+
+    function showScreen(id) {
+        screens.forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        navBtns.forEach(b => b.classList.toggle('active', b.dataset.target === id));
+    }
+
+    function renderStories() {
+        storiesStrip.innerHTML = '';
+        people.forEach(u => {
+            const chip = document.createElement('div');
+            chip.className = 'story-chip';
+            chip.innerHTML = `<div class="story-ring"><div class="story-inner">${u.letter}</div></div><span>${u.name}</span>`;
+            chip.addEventListener('click', () => openChat(u));
+            storiesStrip.appendChild(chip);
+        });
+    }
+
+    function renderDeck() {
+        const city = cityFilter.value;
+        const list = city === 'هەمووان' ? people : people.filter(u => u.city === city);
+        if (currentIdx >= list.length) currentIdx = 0;
+
+        profileList.innerHTML = '';
+        if (!list.length) {
+            profileList.innerHTML = '<p style="color:#9ca3af">هیچ کەسێک لەم شارە نەدۆزرایەوە.</p>';
+            deckCounter.textContent = '0 / 0';
+            return;
+        }
+
+        const u = list[currentIdx];
+        activeUser = u;
+        const card = document.createElement('div');
+        card.className = 'hero-card';
+        card.innerHTML = `
+            <div class="hero-bg-letter">${u.letter}</div>
+            <div class="hero-content">
+                <div class="hero-badge">● ئۆنلاین لە ${u.city}</div>
+                <div class="hero-name">${u.name}، ${u.age}</div>
+                <div class="hero-city">📍 ${u.city}</div>
+                <div class="hero-bio">${u.bio}</div>
+                <div class="hero-actions">
+                    <button type="button" class="action-circle btn-skip">✕</button>
+                    <button type="button" class="action-circle btn-chat">💬 چات</button>
+                    <button type="button" class="action-circle btn-like">♥</button>
+                </div>
+            </div>
+        `;
+
+        card.querySelector('.btn-skip').addEventListener('click', () => { currentIdx = (currentIdx + 1) % list.length; renderDeck(); });
+        card.querySelector('.btn-chat').addEventListener('click', () => openChat(u));
+        card.querySelector('.btn-like').addEventListener('click', () => { currentIdx = (currentIdx + 1) % list.length; renderDeck(); });
+        profileList.appendChild(card);
+        deckCounter.textContent = `${currentIdx + 1} / ${list.length}`;
+    }
+
+    function openChat(u) {
+        activeUser = u;
+        chatAvatar.textContent = u.letter;
+        chatUserName.textContent = `${u.name} • ${u.city}`;
+        chatMessages.innerHTML = '';
+        addMsg(`سڵاو! من ${u.name}م لە ${u.city}. چۆنیت؟`, 'received');
+        showScreen('chatScreen');
+    }
+
+    function addMsg(text, type) {
+        const div = document.createElement('div');
+        div.className = `msg ${type}`;
+        div.textContent = text;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function sendMsg() {
+        const t = chatInput.value.trim();
+        if (!t) return;
+        addMsg(t, 'sent');
+        chatInput.value = '';
+        setTimeout(() => addMsg(`پەیامەکەت گەیشت بە ${activeUser.name}!`, 'received'), 600);
+    }
+
+    cityFilter.addEventListener('change', () => { currentIdx = 0; renderDeck(); });
+    navBtns.forEach(b => b.addEventListener('click', () => showScreen(b.dataset.target)));
+    backToDiscover.addEventListener('click', () => showScreen('discoverScreen'));
+    sendChatBtn.addEventListener('click', sendMsg);
+    chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
+
+    startVideoBtn.addEventListener('click', () => {
+        videoAvatar.textContent = activeUser.letter;
+        videoName.textContent = activeUser.name;
+        videoModal.classList.remove('hidden');
+    });
+    endVideoBtn.addEventListener('click', () => videoModal.classList.add('hidden'));
+
+    saveProfileBtn.addEventListener('click', () => {
+        const name = document.getElementById('myNameInput').value.trim() || 'عومەر سەعدوڵا';
+        const city = document.getElementById('myCityInput').value;
+        document.getElementById('myNameDisplay').textContent = name;
+        document.getElementById('myAvatar').textContent = name.charAt(0);
+        document.getElementById('myCityDisplay').textContent = `${city} • ئۆنلاین`;
+        saveStatus.textContent = 'پڕۆفایلەکەت نوێ کرایەوە!';
+        setTimeout(() => { saveStatus.textContent = ''; }, 2000);
+    });
+
+    // دەستپێکردن
+    renderStories();
+    renderDeck();
+
+    try {
+        const saved = JSON.parse(safeGet('naz_current'));
+        if (saved) openApp(saved);
+    } catch (e) {}
+})();
