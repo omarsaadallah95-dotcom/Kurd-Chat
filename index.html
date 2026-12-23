@@ -142,7 +142,7 @@
     .mini-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
     .chat-user-info span { font-size: 11px; color: #4ade80; }
     .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.1); color: #fff; cursor: pointer; flex-shrink: 0; }
-    .video-call-btn { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); padding: 6px 12px; border-radius: 999px; cursor: pointer; flex-shrink: 0; }
+    .video-call-btn { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); padding: 6px 10px; border-radius: 999px; cursor: pointer; flex-shrink: 0; font-size: 12.5px; }
     .chat-messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; -webkit-overflow-scrolling: touch; }
     .msg { position: relative; max-width: 78%; padding: 9px 13px; border-radius: 15px; font-size: 14px; word-break: break-word; }
     .msg.received { align-self: flex-start; background: #141f1a; }
@@ -173,7 +173,6 @@
     #remoteVideo { width: 100%; height: 100%; object-fit: cover; background: #050706; display: block; }
     #localVideo { position: absolute; bottom: 12px; left: 12px; width: 108px; height: 146px; object-fit: cover; border-radius: 14px; border: 2px solid #22c55e; background: #111a15; transform: scaleX(-1); }
 
-    /* Full-Screen Incoming Call UI (WhatsApp / Messenger style inside app) */
     .incoming-banner {
       position: fixed;
       inset: 0;
@@ -186,56 +185,26 @@
       padding: calc(64px + env(safe-area-inset-top)) 24px calc(54px + env(safe-area-inset-bottom));
       text-align: center;
     }
-    .incoming-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
+    .incoming-center { display: flex; flex-direction: column; align-items: center; gap: 14px; }
     .incoming-avatar-ring {
-      width: 132px;
-      height: 132px;
-      border-radius: 50%;
-      padding: 4px;
+      width: 132px; height: 132px; border-radius: 50%; padding: 4px;
       background: linear-gradient(135deg, #22c55e, #86efac);
       box-shadow: 0 0 0 12px rgba(34, 197, 94, 0.14), 0 18px 40px rgba(0, 0, 0, 0.65);
     }
     .incoming-avatar {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: #10241a;
-      color: #4ade80;
-      font-size: 52px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      width: 100%; height: 100%; border-radius: 50%;
+      background: #10241a; color: #4ade80; font-size: 52px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .incoming-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .incoming-name { font-size: 30px; font-weight: 800; color: #f8fafc; letter-spacing: 0.2px; }
     .incoming-sub { font-size: 16px; color: #a7f3d0; }
-    .incoming-actions {
-      width: 100%;
-      max-width: 320px;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      gap: 28px;
-    }
+    .incoming-actions { width: 100%; max-width: 320px; display: flex; justify-content: space-around; align-items: center; gap: 28px; }
     .call-action-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .accept-btn, .decline-btn {
-      width: 72px;
-      height: 72px;
-      border: 0;
-      border-radius: 50%;
-      font-size: 28px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 72px; height: 72px; border: 0; border-radius: 50%;
+      font-size: 28px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
     }
     .accept-btn { background: #22c55e; color: #041109; }
@@ -358,7 +327,10 @@
                 <span id="chatOnlineStatus">ئۆنلاین</span>
               </div>
             </div>
-            <button type="button" id="startVideoBtn" class="video-call-btn">📹 ڤیدیۆ</button>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" id="startAudioBtn" class="video-call-btn">📞 دەنگ</button>
+              <button type="button" id="startVideoBtn" class="video-call-btn">📹 ڤیدیۆ</button>
+            </div>
           </div>
           <div class="chat-messages" id="chatMessages"></div>
           <div id="typingIndicator" class="typing-bar"></div>
@@ -1207,6 +1179,7 @@
       const incomingCallBanner = document.getElementById('incomingCallBanner');
       const incomingCallerName = document.getElementById('incomingCallerName');
       const incomingCallerAvatar = document.getElementById('incomingCallerAvatar');
+      const incomingSub = document.querySelector('#incomingCallBanner .incoming-sub');
       const acceptCallBtn = document.getElementById('acceptCallBtn');
       const declineCallBtn = document.getElementById('declineCallBtn');
 
@@ -1221,6 +1194,7 @@
       let localStream = null;
       let callPeerId = null;
       let pendingOffer = null;
+      let pendingCallType = 'video';
       let pendingIceCandidates = [];
       let micMuted = false;
       let camMuted = false;
@@ -1268,10 +1242,16 @@
           const isNewCall = !pendingOffer && !peerConnection;
           callPeerId = fromId;
           pendingOffer = payload.sdp;
+          pendingCallType = payload.callType === 'audio' ? 'audio' : 'video';
           incomingCallerName.textContent = caller.name;
           incomingCallerAvatar.innerHTML = caller.avatar_url
             ? `<img src="${caller.avatar_url}" alt="${caller.name}">`
             : caller.letter;
+          if (incomingSub) {
+            incomingSub.textContent = pendingCallType === 'audio'
+              ? 'Incoming • دەیەوێت بە دەنگ قسەت لەگەڵ بکات'
+              : 'Incoming • دەیەوێت بە ڤیدیۆ قسەت لەگەڵ بکات';
+          }
           incomingCallBanner.classList.remove('hidden');
           if (isNewCall) startIncomingRingTone();
         } else if (payload.type === 'answer' && peerConnection) {
@@ -1338,14 +1318,14 @@
         }, 1000);
       }
 
-      async function triggerVoipPush(targetUserId, callerName) {
+      async function triggerVoipPush(targetUserId, callerName, callType = 'video') {
         if (!sb || !targetUserId) return;
         try {
           await sb.functions.invoke('smooth-service', {
             body: {
               targetUserId,
               callerName: callerName || 'هاوڕێ',
-              callType: 'video'
+              callType
             }
           });
         } catch (e) {
@@ -1353,14 +1333,14 @@
         }
       }
 
-      async function ensureLocalMedia() {
+      async function ensureLocalMedia(withVideo = true) {
         if (localStream) return localStream;
         localStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user' },
+          video: withVideo ? { facingMode: 'user' } : false,
           audio: true
         });
         localVideo.srcObject = localStream;
-        await localVideo.play().catch(() => {});
+        if (withVideo) await localVideo.play().catch(() => {});
         return localStream;
       }
 
@@ -1432,28 +1412,39 @@
           .subscribe();
       }
 
-      document.getElementById('startVideoBtn').addEventListener('click', async () => {
+      async function startCall(isVideo = true) {
         if (!active || !active.id) return;
         const me = getCurrentUser();
         callPeerId = active.id;
         pendingIceCandidates = [];
         micMuted = false;
-        camMuted = false;
+        camMuted = !isVideo;
         toggleMicBtn.classList.remove('muted');
-        toggleCamBtn.classList.remove('muted');
+        toggleCamBtn.classList.toggle('muted', !isVideo);
+        toggleCamBtn.style.display = isVideo ? '' : 'none';
+        switchCamBtn.style.display = isVideo ? '' : 'none';
+        localVideo.style.display = isVideo ? '' : 'none';
+        remoteVideo.style.display = isVideo ? '' : 'none';
+
         document.getElementById('videoAvatar').textContent = active.letter;
         document.getElementById('videoName').textContent = active.name;
-        videoStatus.textContent = 'داوای مۆڵەتی کامێرا و مایک...';
+        videoStatus.textContent = isVideo ? 'داوای مۆڵەتی کامێرا و مایک...' : 'داوای مۆڵەتی مایک...';
         videoModal.classList.remove('hidden');
 
         try {
-          await ensureLocalMedia();
+          await ensureLocalMedia(isVideo);
           const pc = createPeerConnection(callPeerId);
           const offer = await pc.createOffer();
           await pc.setLocalDescription(offer);
-          const sendOffer = () => sendSignal(callPeerId, { type: 'offer', sdp: offer, fromName: me.name });
+          const callType = isVideo ? 'video' : 'audio';
+          const sendOffer = () => sendSignal(callPeerId, {
+            type: 'offer',
+            sdp: offer,
+            fromName: me.name,
+            callType
+          });
           await sendOffer();
-          await triggerVoipPush(callPeerId, me.name);
+          await triggerVoipPush(callPeerId, me.name, callType);
           clearRingRetry();
           ringRetryTimer = setInterval(() => {
             if (peerConnection && !peerConnection.currentRemoteDescription && callPeerId) {
@@ -1466,7 +1457,10 @@
         } catch (err) {
           videoStatus.textContent = 'کامێرا یان مایک نەکرایەوە: ' + (err.message || 'مۆڵەت بدە');
         }
-      });
+      }
+
+      document.getElementById('startVideoBtn').addEventListener('click', () => startCall(true));
+      document.getElementById('startAudioBtn').addEventListener('click', () => startCall(false));
 
       acceptCallBtn.addEventListener('click', async () => {
         stopIncomingRingTone();
@@ -1474,13 +1468,19 @@
         incomingCallBanner.classList.add('hidden');
         if (!callPeerId || !pendingOffer) return;
         const caller = remoteProfiles.find(p => p.id === callPeerId) || { name: 'هاوڕێ', letter: 'ک' };
+        const isVideoCall = pendingCallType !== 'audio';
+        toggleCamBtn.style.display = isVideoCall ? '' : 'none';
+        switchCamBtn.style.display = isVideoCall ? '' : 'none';
+        localVideo.style.display = isVideoCall ? '' : 'none';
+        remoteVideo.style.display = isVideoCall ? '' : 'none';
+
         document.getElementById('videoAvatar').textContent = caller.letter;
         document.getElementById('videoName').textContent = caller.name;
-        videoStatus.textContent = 'کردنەوەی کامێرا...';
+        videoStatus.textContent = isVideoCall ? 'کردنەوەی کامێرا...' : 'کردنەوەی مایک...';
         videoModal.classList.remove('hidden');
 
         try {
-          await ensureLocalMedia();
+          await ensureLocalMedia(isVideoCall);
           const pc = createPeerConnection(callPeerId);
           await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer));
           await flushPendingIce(pc);
@@ -1500,6 +1500,7 @@
         incomingCallBanner.classList.add('hidden');
         if (callPeerId) sendSignal(callPeerId, { type: 'decline' });
         pendingOffer = null;
+        pendingCallType = 'video';
         pendingIceCandidates = [];
         callPeerId = null;
       });
@@ -1559,8 +1560,13 @@
         localVideo.srcObject = null;
         remoteVideo.srcObject = null;
         pendingOffer = null;
+        pendingCallType = 'video';
         pendingIceCandidates = [];
         callPeerId = null;
+        toggleCamBtn.style.display = '';
+        switchCamBtn.style.display = '';
+        localVideo.style.display = '';
+        remoteVideo.style.display = '';
         incomingCallBanner.classList.add('hidden');
         videoModal.classList.add('hidden');
       }
