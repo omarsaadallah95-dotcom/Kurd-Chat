@@ -20,27 +20,14 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      overscroll-behavior: none;
-      background:
-        radial-gradient(circle at 20% 10%, rgba(34, 197, 94, 0.22), transparent 45%),
-        #050706;
+      width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none;
+      background: radial-gradient(circle at 20% 10%, rgba(34, 197, 94, 0.22), transparent 45%), #050706;
       color: #ecfdf5;
     }
     .app-container {
-      position: fixed;
-      inset: 0;
-      margin: 0 auto;
-      width: 100%;
-      max-width: 420px;
-      height: 100%;
-      background: #090d0b;
-      border-inline: 1px solid rgba(34, 197, 94, 0.28);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      position: fixed; inset: 0; margin: 0 auto; width: 100%; max-width: 420px; height: 100%;
+      background: #090d0b; border-inline: 1px solid rgba(34, 197, 94, 0.28);
+      display: flex; flex-direction: column; overflow: hidden;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(34, 197, 94, 0.14);
     }
     .auth-screen {
@@ -51,10 +38,8 @@
     .brand-box { text-align: center; margin-bottom: 18px; }
     .brand-logo {
       width: 72px; height: 72px; margin: 0 auto 10px; border-radius: 22px;
-      background: linear-gradient(135deg, #22c55e, #059669);
-      overflow: hidden;
-      box-shadow: 0 0 25px rgba(34, 197, 94, 0.45);
-      border: 2px solid rgba(34, 197, 94, 0.45);
+      background: linear-gradient(135deg, #22c55e, #059669); overflow: hidden;
+      box-shadow: 0 0 25px rgba(34, 197, 94, 0.45); border: 2px solid rgba(34, 197, 94, 0.45);
     }
     .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .brand-box h1 { color: #4ade80; font-size: 23px; font-weight: 800; }
@@ -69,8 +54,7 @@
     .input-group label { display: block; color: #86efac; font-size: 12px; margin-bottom: 4px; }
     .input-group input, .input-group select, .input-group textarea {
       width: 100%; padding: 10px 12px; border-radius: 12px;
-      border: 1px solid rgba(34, 197, 94, 0.3); background: #0f1813; color: #ecfdf5; outline: none;
-      font-size: 16px;
+      border: 1px solid rgba(34, 197, 94, 0.3); background: #0f1813; color: #ecfdf5; outline: none; font-size: 16px;
     }
     .auth-submit-btn {
       width: 100%; padding: 12px; border: 0; border-radius: 12px;
@@ -79,13 +63,9 @@
     }
     .forgot-btn {
       margin-top: 10px; width: 100%; padding: 9px; border-radius: 10px;
-      border: 1px solid rgba(34, 197, 94, 0.3); background: transparent;
-      color: #86efac; font-size: 12.5px; cursor: pointer;
+      border: 1px solid rgba(34, 197, 94, 0.3); background: transparent; color: #86efac; font-size: 12.5px; cursor: pointer;
     }
-    .reset-box {
-      margin-top: 12px; padding: 12px; border-radius: 12px;
-      background: #0d1611; border: 1px solid rgba(34, 197, 94, 0.28);
-    }
+    .reset-box { margin-top: 12px; padding: 12px; border-radius: 12px; background: #0d1611; border: 1px solid rgba(34, 197, 94, 0.28); }
     .auth-error, .status-text { font-size: 12.5px; text-align: center; margin-top: 8px; min-height: 18px; }
     .auth-error { color: #f87171; }
     .status-text { color: #4ade80; }
@@ -93,8 +73,7 @@
     .app-header {
       display: flex; justify-content: space-between; align-items: center;
       padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-      background: #0d1411; border-bottom: 1px solid rgba(34, 197, 94, 0.2);
-      flex-shrink: 0;
+      background: #0d1411; border-bottom: 1px solid rgba(34, 197, 94, 0.2); flex-shrink: 0;
     }
     .logo { display: flex; align-items: center; gap: 8px; }
     .dot-live { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e; }
@@ -105,22 +84,26 @@
     .app-main { flex: 1; overflow: hidden; position: relative; min-height: 0; }
     .screen { display: none; height: 100%; width: 100%; flex-direction: column; min-height: 0; overflow: hidden; }
     .screen.active { display: flex; }
+
+    /* Discover */
     #discoverScreen { padding: 8px 14px; gap: 10px; }
-    .stories-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; min-height: 68px; flex-shrink: 0; }
+    .stories-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; min-height: 68px; flex-shrink: 0; padding: 2px 0; }
     .stories-strip::-webkit-scrollbar { display: none; }
-    .story-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex-shrink: 0; }
-    .story-ring { width: 48px; height: 48px; border-radius: 50%; padding: 2px; background: #22c55e; }
-    .story-inner { width: 100%; height: 100%; border-radius: 50%; background: #0d1411; color: #4ade80; display: flex; align-items: center; justify-content: center; font-weight: 700; overflow: hidden; }
+    .story-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex-shrink: 0; position: relative; }
+    .story-ring { width: 52px; height: 52px; border-radius: 50%; padding: 2px; background: #22c55e; position: relative; }
+    .story-inner { width: 100%; height: 100%; border-radius: 50%; background: #0d1411; color: #4ade80; display: flex; align-items: center; justify-content: center; font-weight: 700; overflow: hidden; font-size: 18px; }
     .story-inner img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
-    .story-chip span { font-size: 11px; color: #d1fae5; max-width: 58px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .story-chip span { font-size: 11.5px; color: #d1fae5; max-width: 60px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .online-dot {
+      position: absolute; bottom: 0; left: 0; width: 13px; height: 13px; border-radius: 50%;
+      background: #22c55e; border: 2px solid #090d0b;
+    }
+
     .card-list { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; min-height: 0; }
     .hero-card {
       width: 100%; height: 100%; border-radius: 22px; padding: 18px;
-      display: flex; flex-direction: column; justify-content: flex-end;
-      position: relative; overflow: hidden;
-      background: linear-gradient(160deg, #064e3b, #090d0b 78%);
-      border: 1px solid rgba(34, 197, 94, 0.3);
-      text-align: right;
+      display: flex; flex-direction: column; justify-content: flex-end; position: relative; overflow: hidden;
+      background: linear-gradient(160deg, #064e3b, #090d0b 78%); border: 1px solid rgba(34, 197, 94, 0.3); text-align: right;
     }
     .hero-bg-letter { position: absolute; top: 14%; left: 50%; transform: translateX(-50%); font-size: 135px; font-weight: 900; color: rgba(74, 222, 128, 0.14); }
     .hero-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.25; }
@@ -135,6 +118,43 @@
     .btn-chat { background: #22c55e; color: #041109; }
     .btn-like { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
     .deck-counter { text-align: center; font-size: 11.5px; color: #6ee7b7; flex-shrink: 0; }
+
+    /* Messenger-Style Chat List Screen */
+    #chatListScreen { padding: 10px 14px 0; gap: 10px; }
+    .messenger-search {
+      display: flex; align-items: center; gap: 8px;
+      background: #131d18; border: 1px solid rgba(34, 197, 94, 0.22);
+      border-radius: 999px; padding: 8px 14px; flex-shrink: 0;
+    }
+    .messenger-search span { font-size: 15px; opacity: 0.7; }
+    #chatSearchInput {
+      flex: 1; background: transparent; border: 0; color: #ecfdf5; outline: none; font-size: 14.5px;
+    }
+    #chatSearchInput::placeholder { color: #6b7280; }
+    .chat-list-scroll {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 2px; padding-bottom: 10px;
+    }
+    .conv-row {
+      display: flex; align-items: center; gap: 12px; padding: 10px 6px;
+      border-radius: 14px; cursor: pointer; transition: background 0.15s;
+    }
+    .conv-row:active { background: rgba(34, 197, 94, 0.12); }
+    .conv-avatar {
+      position: relative; width: 52px; height: 52px; border-radius: 50%;
+      background: #22c55e; color: #041109; font-weight: 800; font-size: 20px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .conv-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+    .conv-body { flex: 1; min-width: 0; text-align: right; }
+    .conv-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .conv-name { font-size: 15.5px; font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .conv-time { font-size: 11.5px; color: #6ee7b7; flex-shrink: 0; }
+    .conv-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .conv-preview { font-size: 13px; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .conv-preview.unread { color: #ecfdf5; font-weight: 700; }
+    .conv-unread-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
+
+    /* Single Chat Conversation Screen */
     .chat-header-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #0d1411; border-bottom: 1px solid rgba(34, 197, 94, 0.2); flex-shrink: 0; }
     .chat-user-info { display: flex; align-items: center; gap: 10px; flex: 1; margin: 0 8px; min-width: 0; }
     .chat-user-info h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
@@ -155,6 +175,8 @@
     .chat-input-bar { display: flex; gap: 8px; padding: 10px; background: #0d1411; border-top: 1px solid rgba(34, 197, 94, 0.2); flex-shrink: 0; }
     #chatInput { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(34, 197, 94, 0.3); background: #131d18; color: #fff; outline: none; font-size: 16px; }
     .send-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: #22c55e; color: #041109; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+
+    /* Profile */
     #profileScreen { overflow-y: auto; padding: 18px; text-align: center; -webkit-overflow-scrolling: touch; }
     .my-avatar { width: 76px; height: 76px; border-radius: 50%; background: #22c55e; color: #041109; font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; overflow: hidden; cursor: pointer; }
     .my-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
@@ -165,6 +187,8 @@
     .status-online { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #22c55e !important; font-weight: 600; }
     .status-online::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
     #cityFilter, #myCityInput { appearance: none; -webkit-appearance: none; padding-inline-end: 24px; }
+
+    /* Call Modal & Incoming */
     .video-modal { position: fixed; inset: 0; background: #050706; z-index: 999; display: flex; align-items: center; justify-content: center; }
     .video-box { height: 100%; width: 100%; max-width: 420px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: calc(16px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom)); gap: 10px; text-align: center; }
     .video-header-mini { display: flex; align-items: center; gap: 10px; width: 100%; justify-content: flex-start; }
@@ -174,16 +198,10 @@
     #localVideo { position: absolute; bottom: 12px; left: 12px; width: 108px; height: 146px; object-fit: cover; border-radius: 14px; border: 2px solid #22c55e; background: #111a15; transform: scaleX(-1); }
 
     .incoming-banner {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
+      position: fixed; inset: 0; z-index: 9999;
       background: radial-gradient(circle at 50% 24%, rgba(34, 197, 94, 0.25), #07140e 65%, #040706 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: calc(64px + env(safe-area-inset-top)) 24px calc(54px + env(safe-area-inset-bottom));
-      text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: calc(64px + env(safe-area-inset-top)) 24px calc(54px + env(safe-area-inset-bottom)); text-align: center;
     }
     .incoming-center { display: flex; flex-direction: column; align-items: center; gap: 14px; }
     .incoming-avatar-ring {
@@ -202,10 +220,8 @@
     .incoming-actions { width: 100%; max-width: 320px; display: flex; justify-content: space-around; align-items: center; gap: 28px; }
     .call-action-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .accept-btn, .decline-btn {
-      width: 72px; height: 72px; border: 0; border-radius: 50%;
-      font-size: 28px; font-weight: 800; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      width: 72px; height: 72px; border: 0; border-radius: 50%; font-size: 28px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
     }
     .accept-btn { background: #22c55e; color: #041109; }
     .decline-btn { background: #ef4444; color: #fff; }
@@ -215,6 +231,7 @@
     .ctrl-btn { width: 50px; height: 50px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 20px; cursor: pointer; }
     .ctrl-btn.muted { background: rgba(239, 68, 68, 0.35); }
     .end-btn { background: #ef4444; }
+
     .bottom-nav { display: flex; background: #0d1411; border-top: 1px solid rgba(34, 197, 94, 0.2); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); flex-shrink: 0; }
     .nav-btn { position: relative; flex: 1; background: transparent; border: 0; color: #6b7280; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font-size: 17px; }
     .nav-btn small { font-size: 11px; }
@@ -311,15 +328,27 @@
       </header>
 
       <main class="app-main">
+        <!-- Discover Screen -->
         <section id="discoverScreen" class="screen active">
           <div class="stories-strip" id="storiesStrip"></div>
           <div class="card-list" id="profileList"></div>
           <div class="deck-counter" id="deckCounter"></div>
         </section>
 
+        <!-- Messenger-Style Chat List Screen -->
+        <section id="chatListScreen" class="screen">
+          <div class="messenger-search">
+            <span>🔍</span>
+            <input type="text" id="chatSearchInput" placeholder="گەڕان لە چاتەکان...">
+          </div>
+          <div class="stories-strip" id="chatStoriesStrip"></div>
+          <div class="chat-list-scroll" id="chatListContainer"></div>
+        </section>
+
+        <!-- Single Chat Screen -->
         <section id="chatScreen" class="screen">
           <div class="chat-header-bar">
-            <button type="button" id="backToDiscover" class="icon-btn">→</button>
+            <button type="button" id="backToChatList" class="icon-btn">→</button>
             <div class="chat-user-info">
               <div class="mini-avatar" id="chatAvatar">ک</div>
               <div>
@@ -340,6 +369,7 @@
           </div>
         </section>
 
+        <!-- Profile Screen -->
         <section id="profileScreen" class="screen">
           <div class="my-avatar" id="myAvatar" title="وێنەی پڕۆفایل بگۆڕە">ک</div>
           <input type="file" id="avatarFile" accept="image/*" style="display:none;">
@@ -396,7 +426,7 @@
 
       <nav class="bottom-nav">
         <button type="button" class="nav-btn active" data-target="discoverScreen"><span>🔍</span><small>گەڕان</small></button>
-        <button type="button" class="nav-btn" data-target="chatScreen"><span>💬</span><small>چات</small><span id="chatUnreadDot" class="nav-badge hidden"></span></button>
+        <button type="button" class="nav-btn" data-target="chatListScreen"><span>💬</span><small>چات</small><span id="chatUnreadDot" class="nav-badge hidden"></span></button>
         <button type="button" class="nav-btn" data-target="profileScreen"><span>👤</span><small>پڕۆفایل</small></button>
       </nav>
     </div>
@@ -429,6 +459,7 @@
       let typingChannel = null;
       let typingTimeout = null;
       let remoteProfiles = [];
+      let allRecentMessages = [];
       let idx = 0;
       let active = null;
       let appOpenedOnce = false;
@@ -460,6 +491,9 @@
 
       const cityFilter = document.getElementById('cityFilter');
       const storiesStrip = document.getElementById('storiesStrip');
+      const chatStoriesStrip = document.getElementById('chatStoriesStrip');
+      const chatListContainer = document.getElementById('chatListContainer');
+      const chatSearchInput = document.getElementById('chatSearchInput');
       const profileList = document.getElementById('profileList');
       const deckCounter = document.getElementById('deckCounter');
       const screens = document.querySelectorAll('.screen');
@@ -503,10 +537,7 @@
       }
 
       function stopIncomingRingTone() {
-        if (ringInterval) {
-          clearInterval(ringInterval);
-          ringInterval = null;
-        }
+        if (ringInterval) { clearInterval(ringInterval); ringInterval = null; }
       }
 
       function getCurrentUser() {
@@ -539,8 +570,9 @@
         screens.forEach(s => s.classList.remove('active'));
         const targetEl = document.getElementById(id);
         if (targetEl) targetEl.classList.add('active');
-        navBtns.forEach(b => b.classList.toggle('active', b.dataset.target === id));
-        if (id === 'chatScreen') chatUnreadDot.classList.add('hidden');
+        const navId = id === 'chatScreen' ? 'chatListScreen' : id;
+        navBtns.forEach(b => b.classList.toggle('active', b.dataset.target === navId));
+        if (id === 'chatListScreen' || id === 'chatScreen') chatUnreadDot.classList.add('hidden');
       }
 
       async function upsertProfileToDb(userObj) {
@@ -553,16 +585,7 @@
         const avatarUrl = getS('kurdchat_avatar') || null;
 
         const { error } = await sb.from(PROFILES_TABLE).upsert(
-          {
-            id,
-            email,
-            username: email ? email.split('@')[0] : name,
-            name,
-            city,
-            bio,
-            avatar_url: avatarUrl,
-            updated_at: new Date().toISOString()
-          },
+          { id, email, username: email ? email.split('@')[0] : name, name, city, bio, avatar_url: avatarUrl, updated_at: new Date().toISOString() },
           { onConflict: 'id' }
         );
         return { error };
@@ -580,6 +603,7 @@
           remoteProfiles = [];
           renderStories();
           renderDeck();
+          renderChatList();
           return;
         }
 
@@ -603,17 +627,25 @@
 
         renderStories();
         renderDeck();
+        renderChatList();
+      }
+
+      async function fetchRecentMessagesForList() {
+        if (!sb) return;
+        const { data } = await sb
+          .from(TABLE_NAME)
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(200);
+        allRecentMessages = Array.isArray(data) ? data : [];
+        renderChatList();
       }
 
       function subscribeProfilesRealtime() {
         if (!sb || profilesChannel) return;
         profilesChannel = sb
           .channel('profiles-live')
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: PROFILES_TABLE },
-            () => { fetchProfilesFromDb(); }
-          )
+          .on('postgres_changes', { event: '*', schema: 'public', table: PROFILES_TABLE }, () => { fetchProfilesFromDb(); })
           .subscribe();
       }
 
@@ -647,6 +679,7 @@
         }
         upsertProfileToDb(user).then(() => {
           fetchProfilesFromDb();
+          fetchRecentMessagesForList();
           subscribeProfilesRealtime();
           subscribeCallSignaling(user.id);
           subscribeTyping();
@@ -664,11 +697,7 @@
           .maybeSingle();
 
         const email = normalizeEmail(sessUser.email);
-        const metaName =
-          sessUser.user_metadata?.full_name ||
-          sessUser.user_metadata?.name ||
-          (email ? email.split('@')[0] : 'هاوڕێ');
-
+        const metaName = sessUser.user_metadata?.full_name || sessUser.user_metadata?.name || (email ? email.split('@')[0] : 'هاوڕێ');
         const u = { id: sessUser.id, name: prof?.name || metaName, email };
         setS('kurdchat_curr', JSON.stringify(u));
         if (prof?.city) document.getElementById('myCityInput').value = prof.city;
@@ -697,11 +726,6 @@
           resetStatus.textContent = 'تکایە ئیمەیڵێکی دروست بنووسە (بێ بۆشایی).';
           return;
         }
-        if (!sb) {
-          resetStatus.style.color = '#f87171';
-          resetStatus.textContent = 'پەیوەندی بە Supabase نییە.';
-          return;
-        }
         const redirectTo = window.location.origin + window.location.pathname;
         const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
         if (error) {
@@ -709,7 +733,6 @@
           resetStatus.textContent = 'هەڵە: ' + error.message;
           return;
         }
-        resetStatus.style.color = '#4ade80';
         resetStatus.textContent = 'لینکی گۆڕینی پاسۆرد نێردرا؛ جیمەیڵ (و Spam) بپشکنە.';
       });
 
@@ -728,12 +751,8 @@
           recoveryStatus.textContent = 'هەڵە لە نوێکردنەوە: ' + error.message;
           return;
         }
-        recoveryStatus.style.color = '#4ade80';
         recoveryStatus.textContent = 'پاسۆرد گۆڕدرا! ئێستا دەتوانیت بچیتە ژوورەوە.';
-        setTimeout(() => {
-          recoveryBox.classList.add('hidden');
-          setMode('login');
-        }, 1500);
+        setTimeout(() => { recoveryBox.classList.add('hidden'); setMode('login'); }, 1500);
       });
 
       sb?.auth.onAuthStateChange((event, session) => {
@@ -764,30 +783,15 @@
           authError.textContent = 'شێوازی ئیمەیڵ دروست نییە؛ بێ بۆشایی بنووسە.';
           return;
         }
-        if (!sb) {
-          authError.textContent = 'پەیوەندی بە Supabase نییە.';
-          return;
-        }
-
         if (mode === 'signup') {
-          const { data, error } = await sb.auth.signUp({
-            email,
-            password,
-            options: { data: { name } }
-          });
-          if (error) {
-            authError.textContent = 'هەڵە لە دروستکردنی هەژمار: ' + error.message;
-            return;
-          }
+          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name } } });
+          if (error) { authError.textContent = 'هەڵە لە دروستکردنی هەژمار: ' + error.message; return; }
           const userId = data.user?.id;
           if (userId && data.session) {
             const u = { id: userId, name, email };
             setS('kurdchat_curr', JSON.stringify(u));
             const { error: pErr } = await upsertProfileToDb(u);
-            if (pErr) {
-              authError.textContent = 'هەڵە لە پڕۆفایل: ' + pErr.message;
-              return;
-            }
+            if (pErr) { authError.textContent = 'هەڵە لە پڕۆفایل: ' + pErr.message; return; }
             appOpenedOnce = false;
             openApp(u);
           } else {
@@ -795,10 +799,7 @@
           }
         } else {
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) {
-            authError.textContent = 'ئیمەیڵ یان پاسۆرد هەڵەیە.';
-            return;
-          }
+          if (error) { authError.textContent = 'ئیمەیڵ یان پاسۆرد هەڵەیە.'; return; }
           appOpenedOnce = false;
           await syncAuthSessionToApp(data.session);
         }
@@ -825,16 +826,11 @@
         reader.onload = () => {
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            const size = 320;
-            canvas.width = size;
-            canvas.height = size;
+            const size = 320; canvas.width = size; canvas.height = size;
             const ctx = canvas.getContext('2d');
             const minSide = Math.min(img.width, img.height);
-            const sx = (img.width - minSide) / 2;
-            const sy = (img.height - minSide) / 2;
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-            const compressed = canvas.toDataURL('image/jpeg', 0.8);
-            setS('kurdchat_avatar', compressed);
+            ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+            setS('kurdchat_avatar', canvas.toDataURL('image/jpeg', 0.8));
             renderMyAvatar(document.getElementById('myNameDisplay').textContent);
             upsertProfileToDb(getCurrentUser()).then(fetchProfilesFromDb);
             const s = document.getElementById('saveStatus');
@@ -853,23 +849,81 @@
         upsertProfileToDb(getCurrentUser()).then(fetchProfilesFromDb);
       });
 
-      function renderStories() {
-        storiesStrip.innerHTML = '';
+      function fillStoryStrip(el) {
+        if (!el) return;
+        el.innerHTML = '';
         if (!remoteProfiles.length) {
-          storiesStrip.innerHTML = '<span style="color:#6b7280;font-size:12px;align-self:center;">هێشتا هەژمارێک لە داتابەیس نییە</span>';
+          el.innerHTML = '<span style="color:#6b7280;font-size:12px;align-self:center;">هێشتا هەژمارێک لە داتابەیس نییە</span>';
           return;
         }
         remoteProfiles.forEach(u => {
           const d = document.createElement('div');
           d.className = 'story-chip';
-          const avatarHtml = u.avatar_url
-            ? `<img src="${u.avatar_url}" alt="${u.name}">`
-            : u.letter;
-          d.innerHTML = `<div class="story-ring"><div class="story-inner">${avatarHtml}</div></div><span>${u.name}</span>`;
+          const avatarHtml = u.avatar_url ? `<img src="${u.avatar_url}" alt="${u.name}">` : u.letter;
+          d.innerHTML = `<div class="story-ring"><div class="story-inner">${avatarHtml}</div><span class="online-dot"></span></div><span>${u.name}</span>`;
           d.addEventListener('click', () => openChat(u));
-          storiesStrip.appendChild(d);
+          el.appendChild(d);
         });
       }
+
+      function renderStories() {
+        fillStoryStrip(storiesStrip);
+        fillStoryStrip(chatStoriesStrip);
+      }
+
+      function renderChatList() {
+        if (!chatListContainer) return;
+        const me = getCurrentUser();
+        const q = (chatSearchInput?.value || '').trim().toLowerCase();
+
+        const list = remoteProfiles.filter(u => !q || u.name.toLowerCase().includes(q) || u.city.toLowerCase().includes(q));
+        if (!list.length) {
+          chatListContainer.innerHTML = '<p style="color:#9ca3af;text-align:center;margin-top:24px;font-size:13.5px;">هیچ کەس نەدۆزرایەوە.</p>';
+          return;
+        }
+
+        const enriched = list.map(u => {
+          const lastMsg = allRecentMessages.find(m => isMessageForActiveChat(m, me, u)) || null;
+          return { user: u, lastMsg, ts: lastMsg ? new Date(lastMsg.created_at).getTime() : 0 };
+        });
+        enriched.sort((a, b) => b.ts - a.ts);
+
+        chatListContainer.innerHTML = '';
+        enriched.forEach(({ user: u, lastMsg }) => {
+          const row = document.createElement('div');
+          row.className = 'conv-row';
+          const avatarHtml = u.avatar_url ? `<img src="${u.avatar_url}" alt="${u.name}">` : u.letter;
+
+          let preview = `لە ${u.city} • کلیک بکە بۆ چات`;
+          let timeStr = '';
+          let isUnread = false;
+
+          if (lastMsg) {
+            const fromMe = sameText(lastMsg.sender_email, me.email);
+            preview = (fromMe ? 'تۆ: ' : '') + (lastMsg.body || '');
+            timeStr = new Date(lastMsg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            isUnread = !fromMe && !lastMsg.is_read;
+          }
+
+          row.innerHTML = `
+            <div class="conv-avatar">${avatarHtml}<span class="online-dot"></span></div>
+            <div class="conv-body">
+              <div class="conv-top">
+                <div class="conv-name">${u.name}</div>
+                <div class="conv-time">${timeStr}</div>
+              </div>
+              <div class="conv-bottom">
+                <div class="conv-preview ${isUnread ? 'unread' : ''}">${preview}</div>
+                ${isUnread ? '<span class="conv-unread-dot"></span>' : ''}
+              </div>
+            </div>
+          `;
+          row.addEventListener('click', () => openChat(u));
+          chatListContainer.appendChild(row);
+        });
+      }
+
+      chatSearchInput?.addEventListener('input', renderChatList);
 
       function renderDeck() {
         const c = cityFilter.value;
@@ -883,9 +937,7 @@
         }
         const u = list[idx];
         active = u;
-        const bgHtml = u.avatar_url
-          ? `<img class="hero-bg-img" src="${u.avatar_url}" alt="${u.name}">`
-          : `<div class="hero-bg-letter">${u.letter}</div>`;
+        const bgHtml = u.avatar_url ? `<img class="hero-bg-img" src="${u.avatar_url}" alt="${u.name}">` : `<div class="hero-bg-letter">${u.letter}</div>`;
         const card = document.createElement('div');
         card.className = 'hero-card';
         card.innerHTML = `
@@ -987,103 +1039,69 @@
 
       async function markMessagesRead(senderEmail, receiverName) {
         if (!sb || !senderEmail || !receiverName) return;
-        await sb
-          .from(TABLE_NAME)
-          .update({ is_read: true })
-          .eq('sender_email', senderEmail)
-          .eq('receiver_name', receiverName)
-          .eq('is_read', false);
+        await sb.from(TABLE_NAME).update({ is_read: true })
+          .eq('sender_email', senderEmail).eq('receiver_name', receiverName).eq('is_read', false);
       }
 
       function subscribeMessages() {
         if (!sb || realtimeChannel) return;
         realtimeChannel = sb
           .channel('chat-kurd-all')
-          .on(
-            'postgres_changes',
-            { event: 'INSERT', schema: 'public', table: TABLE_NAME },
-            async payload => {
-              const m = payload.new;
-              if (!m) return;
-              const me = getCurrentUser();
-              if (!me.email && !me.name) return;
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: TABLE_NAME }, async payload => {
+            const m = payload.new;
+            if (!m) return;
+            allRecentMessages.unshift(m);
+            renderChatList();
 
-              const isIncomingToMe =
-                !sameText(m.sender_email, me.email) &&
-                (sameText(m.receiver_name, me.name) || sameText(m.receiver_name, me.email));
+            const me = getCurrentUser();
+            if (!me.email && !me.name) return;
 
-              const chatVisible = document.getElementById('chatScreen').classList.contains('active');
+            const isIncomingToMe = !sameText(m.sender_email, me.email) && (sameText(m.receiver_name, me.name) || sameText(m.receiver_name, me.email));
+            const chatVisible = document.getElementById('chatScreen').classList.contains('active');
 
-              if (active && isMessageForActiveChat(m, me, active)) {
-                const type = sameText(m.sender_email, me.email) ? 'sent' : 'received';
-                const exists = [...chatMessages.querySelectorAll('.msg')].some(
-                  el => el.dataset.msgId === String(m.id)
-                );
-                if (!exists) {
-                  addMsg(m.body, type, Boolean(m.is_read), m.created_at, m.id);
-                }
-                if (type === 'received') {
-                  typingIndicator.textContent = '';
-                  playMessageRing();
-                  if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
-                    new Notification('کورد چات', { body: `${active.name}: ${m.body}` });
-                  }
-                  if (chatVisible && m.sender_email) {
-                    await markMessagesRead(m.sender_email, me.name);
-                  } else if (!chatVisible) {
-                    chatUnreadDot.classList.remove('hidden');
-                  }
-                }
-              } else if (isIncomingToMe) {
+            if (chatVisible && active && isMessageForActiveChat(m, me, active)) {
+              const type = sameText(m.sender_email, me.email) ? 'sent' : 'received';
+              const exists = [...chatMessages.querySelectorAll('.msg')].some(el => el.dataset.msgId === String(m.id));
+              if (!exists) addMsg(m.body, type, Boolean(m.is_read), m.created_at, m.id);
+              if (type === 'received') {
+                typingIndicator.textContent = '';
                 playMessageRing();
-                chatUnreadDot.classList.remove('hidden');
-                if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
-                  new Notification('کورد چات', { body: `نامەی نوێ: ${m.body}` });
-                }
+                if (m.sender_email) await markMessagesRead(m.sender_email, me.name);
+              }
+            } else if (isIncomingToMe) {
+              playMessageRing();
+              chatUnreadDot.classList.remove('hidden');
+              if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+                new Notification('کورد چات', { body: `نامەی نوێ: ${m.body}` });
               }
             }
-          )
-          .on(
-            'postgres_changes',
-            { event: 'UPDATE', schema: 'public', table: TABLE_NAME },
-            payload => {
-              const m = payload.new;
-              if (!m || m.id == null) return;
-              const el = [...chatMessages.querySelectorAll('.msg')].find(
-                node => node.dataset.msgId === String(m.id)
-              );
-              if (el) setMsgReadState(el, Boolean(m.is_read));
-            }
-          )
-          .on(
-            'postgres_changes',
-            { event: 'DELETE', schema: 'public', table: TABLE_NAME },
-            payload => {
-              const oldRow = payload.old;
-              if (!oldRow || oldRow.id == null) return;
-              const el = [...chatMessages.querySelectorAll('.msg')].find(
-                node => node.dataset.msgId === String(oldRow.id)
-              );
-              if (el) el.remove();
-            }
-          )
+          })
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: TABLE_NAME }, payload => {
+            const m = payload.new;
+            if (!m || m.id == null) return;
+            const i = allRecentMessages.findIndex(x => x.id === m.id);
+            if (i >= 0) allRecentMessages[i] = m;
+            renderChatList();
+            const el = [...chatMessages.querySelectorAll('.msg')].find(node => node.dataset.msgId === String(m.id));
+            if (el) setMsgReadState(el, Boolean(m.is_read));
+          })
+          .on('postgres_changes', { event: 'DELETE', schema: 'public', table: TABLE_NAME }, payload => {
+            const oldRow = payload.old;
+            if (!oldRow || oldRow.id == null) return;
+            allRecentMessages = allRecentMessages.filter(x => x.id !== oldRow.id);
+            renderChatList();
+            const el = [...chatMessages.querySelectorAll('.msg')].find(node => node.dataset.msgId === String(oldRow.id));
+            if (el) el.remove();
+          })
           .subscribe();
       }
 
       async function loadMessages(receiverName) {
         chatMessages.innerHTML = '';
         typingIndicator.textContent = '';
-        if (!sb) {
-          chatOnlineStatus.textContent = 'بێ پەیوەندی';
-          return;
-        }
+        if (!sb) { chatOnlineStatus.textContent = 'بێ پەیوەندی'; return; }
         const me = getCurrentUser();
-        const { data, error } = await sb
-          .from(TABLE_NAME)
-          .select('*')
-          .order('created_at', { ascending: true })
-          .limit(100);
-
+        const { data, error } = await sb.from(TABLE_NAME).select('*').order('created_at', { ascending: true }).limit(100);
         if (error) {
           chatOnlineStatus.textContent = 'هەڵە لە هێنان';
           addMsg('هەڵە لە هێنانی نامەکان: ' + error.message, 'error');
@@ -1095,9 +1113,7 @@
           const type = sameText(m.sender_email, me.email) ? 'sent' : 'received';
           addMsg(m.body, type, Boolean(m.is_read), m.created_at, m.id);
         });
-        if (active?.email && me.name) {
-          await markMessagesRead(active.email, me.name);
-        }
+        if (active?.email && me.name) await markMessagesRead(active.email, me.name);
         subscribeMessages();
       }
 
@@ -1115,27 +1131,13 @@
         const t = chatInput.value.trim();
         if (!t || !active) return;
         chatInput.value = '';
-
         const currentUser = getCurrentUser();
         const optimisticEl = addMsg(t, 'sent', false);
-
         if (sb) {
-          const { data, error } = await sb
-            .from(TABLE_NAME)
-            .insert({
-              sender_email: normalizeEmail(currentUser.email),
-              receiver_name: active.name,
-              body: t,
-              is_read: false
-            })
-            .select()
-            .single();
-
-          if (error) {
-            optimisticEl.remove();
-            addMsg('نامەکە پاشەکەوت نەبوو: ' + error.message, 'error');
-            return;
-          }
+          const { data, error } = await sb.from(TABLE_NAME)
+            .insert({ sender_email: normalizeEmail(currentUser.email), receiver_name: active.name, body: t, is_read: false })
+            .select().single();
+          if (error) { optimisticEl.remove(); addMsg('نامەکە پاشەکەوت نەبوو: ' + error.message, 'error'); return; }
           if (data && data.id != null) {
             optimisticEl.remove();
             addMsg(data.body, 'sent', Boolean(data.is_read), data.created_at, data.id);
@@ -1146,29 +1148,23 @@
       chatInput.addEventListener('input', () => {
         if (!typingChannel || !active?.id) return;
         const me = getCurrentUser();
-        typingChannel.send({
-          type: 'broadcast',
-          event: 'typing',
-          payload: { from: me.id, to: active.id, name: me.name }
-        }).catch(() => {});
+        typingChannel.send({ type: 'broadcast', event: 'typing', payload: { from: me.id, to: active.id, name: me.name } }).catch(() => {});
       });
 
       cityFilter.addEventListener('change', () => { idx = 0; renderDeck(); });
       navBtns.forEach(b => b.addEventListener('click', () => {
         const target = b.dataset.target;
         showScreen(target);
-        if (target === 'chatScreen') {
-          if (active) {
-            openChat(active);
-          } else {
-            chatMessages.innerHTML = '<p style="color:#9ca3af;text-align:center;margin-top:24px;">لە بەشی گەڕان کەسێک هەڵبژێرە بۆ چات.</p>';
-          }
-        }
+        if (target === 'chatListScreen') fetchRecentMessagesForList();
       }));
-      document.getElementById('backToDiscover').addEventListener('click', () => showScreen('discoverScreen'));
+      document.getElementById('backToChatList').addEventListener('click', () => {
+        showScreen('chatListScreen');
+        fetchRecentMessagesForList();
+      });
       document.getElementById('sendChatBtn').addEventListener('click', sendMsg);
       chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
 
+      // WebRTC Audio & Video Call
       const videoModal = document.getElementById('videoModal');
       const localVideo = document.getElementById('localVideo');
       const remoteVideo = document.getElementById('remoteVideo');
@@ -1183,12 +1179,7 @@
       const acceptCallBtn = document.getElementById('acceptCallBtn');
       const declineCallBtn = document.getElementById('declineCallBtn');
 
-      const rtcConfig = {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' }
-        ]
-      };
+      const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
 
       let peerConnection = null;
       let localStream = null;
@@ -1213,40 +1204,26 @@
       }
 
       function stopCallTimer() {
-        if (callTimerInterval) {
-          clearInterval(callTimerInterval);
-          callTimerInterval = null;
-        }
+        if (callTimerInterval) { clearInterval(callTimerInterval); callTimerInterval = null; }
         callSeconds = 0;
       }
 
       function clearRingRetry() {
-        if (ringRetryTimer) {
-          clearInterval(ringRetryTimer);
-          ringRetryTimer = null;
-        }
+        if (ringRetryTimer) { clearInterval(ringRetryTimer); ringRetryTimer = null; }
       }
 
       async function handleIncomingSignalPayload(payload, myUserId) {
         if (!payload || payload.to !== myUserId) return;
         const fromId = payload.from;
-
         if (payload.type === 'offer') {
           if (callPeerId && callPeerId !== fromId && peerConnection) return;
-          const caller = remoteProfiles.find(p => p.id === fromId) || {
-            id: fromId,
-            name: payload.fromName || 'هاوڕێ',
-            avatar_url: '',
-            letter: (payload.fromName || 'ک').trim().charAt(0) || 'ک'
-          };
+          const caller = remoteProfiles.find(p => p.id === fromId) || { id: fromId, name: payload.fromName || 'هاوڕێ', avatar_url: '', letter: (payload.fromName || 'ک').trim().charAt(0) || 'ک' };
           const isNewCall = !pendingOffer && !peerConnection;
           callPeerId = fromId;
           pendingOffer = payload.sdp;
           pendingCallType = payload.callType === 'audio' ? 'audio' : 'video';
           incomingCallerName.textContent = caller.name;
-          incomingCallerAvatar.innerHTML = caller.avatar_url
-            ? `<img src="${caller.avatar_url}" alt="${caller.name}">`
-            : caller.letter;
+          incomingCallerAvatar.innerHTML = caller.avatar_url ? `<img src="${caller.avatar_url}" alt="${caller.name}">` : caller.letter;
           if (incomingSub) {
             incomingSub.textContent = pendingCallType === 'audio'
               ? 'Incoming • دەیەوێت بە دەنگ قسەت لەگەڵ بکات'
@@ -1277,68 +1254,30 @@
         if (!sb || !targetUserId) return;
         const me = getCurrentUser();
         const messagePayload = { to: targetUserId, from: me.id, ...payload };
-
         if (globalCallChannel) {
-          await globalCallChannel.send({
-            type: 'broadcast',
-            event: 'webrtc-signal',
-            payload: messagePayload
-          }).catch(() => {});
+          await globalCallChannel.send({ type: 'broadcast', event: 'webrtc-signal', payload: messagePayload }).catch(() => {});
         }
-
-        const ch = sb.channel(`webrtc-${targetUserId}`, {
-          config: { broadcast: { ack: true } }
-        });
-
+        const ch = sb.channel(`webrtc-${targetUserId}`, { config: { broadcast: { ack: true } } });
         await new Promise((resolve) => {
           let settled = false;
-          const done = () => {
-            if (!settled) {
-              settled = true;
-              resolve();
-            }
-          };
+          const done = () => { if (!settled) { settled = true; resolve(); } };
           const timer = setTimeout(done, 1200);
-          ch.subscribe((status) => {
-            if (status === 'SUBSCRIBED') {
-              clearTimeout(timer);
-              done();
-            }
-          });
+          ch.subscribe((status) => { if (status === 'SUBSCRIBED') { clearTimeout(timer); done(); } });
         });
-
-        await ch.send({
-          type: 'broadcast',
-          event: 'webrtc-signal',
-          payload: messagePayload
-        }).catch(() => {});
-
-        setTimeout(() => {
-          sb.removeChannel(ch);
-        }, 1000);
+        await ch.send({ type: 'broadcast', event: 'webrtc-signal', payload: messagePayload }).catch(() => {});
+        setTimeout(() => { sb.removeChannel(ch); }, 1000);
       }
 
       async function triggerVoipPush(targetUserId, callerName, callType = 'video') {
         if (!sb || !targetUserId) return;
         try {
-          await sb.functions.invoke('smooth-service', {
-            body: {
-              targetUserId,
-              callerName: callerName || 'هاوڕێ',
-              callType
-            }
-          });
-        } catch (e) {
-          console.warn('VoIP push error:', e);
-        }
+          await sb.functions.invoke('smooth-service', { body: { targetUserId, callerName: callerName || 'هاوڕێ', callType } });
+        } catch (e) { console.warn('VoIP push error:', e); }
       }
 
       async function ensureLocalMedia(withVideo = true) {
         if (localStream) return localStream;
-        localStream = await navigator.mediaDevices.getUserMedia({
-          video: withVideo ? { facingMode: 'user' } : false,
-          audio: true
-        });
+        localStream = await navigator.mediaDevices.getUserMedia({ video: withVideo ? { facingMode: 'user' } : false, audio: true });
         localVideo.srcObject = localStream;
         if (withVideo) await localVideo.play().catch(() => {});
         return localStream;
@@ -1348,37 +1287,22 @@
         if (!pc || !pc.remoteDescription || !pendingIceCandidates.length) return;
         const queue = [...pendingIceCandidates];
         pendingIceCandidates = [];
-        for (const c of queue) {
-          try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
-        }
+        for (const c of queue) { try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {} }
       }
 
       function createPeerConnection(targetUserId) {
-        if (peerConnection) {
-          peerConnection.close();
-          peerConnection = null;
-        }
+        if (peerConnection) { peerConnection.close(); peerConnection = null; }
         const pc = new RTCPeerConnection(rtcConfig);
-        if (localStream) {
-          localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-        }
+        if (localStream) localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
         pc.ontrack = async (event) => {
           remoteVideo.srcObject = event.streams[0];
           await remoteVideo.play().catch(() => {});
           startCallTimer();
         };
-        pc.onicecandidate = (event) => {
-          if (event.candidate) {
-            sendSignal(targetUserId, { type: 'ice', candidate: event.candidate });
-          }
-        };
+        pc.onicecandidate = (event) => { if (event.candidate) sendSignal(targetUserId, { type: 'ice', candidate: event.candidate }); };
         pc.onconnectionstatechange = () => {
-          if (pc.connectionState === 'connected') {
-            startCallTimer();
-          } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
-            stopCallTimer();
-            videoStatus.textContent = 'پەیوەندی پچڕا';
-          }
+          if (pc.connectionState === 'connected') startCallTimer();
+          else if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') { stopCallTimer(); videoStatus.textContent = 'پەیوەندی پچڕا'; }
         };
         peerConnection = pc;
         return pc;
@@ -1386,30 +1310,12 @@
 
       function subscribeCallSignaling(myUserId) {
         if (!sb || !myUserId) return;
-        if (callSignalingChannel) {
-          sb.removeChannel(callSignalingChannel);
-          callSignalingChannel = null;
-        }
-        if (globalCallChannel) {
-          sb.removeChannel(globalCallChannel);
-          globalCallChannel = null;
-        }
-
-        callSignalingChannel = sb.channel(`webrtc-${myUserId}`, {
-          config: { broadcast: { ack: true } }
-        });
-        callSignalingChannel
-          .on('broadcast', { event: 'webrtc-signal' }, async ({ payload }) => {
-            await handleIncomingSignalPayload(payload, myUserId);
-          })
-          .subscribe();
-
+        if (callSignalingChannel) { sb.removeChannel(callSignalingChannel); callSignalingChannel = null; }
+        if (globalCallChannel) { sb.removeChannel(globalCallChannel); globalCallChannel = null; }
+        callSignalingChannel = sb.channel(`webrtc-${myUserId}`, { config: { broadcast: { ack: true } } });
+        callSignalingChannel.on('broadcast', { event: 'webrtc-signal' }, async ({ payload }) => { await handleIncomingSignalPayload(payload, myUserId); }).subscribe();
         globalCallChannel = sb.channel('kurdchat-calls');
-        globalCallChannel
-          .on('broadcast', { event: 'webrtc-signal' }, async ({ payload }) => {
-            await handleIncomingSignalPayload(payload, myUserId);
-          })
-          .subscribe();
+        globalCallChannel.on('broadcast', { event: 'webrtc-signal' }, async ({ payload }) => { await handleIncomingSignalPayload(payload, myUserId); }).subscribe();
       }
 
       async function startCall(isVideo = true) {
@@ -1417,15 +1323,13 @@
         const me = getCurrentUser();
         callPeerId = active.id;
         pendingIceCandidates = [];
-        micMuted = false;
-        camMuted = !isVideo;
+        micMuted = false; camMuted = !isVideo;
         toggleMicBtn.classList.remove('muted');
         toggleCamBtn.classList.toggle('muted', !isVideo);
         toggleCamBtn.style.display = isVideo ? '' : 'none';
         switchCamBtn.style.display = isVideo ? '' : 'none';
         localVideo.style.display = isVideo ? '' : 'none';
         remoteVideo.style.display = isVideo ? '' : 'none';
-
         document.getElementById('videoAvatar').textContent = active.letter;
         document.getElementById('videoName').textContent = active.name;
         videoStatus.textContent = isVideo ? 'داوای مۆڵەتی کامێرا و مایک...' : 'داوای مۆڵەتی مایک...';
@@ -1437,21 +1341,13 @@
           const offer = await pc.createOffer();
           await pc.setLocalDescription(offer);
           const callType = isVideo ? 'video' : 'audio';
-          const sendOffer = () => sendSignal(callPeerId, {
-            type: 'offer',
-            sdp: offer,
-            fromName: me.name,
-            callType
-          });
+          const sendOffer = () => sendSignal(callPeerId, { type: 'offer', sdp: offer, fromName: me.name, callType });
           await sendOffer();
           await triggerVoipPush(callPeerId, me.name, callType);
           clearRingRetry();
           ringRetryTimer = setInterval(() => {
-            if (peerConnection && !peerConnection.currentRemoteDescription && callPeerId) {
-              sendOffer().catch(() => {});
-            } else {
-              clearRingRetry();
-            }
+            if (peerConnection && !peerConnection.currentRemoteDescription && callPeerId) sendOffer().catch(() => {});
+            else clearRingRetry();
           }, 2000);
           videoStatus.textContent = 'زەنگ لێ دەدات بۆ بەرامبەر...';
         } catch (err) {
@@ -1473,7 +1369,6 @@
         switchCamBtn.style.display = isVideoCall ? '' : 'none';
         localVideo.style.display = isVideoCall ? '' : 'none';
         remoteVideo.style.display = isVideoCall ? '' : 'none';
-
         document.getElementById('videoAvatar').textContent = caller.letter;
         document.getElementById('videoName').textContent = caller.name;
         videoStatus.textContent = isVideoCall ? 'کردنەوەی کامێرا...' : 'کردنەوەی مایک...';
@@ -1499,10 +1394,7 @@
         clearRingRetry();
         incomingCallBanner.classList.add('hidden');
         if (callPeerId) sendSignal(callPeerId, { type: 'decline' });
-        pendingOffer = null;
-        pendingCallType = 'video';
-        pendingIceCandidates = [];
-        callPeerId = null;
+        pendingOffer = null; pendingCallType = 'video'; pendingIceCandidates = []; callPeerId = null;
       });
 
       toggleMicBtn.addEventListener('click', () => {
@@ -1531,10 +1423,7 @@
             const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
             if (sender) await sender.replaceTrack(newVideoTrack);
           }
-          if (currentTrack) {
-            localStream.removeTrack(currentTrack);
-            currentTrack.stop();
-          }
+          if (currentTrack) { localStream.removeTrack(currentTrack); currentTrack.stop(); }
           localStream.addTrack(newVideoTrack);
           localVideo.srcObject = localStream;
           await localVideo.play().catch(() => {});
@@ -1546,27 +1435,14 @@
         stopIncomingRingTone();
         clearRingRetry();
         stopCallTimer();
-        if (notifyPeer && callPeerId) {
-          sendSignal(callPeerId, { type: 'hangup' });
-        }
-        if (peerConnection) {
-          peerConnection.close();
-          peerConnection = null;
-        }
-        if (localStream) {
-          localStream.getTracks().forEach(t => t.stop());
-          localStream = null;
-        }
+        if (notifyPeer && callPeerId) sendSignal(callPeerId, { type: 'hangup' });
+        if (peerConnection) { peerConnection.close(); peerConnection = null; }
+        if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
         localVideo.srcObject = null;
         remoteVideo.srcObject = null;
-        pendingOffer = null;
-        pendingCallType = 'video';
-        pendingIceCandidates = [];
-        callPeerId = null;
-        toggleCamBtn.style.display = '';
-        switchCamBtn.style.display = '';
-        localVideo.style.display = '';
-        remoteVideo.style.display = '';
+        pendingOffer = null; pendingCallType = 'video'; pendingIceCandidates = []; callPeerId = null;
+        toggleCamBtn.style.display = ''; switchCamBtn.style.display = '';
+        localVideo.style.display = ''; remoteVideo.style.display = '';
         incomingCallBanner.classList.add('hidden');
         videoModal.classList.add('hidden');
       }
@@ -1579,14 +1455,11 @@
         const curr = getCurrentUser();
         const updatedUser = { ...curr, name };
         setS('kurdchat_curr', JSON.stringify(updatedUser));
-
         document.getElementById('myNameDisplay').textContent = name;
         renderMyAvatar(name);
         document.getElementById('myCityDisplay').textContent = `${city} • ئۆنلاین`;
-
         const { error } = await upsertProfileToDb(updatedUser);
         await fetchProfilesFromDb();
-
         const s = document.getElementById('saveStatus');
         s.textContent = error ? ('هەڵە: ' + error.message) : 'پاشەکەوت کرا و بڵاو بووەوە.';
         setTimeout(() => { s.textContent = ''; }, 2500);
@@ -1601,9 +1474,7 @@
       (async () => {
         if (sb) {
           const { data } = await sb.auth.getSession();
-          if (data?.session) {
-            await syncAuthSessionToApp(data.session);
-          }
+          if (data?.session) await syncAuthSessionToApp(data.session);
         }
       })();
     })();
@@ -1618,16 +1489,13 @@
         navigator.serviceWorker.register('./sw.js?v=42').catch(() => {});
       });
     }
-
     let deferredPrompt;
     const installBtn = document.getElementById('install-kurd-chat');
-
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
       if (installBtn) installBtn.style.display = 'block';
     });
-
     installBtn?.addEventListener('click', async () => {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
