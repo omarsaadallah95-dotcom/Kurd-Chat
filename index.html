@@ -237,7 +237,9 @@
     .nav-btn { position: relative; flex: 1; background: transparent; border: 0; color: #6b7280; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font-size: 17px; }
     .nav-btn small { font-size: 11px; }
     .nav-btn.active { color: #4ade80; }
+    .nav-btn.heart-nav.liked { color: #f87171; }
     .nav-badge { position: absolute; top: 2px; right: 28%; width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .nav-count { position: absolute; top: 0; left: 22%; font-size: 10px; font-weight: 800; color: #fca5a5; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -428,6 +430,7 @@
       <nav class="bottom-nav">
         <button type="button" class="nav-btn active" data-target="discoverScreen"><span>🔍</span><small>گەڕان</small></button>
         <button type="button" class="nav-btn" data-target="chatListScreen"><span>💬</span><small>چات</small><span id="chatUnreadDot" class="nav-badge hidden"></span></button>
+        <button type="button" class="nav-btn heart-nav" id="navHeartBtn" title="ناردنی دڵ"><span>♥</span><small>دڵ</small><span id="navHeartCount" class="nav-count">0</span></button>
         <button type="button" class="nav-btn" data-target="profileScreen"><span>👤</span><small>پڕۆفایل</small></button>
       </nav>
     </div>
@@ -502,7 +505,9 @@
       const profileList = document.getElementById('profileList');
       const deckCounter = document.getElementById('deckCounter');
       const screens = document.querySelectorAll('.screen');
-      const navBtns = document.querySelectorAll('.nav-btn');
+      const navBtns = document.querySelectorAll('.nav-btn[data-target]');
+      const navHeartBtn = document.getElementById('navHeartBtn');
+      const navHeartCount = document.getElementById('navHeartCount');
       const typingIndicator = document.getElementById('typingIndicator');
       const chatUnreadDot = document.getElementById('chatUnreadDot');
 
@@ -580,6 +585,46 @@
         if (id === 'chatListScreen' || id === 'chatScreen') chatUnreadDot.classList.add('hidden');
       }
 
+      function syncNavHeartState() {
+        if (!navHeartBtn || !navHeartCount) return;
+        const targetId = active?.id || '';
+        const count = targetId ? (likeCountsByUser[targetId] || 0) : 0;
+        const liked = targetId ? sentLikeIds.has(targetId) : false;
+        navHeartCount.textContent = String(count);
+        navHeartBtn.classList.toggle('liked', liked);
+        navHeartBtn.querySelector('span').textContent = liked ? '❤️' : '♥';
+      }
+
+      async function sendLikeToUser(targetUser) {
+        if (!targetUser?.id) return;
+        const me = getCurrentUser();
+        const wasLiked = sentLikeIds.has(targetUser.id);
+        if (!wasLiked) {
+          sentLikeIds.add(targetUser.id);
+          likeCountsByUser[targetUser.id] = (likeCountsByUser[targetUser.id] || 0) + 1;
+          syncNavHeartState();
+          renderDeck();
+        }
+        if (!sb || !me.id) return;
+        const { error } = await sb
+          .from(LIKES_TABLE)
+          .upsert({ from_user_id: me.id, to_user_id: targetUser.id }, { onConflict: 'from_user_id,to_user_id' });
+        if (!error) {
+          const ch = sb.channel(`likes-${targetUser.id}`);
+          ch.subscribe((status) => {
+            if (status === 'SUBSCRIBED') {
+              ch.send({
+                type: 'broadcast',
+                event: 'profile-like',
+                payload: { fromId: me.id, fromName: me.name, toId: targetUser.id }
+              }).catch(() => {});
+              setTimeout(() => sb.removeChannel(ch), 800);
+            }
+          });
+          await fetchLikesSummary();
+        }
+      }
+
       async function upsertProfileToDb(userObj) {
         if (!sb || !userObj || !userObj.id) return { error: null };
         const id = userObj.id;
@@ -617,6 +662,7 @@
 
         likeCountsByUser = counts;
         sentLikeIds = mine;
+        syncNavHeartState();
         renderDeck();
       }
 
@@ -657,6 +703,7 @@
         renderStories();
         renderDeck();
         renderChatList();
+        syncNavHeartState();
       }
 
       async function fetchRecentMessagesForList() {
@@ -700,6 +747,7 @@
             if (!payload || payload.toId !== myUserId) return;
             if (payload.fromId) {
               likeCountsByUser[myUserId] = (likeCountsByUser[myUserId] || 0) + 1;
+              syncNavHeartState();
             }
             playTone(1046, 1318, 0.25);
             if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
@@ -987,6 +1035,7 @@
         }
         const u = list[idx];
         active = u;
+        syncNavHeartState();
         const currentLikes = likeCountsByUser[u.id] || 0;
         const alreadyLiked = sentLikeIds.has(u.id);
         const bgHtml = u.avatar_url ? `<img class="hero-bg-img" src="${u.avatar_url}" alt="${u.name}">` : `<div class="hero-bg-letter">${u.letter}</div>`;
@@ -1010,35 +1059,7 @@
 
         const likeBtn = card.querySelector('.btn-like');
         likeBtn.addEventListener('click', async () => {
-          const me = getCurrentUser();
-          if (sb && me.id && u.id) {
-            const wasLiked = sentLikeIds.has(u.id);
-            if (!wasLiked) {
-              sentLikeIds.add(u.id);
-              likeCountsByUser[u.id] = (likeCountsByUser[u.id] || 0) + 1;
-              likeBtn.classList.add('liked');
-              likeBtn.textContent = `❤️ ${likeCountsByUser[u.id]}`;
-            }
-
-            const { error } = await sb
-              .from(LIKES_TABLE)
-              .upsert({ from_user_id: me.id, to_user_id: u.id }, { onConflict: 'from_user_id,to_user_id' });
-
-            if (!error) {
-              const ch = sb.channel(`likes-${u.id}`);
-              ch.subscribe((status) => {
-                if (status === 'SUBSCRIBED') {
-                  ch.send({
-                    type: 'broadcast',
-                    event: 'profile-like',
-                    payload: { fromId: me.id, fromName: me.name, toId: u.id }
-                  }).catch(() => {});
-                  setTimeout(() => sb.removeChannel(ch), 800);
-                }
-              });
-              await fetchLikesSummary();
-            }
-          }
+          await sendLikeToUser(u);
           idx = (idx + 1) % list.length;
           renderDeck();
         });
@@ -1046,6 +1067,11 @@
         profileList.appendChild(card);
         deckCounter.textContent = `${idx + 1} / ${list.length}`;
       }
+
+      navHeartBtn?.addEventListener('click', async () => {
+        if (!active) return;
+        await sendLikeToUser(active);
+      });
 
       const chatMessages = document.getElementById('chatMessages');
       const chatInput = document.getElementById('chatInput');
@@ -1207,6 +1233,7 @@
       async function openChat(u) {
         if (!u) return;
         active = u;
+        syncNavHeartState();
         const chatAvatar = document.getElementById('chatAvatar');
         chatAvatar.innerHTML = u.avatar_url ? `<img src="${u.avatar_url}" alt="${u.name}">` : u.letter;
         document.getElementById('chatUserName').textContent = `${u.name} • ${u.city}`;
