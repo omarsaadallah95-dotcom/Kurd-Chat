@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <link rel="manifest" href="./manifest.json?v=46">
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=46">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=46">
+  <link rel="manifest" href="./manifest.json?v=47">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=47">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=47">
   <meta name="theme-color" content="#16a34a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -196,6 +196,34 @@
       padding: 0 12px; font-weight: 800; font-size: 12.5px; cursor: pointer;
     }
 
+    /* Discover / Search Card Screen */
+    #discoverScreen { padding: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .discover-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .discover-card {
+      width: 100%; border-radius: 22px; overflow: hidden;
+      background: linear-gradient(180deg, #132c20 0%, #0b1711 100%);
+      border: 1px solid rgba(34, 197, 94, 0.28); padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .discover-media {
+      width: 100%; height: 290px; border-radius: 16px; overflow: hidden;
+      background: radial-gradient(circle at center, rgba(34, 197, 94, 0.16), #0b1c14);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .discover-badge {
+      align-self: flex-start; background: rgba(16, 185, 129, 0.16); color: #6ee7b7;
+      border: 1px solid rgba(34, 197, 94, 0.3); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .discover-name { font-size: 24px; font-weight: 800; color: #f8fafc; }
+    .discover-city { font-size: 13.5px; color: #86efac; }
+    .discover-bio { font-size: 13.5px; color: #d1fae5; line-height: 1.5; }
+    .discover-actions { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 8px; margin-top: 4px; }
+    .disc-btn { padding: 11px 8px; border-radius: 14px; font-weight: 800; font-size: 14px; cursor: pointer; border: 0; }
+    .disc-btn.heart { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45); }
+    .disc-btn.chat { background: #22c55e; color: #041109; }
+    .disc-btn.skip { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.16); }
+    .discover-counter { font-size: 12.5px; color: #9ca3af; font-weight: 700; }
+
     /* Styled In-App Confirm Modal */
     .confirm-overlay {
       position: fixed; inset: 0; z-index: 10000;
@@ -372,7 +400,7 @@
 
     <section id="authScreen" class="auth-screen">
       <div class="brand-box">
-        <div class="brand-logo"><img src="./icon-512.png?v=46" alt="Kurd Chat"></div>
+        <div class="brand-logo"><img src="./icon-512.png?v=47" alt="Kurd Chat"></div>
         <h1>کورد چات</h1>
         <p>چات و یەکترناسینی ڕاستەوخۆی کوردستان</p>
       </div>
@@ -458,6 +486,11 @@
           </div>
 
           <div class="feed-list" id="feedList"></div>
+        </section>
+
+        <!-- Discover / Search Screen -->
+        <section id="discoverScreen" class="screen">
+          <div class="discover-wrap" id="discoverContainer"></div>
         </section>
 
         <!-- Likes Screen -->
@@ -560,6 +593,7 @@
 
       <nav class="bottom-nav">
         <button type="button" class="nav-btn active" data-target="feedScreen"><span>📰</span><small>فید</small></button>
+        <button type="button" class="nav-btn" data-target="discoverScreen"><span>🔍</span><small>گەڕان</small></button>
         <button type="button" class="nav-btn" data-target="chatListScreen"><span>💬</span><small>چات</small><span id="chatUnreadDot" class="nav-badge hidden"></span></button>
         <button type="button" class="nav-btn" data-target="likesScreen"><span>♥</span><small>دڵ</small><span id="navHeartCount" class="nav-count">0</span></button>
         <button type="button" class="nav-btn" data-target="profileScreen"><span>👤</span><small>پڕۆفایل</small></button>
@@ -625,6 +659,7 @@
       let receivedLikeFromIds = new Set();
       let likeCountsByUser = {};
       let likesTab = 'received';
+      let discoverIndex = 0;
       let posts = [];
       let postComments = {};
       let openCommentsPostId = null;
@@ -808,6 +843,7 @@
         navBtns.forEach(b => b.classList.toggle('active', b.dataset.target === navId));
         if (id === 'chatListScreen' || id === 'chatScreen') chatUnreadDot.classList.add('hidden');
         if (id === 'likesScreen') renderLikesScreen();
+        if (id === 'discoverScreen') renderDiscover();
       }
 
       function syncNavHeartState() {
@@ -837,6 +873,50 @@
           await openChat(targetUser);
           addMsg(`❤️ دڵت بۆ ${targetUser.name} نارد`, 'system-heart');
         }
+      }
+
+      function renderDiscover() {
+        const container = document.getElementById('discoverContainer');
+        if (!container) return;
+        const c = cityFilter.value;
+        const pool = c === 'هەمووان' ? remoteProfiles : remoteProfiles.filter(u => u.city === c);
+        if (!pool.length) {
+          container.innerHTML = '<p style="color:#9ca3af;text-align:center;margin-top:40px;">هیچ پڕۆفایلێک لەم شارەدا نییە.</p>';
+          return;
+        }
+        if (discoverIndex >= pool.length) discoverIndex = 0;
+        const u = pool[discoverIndex];
+        const hearts = likeCountsByUser[u.id] || 0;
+        const avatarHtml = u.avatar_url
+          ? `<img src="${u.avatar_url}" alt="${u.name}" style="width:100%;height:100%;object-fit:cover;">`
+          : `<div style="font-size:110px;font-weight:900;color:rgba(134,239,172,0.35);">${u.letter}</div>`;
+
+        container.innerHTML = `
+          <div class="discover-card">
+            <div class="discover-media">${avatarHtml}</div>
+            <div class="discover-badge">● هەژماری تۆمارکراو لە ${u.city}</div>
+            <div class="discover-name">${u.name}</div>
+            <div class="discover-city">📍 ${u.city}</div>
+            <div class="discover-bio">${u.bio}</div>
+            <div class="discover-actions">
+              <button type="button" class="disc-btn heart" id="discHeartBtn">${hearts} ❤️</button>
+              <button type="button" class="disc-btn chat" id="discChatBtn">💬 چات</button>
+              <button type="button" class="disc-btn skip" id="discSkipBtn">✕</button>
+            </div>
+          </div>
+          <div class="discover-counter">${pool.length}/${discoverIndex + 1}</div>
+        `;
+
+        document.getElementById('discHeartBtn')?.addEventListener('click', async () => {
+          await sendLikeToUser(u, false);
+          await fetchLikesSummary();
+          renderDiscover();
+        });
+        document.getElementById('discChatBtn')?.addEventListener('click', () => openChat(u));
+        document.getElementById('discSkipBtn')?.addEventListener('click', () => {
+          discoverIndex = (discoverIndex + 1) % pool.length;
+          renderDiscover();
+        });
       }
 
       function renderLikesScreen() {
@@ -1063,7 +1143,11 @@
           commentInput.addEventListener('keypress', e => { if (e.key === 'Enter') submitComment(); });
 
           const openAuthorChat = () => {
-            if (p.userId && p.userId === me.id) return;
+            if (p.userId && me.id && p.userId === me.id) {
+              showScreen('chatListScreen');
+              fetchRecentMessagesForList();
+              return;
+            }
             const peer = remoteProfiles.find(u => u.id === p.userId) || {
               id: p.userId || p.authorName,
               name: p.authorName || 'هاوڕێ',
@@ -1180,20 +1264,20 @@
           if (me.id && row.to_user_id === me.id && row.from_user_id) incoming.add(row.from_user_id);
         });
         likeCountsByUser = counts; sentLikeIds = mine; receivedLikeFromIds = incoming;
-        syncNavHeartState(); renderLikesScreen(); renderChatList();
+        syncNavHeartState(); renderLikesScreen(); renderChatList(); renderDiscover();
       }
 
       async function fetchProfilesFromDb() {
         if (!sb) return;
         const me = getCurrentUser();
         const { data, error } = await sb.from(PROFILES_TABLE).select('id, email, name, city, bio, avatar_url, updated_at').order('updated_at', { ascending: false });
-        if (error || !Array.isArray(data)) { remoteProfiles = []; renderStories(); renderChatList(); return; }
+        if (error || !Array.isArray(data)) { remoteProfiles = []; renderStories(); renderChatList(); renderDiscover(); return; }
         const myId = me.id || '';
         remoteProfiles = data.filter(p => p.id && p.id !== myId).map(p => ({
           id: p.id, email: normalizeEmail(p.email), name: p.name || 'هاوڕێ', city: p.city || 'هەولێر',
           bio: p.bio || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.', avatar_url: p.avatar_url || '', letter: (p.name || 'ک').trim().charAt(0) || 'ک'
         }));
-        renderStories(); renderChatList(); renderLikesScreen();
+        renderStories(); renderChatList(); renderLikesScreen(); renderDiscover();
       }
 
       async function fetchRecentMessagesForList() {
@@ -1487,12 +1571,13 @@
         typingChannel.send({ type: 'broadcast', event: 'typing', payload: { from: me.id, to: active.id, name: me.name } }).catch(() => {});
       });
 
-      cityFilter.addEventListener('change', () => renderFeed());
+      cityFilter.addEventListener('change', () => { renderFeed(); renderDiscover(); });
       navBtns.forEach(b => b.addEventListener('click', () => {
         const target = b.dataset.target; showScreen(target);
         if (target === 'chatListScreen') fetchRecentMessagesForList();
         if (target === 'feedScreen') fetchPosts();
         if (target === 'likesScreen') fetchLikesSummary();
+        if (target === 'discoverScreen') renderDiscover();
       }));
       document.getElementById('backToChatList').addEventListener('click', () => { showScreen('chatListScreen'); fetchRecentMessagesForList(); });
       document.getElementById('sendChatBtn').addEventListener('click', sendMsg);
@@ -1689,7 +1774,7 @@
 
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=46').catch(() => {}); });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=47').catch(() => {}); });
     }
     let deferredPrompt;
     const installBtn = document.getElementById('install-kurd-chat');
