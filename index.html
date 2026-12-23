@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <link rel="manifest" href="./manifest.json?v=43">
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=43">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=43">
+  <link rel="manifest" href="./manifest.json?v=44">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=44">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=44">
   <meta name="theme-color" content="#16a34a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -143,6 +143,10 @@
     .post-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .post-author-name { font-size: 14.5px; font-weight: 700; color: #f0fdf4; }
     .post-meta { font-size: 11px; color: #86efac; }
+    .delete-post-btn {
+      border: 1px solid rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5; border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+    }
     .post-body { font-size: 14px; color: #e2e8f0; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
     .post-image { width: 100%; max-height: 310px; object-fit: cover; border-radius: 12px; display: block; }
     .post-stats { display: flex; justify-content: space-between; font-size: 12px; color: #9ca3af; padding-top: 2px; border-top: 1px solid rgba(34, 197, 94, 0.12); }
@@ -312,7 +316,7 @@
 
     <section id="authScreen" class="auth-screen">
       <div class="brand-box">
-        <div class="brand-logo"><img src="./icon-512.png?v=43" alt="Kurd Chat"></div>
+        <div class="brand-logo"><img src="./icon-512.png?v=44" alt="Kurd Chat"></div>
         <h1>کورد چات</h1>
         <p>چات و یەکترناسینی ڕاستەوخۆی کوردستان</p>
       </div>
@@ -789,8 +793,11 @@
         list.forEach(p => {
           const comments = postComments[p.id] || [];
           const isCommentsOpen = openCommentsPostId === p.id;
-          const likedByMe = Boolean(getS(`kurdchat_post_liked_${p.id}`));
+          const likeKey = `kurdchat_post_liked_${p.id}`;
+          const likedByMe = Boolean(getS(likeKey));
+          const isOwner = (p.userId && me.id && p.userId === me.id) || (p.authorEmail && me.email && sameText(p.authorEmail, me.email));
           const avatarHtml = p.authorAvatar ? `<img src="${p.authorAvatar}" alt="${p.authorName}">` : ((p.authorName || 'ک').trim().charAt(0) || 'ک');
+
           const card = document.createElement('div');
           card.className = 'post-card';
           card.innerHTML = `
@@ -802,6 +809,7 @@
                   <div class="post-meta">📍 ${p.authorCity || 'کوردستان'} • ${new Date(p.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                 </div>
               </div>
+              ${isOwner ? '<button type="button" class="delete-post-btn" title="سڕینەوەی پۆست">🗑</button>' : ''}
             </div>
             ${p.text ? `<div class="post-body">${p.text}</div>` : ''}
             ${p.imageUrl ? `<img class="post-image" src="${p.imageUrl}" alt="وێنەی پۆست">` : ''}
@@ -823,18 +831,39 @@
             </div>
           `;
 
+          card.querySelector('.delete-post-btn')?.addEventListener('click', async () => {
+            posts = posts.filter(item => String(item.id) !== String(p.id));
+            delete postComments[p.id];
+            delS(likeKey);
+            saveLocalPosts();
+            if (sb && typeof p.id === 'number') {
+              await sb.from(POSTS_TABLE).delete().eq('id', p.id);
+            }
+            renderFeed();
+          });
+
           card.querySelector('.like-post-btn').addEventListener('click', async () => {
-            if (!getS(`kurdchat_post_liked_${p.id}`)) {
-              setS(`kurdchat_post_liked_${p.id}`, '1');
-              p.likes = (p.likes || 0) + 1;
+            const alreadyLiked = Boolean(getS(likeKey));
+            if (alreadyLiked) {
+              delS(likeKey);
+              p.likes = Math.max(0, (p.likes || 0) - 1);
               saveLocalPosts();
               if (sb && typeof p.id === 'number') {
                 await sb.from(POSTS_TABLE).update({ likes_count: p.likes }).eq('id', p.id);
               }
-              const owner = remoteProfiles.find(u => u.id === p.userId);
-              if (owner) await sendLikeToUser(owner, false);
               renderFeed();
+              return;
             }
+
+            setS(likeKey, '1');
+            p.likes = (p.likes || 0) + 1;
+            saveLocalPosts();
+            if (sb && typeof p.id === 'number') {
+              await sb.from(POSTS_TABLE).update({ likes_count: p.likes }).eq('id', p.id);
+            }
+            const owner = remoteProfiles.find(u => u.id === p.userId);
+            if (owner) await sendLikeToUser(owner, false);
+            renderFeed();
           });
 
           card.querySelector('.comment-post-btn').addEventListener('click', () => {
@@ -1575,7 +1604,7 @@
 
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=43').catch(() => {}); });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=44').catch(() => {}); });
     }
     let deferredPrompt;
     const installBtn = document.getElementById('install-kurd-chat');
