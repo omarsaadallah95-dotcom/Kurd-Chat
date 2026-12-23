@@ -1338,6 +1338,21 @@
         }, 1000);
       }
 
+      async function triggerVoipPush(targetUserId, callerName) {
+        if (!sb || !targetUserId) return;
+        try {
+          await sb.functions.invoke('smooth-service', {
+            body: {
+              targetUserId,
+              callerName: callerName || 'هاوڕێ',
+              callType: 'video'
+            }
+          });
+        } catch (e) {
+          console.warn('VoIP push error:', e);
+        }
+      }
+
       async function ensureLocalMedia() {
         if (localStream) return localStream;
         localStream = await navigator.mediaDevices.getUserMedia({
@@ -1438,6 +1453,7 @@
           await pc.setLocalDescription(offer);
           const sendOffer = () => sendSignal(callPeerId, { type: 'offer', sdp: offer, fromName: me.name });
           await sendOffer();
+          await triggerVoipPush(callPeerId, me.name);
           clearRingRetry();
           ringRetryTimer = setInterval(() => {
             if (peerConnection && !peerConnection.currentRemoteDescription && callPeerId) {
