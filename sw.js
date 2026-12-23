@@ -1,8 +1,9 @@
-const CACHE_NAME = 'kurdchat-v35';
+const CACHE_NAME = 'kurd-chat-v51';
 const ASSETS = [
   './',
-  './index.html',
-  './manifest.json'
+  './index.html?v=51',
+  './manifest.json?v=51',
+  './icon-512.png?v=51'
 ];
 
 self.addEventListener('install', (event) => {
@@ -41,7 +42,7 @@ self.addEventListener('push', (event) => {
   let payload = {
     title: 'کورد چات',
     body: 'نامەیەکی نوێت پێگەیشت',
-    url: './?v=35'
+    url: './?v=51'
   };
 
   try {
@@ -56,17 +57,17 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: './manifest.json',
-      badge: './manifest.json',
+      icon: './icon-512.png?v=51',
+      badge: './icon-512.png?v=51',
       vibrate: [180, 80, 180],
-      data: { url: payload.url || './?v=35' }
+      data: { url: payload.url || './?v=51' }
     })
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = event.notification?.data?.url || './?v=35';
+  const targetUrl = event.notification?.data?.url || './?v=51';
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
