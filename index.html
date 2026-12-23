@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <link rel="manifest" href="./manifest.json?v=44">
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=44">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=44">
+  <link rel="manifest" href="./manifest.json?v=45">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=45">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=45">
   <meta name="theme-color" content="#16a34a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -143,10 +143,31 @@
     .post-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .post-author-name { font-size: 14.5px; font-weight: 700; color: #f0fdf4; }
     .post-meta { font-size: 11px; color: #86efac; }
+    .post-owner-actions { display: flex; gap: 5px; align-items: center; }
+    .edit-post-btn {
+      border: 1px solid rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.14);
+      color: #86efac; border-radius: 999px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
     .delete-post-btn {
       border: 1px solid rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5; border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+      color: #fca5a5; border-radius: 999px; padding: 4px 9px; font-size: 11.5px; cursor: pointer;
     }
+    .edit-post-box {
+      background: #09100d; border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .edit-post-textarea {
+      width: 100%; background: #131e18; border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 10px; padding: 8px 10px; color: #ecfdf5; font-size: 14px; resize: vertical; outline: none;
+    }
+    .edit-post-toolbar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; }
+    .edit-mini-btn {
+      border: 1px solid rgba(34, 197, 94, 0.3); background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0; border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .edit-mini-btn.danger { border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .edit-mini-btn.save { border: 0; background: #22c55e; color: #041109; font-weight: 800; }
+
     .post-body { font-size: 14px; color: #e2e8f0; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
     .post-image { width: 100%; max-height: 310px; object-fit: cover; border-radius: 12px; display: block; }
     .post-stats { display: flex; justify-content: space-between; font-size: 12px; color: #9ca3af; padding-top: 2px; border-top: 1px solid rgba(34, 197, 94, 0.12); }
@@ -157,8 +178,14 @@
     }
     .post-action-btn.liked { background: rgba(239, 68, 68, 0.2); border-color: rgba(248, 113, 113, 0.5); color: #fca5a5; }
     .comments-box { display: flex; flex-direction: column; gap: 6px; background: #09100d; border-radius: 12px; padding: 8px; }
-    .comment-item { font-size: 12.5px; color: #d1fae5; padding: 4px 6px; border-radius: 8px; background: rgba(34, 197, 94, 0.08); }
+    .comment-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12.5px; color: #d1fae5; padding: 5px 8px; border-radius: 8px; background: rgba(34, 197, 94, 0.08);
+    }
     .comment-item strong { color: #4ade80; margin-inline-end: 6px; }
+    .comment-del-btn {
+      border: 0; background: transparent; color: #fca5a5; font-size: 12px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
     .comment-form { display: flex; gap: 6px; }
     .comment-input {
       flex: 1; background: #131e18; border: 1px solid rgba(34, 197, 94, 0.25);
@@ -316,7 +343,7 @@
 
     <section id="authScreen" class="auth-screen">
       <div class="brand-box">
-        <div class="brand-logo"><img src="./icon-512.png?v=44" alt="Kurd Chat"></div>
+        <div class="brand-logo"><img src="./icon-512.png?v=45" alt="Kurd Chat"></div>
         <h1>کورد چات</h1>
         <p>چات و یەکترناسینی ڕاستەوخۆی کوردستان</p>
       </div>
@@ -394,6 +421,7 @@
               <button type="button" id="removePostImageBtn" class="remove-post-img-btn">✕</button>
             </div>
             <input type="file" id="postImageFile" accept="image/*" style="display:none;">
+            <input type="file" id="editPostImageFile" accept="image/*" style="display:none;">
             <div class="create-post-actions">
               <button type="button" id="pickPostImageBtn" class="photo-pick-btn">🖼 وێنە</button>
               <button type="button" id="publishPostBtn" class="publish-post-btn">بڵاوکردنەوە</button>
@@ -548,6 +576,9 @@
       let posts = [];
       let postComments = {};
       let openCommentsPostId = null;
+      let editingPostId = null;
+      let editingDraftImage = '';
+      let pendingEditImagePostId = null;
       let draftPostImage = '';
       let active = null;
       let appOpenedOnce = false;
@@ -584,6 +615,7 @@
       const feedList = document.getElementById('feedList');
       const postTextInput = document.getElementById('postTextInput');
       const postImageFile = document.getElementById('postImageFile');
+      const editPostImageFile = document.getElementById('editPostImageFile');
       const pickPostImageBtn = document.getElementById('pickPostImageBtn');
       const postImagePreviewWrap = document.getElementById('postImagePreviewWrap');
       const postImagePreview = document.getElementById('postImagePreview');
@@ -597,6 +629,23 @@
       const navHeartCount = document.getElementById('navHeartCount');
       const typingIndicator = document.getElementById('typingIndicator');
       const chatUnreadDot = document.getElementById('chatUnreadDot');
+
+      function compressImageFile(file, maxW, quality, cb) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            cb(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
 
       function loadLocalPosts() {
         try {
@@ -793,6 +842,7 @@
         list.forEach(p => {
           const comments = postComments[p.id] || [];
           const isCommentsOpen = openCommentsPostId === p.id;
+          const isEditing = String(editingPostId) === String(p.id);
           const likeKey = `kurdchat_post_liked_${p.id}`;
           const likedByMe = Boolean(getS(likeKey));
           const isOwner = (p.userId && me.id && p.userId === me.id) || (p.authorEmail && me.email && sameText(p.authorEmail, me.email));
@@ -809,10 +859,33 @@
                   <div class="post-meta">📍 ${p.authorCity || 'کوردستان'} • ${new Date(p.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                 </div>
               </div>
-              ${isOwner ? '<button type="button" class="delete-post-btn" title="سڕینەوەی پۆست">🗑</button>' : ''}
+              ${isOwner ? `
+                <div class="post-owner-actions">
+                  <button type="button" class="edit-post-btn">دەستکاری</button>
+                  <button type="button" class="delete-post-btn" title="سڕینەوەی پۆست">🗑</button>
+                </div>` : ''}
             </div>
-            ${p.text ? `<div class="post-body">${p.text}</div>` : ''}
-            ${p.imageUrl ? `<img class="post-image" src="${p.imageUrl}" alt="وێنەی پۆست">` : ''}
+
+            ${isEditing ? `
+              <div class="edit-post-box">
+                <textarea class="edit-post-textarea" rows="3">${p.text || ''}</textarea>
+                ${editingDraftImage ? `<img class="post-image" src="${editingDraftImage}" alt="وێنەی دەستکاری">` : '<div style="font-size:12px;color:#9ca3af;">هیچ وێنەیەک لەسەر پۆستەکە نییە</div>'}
+                <div class="edit-post-toolbar">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="edit-mini-btn replace-img-btn">🖼 گۆڕینی وێنە</button>
+                    ${editingDraftImage ? '<button type="button" class="edit-mini-btn danger remove-img-btn">سڕینەوەی وێنە</button>' : ''}
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="edit-mini-btn cancel-edit-btn">پاشگەزبوونەوە</button>
+                    <button type="button" class="edit-mini-btn save save-edit-btn">پاشەکەوت</button>
+                  </div>
+                </div>
+              </div>
+            ` : `
+              ${p.text ? `<div class="post-body">${p.text}</div>` : ''}
+              ${p.imageUrl ? `<img class="post-image" src="${p.imageUrl}" alt="وێنەی پۆست">` : ''}
+            `}
+
             <div class="post-stats">
               <span>❤️ ${p.likes || 0} دڵ</span>
               <span>💬 ${comments.length} کۆمێنت</span>
@@ -823,7 +896,10 @@
               <button type="button" class="post-action-btn chat-post-btn">✉ چات</button>
             </div>
             <div class="comments-box ${isCommentsOpen ? '' : 'hidden'}">
-              ${comments.map(cm => `<div class="comment-item"><strong>${cm.author}:</strong>${cm.text}</div>`).join('')}
+              ${comments.map((cm, cIdx) => {
+                const canDelComment = isOwner || (cm.author && me.name && sameText(cm.author, me.name));
+                return `<div class="comment-item"><div><strong>${cm.author}:</strong><span>${cm.text}</span></div>${canDelComment ? `<button type="button" class="comment-del-btn" data-cidx="${cIdx}" title="سڕینەوەی کۆمێنت">✕</button>` : ''}</div>`;
+              }).join('')}
               <div class="comment-form">
                 <input type="text" class="comment-input" placeholder="کۆمێنتێک بنووسە...">
                 <button type="button" class="comment-send-btn">ناردن</button>
@@ -831,7 +907,45 @@
             </div>
           `;
 
+          card.querySelector('.edit-post-btn')?.addEventListener('click', () => {
+            editingPostId = p.id;
+            editingDraftImage = p.imageUrl || '';
+            renderFeed();
+          });
+
+          card.querySelector('.replace-img-btn')?.addEventListener('click', () => {
+            pendingEditImagePostId = p.id;
+            editPostImageFile.click();
+          });
+
+          card.querySelector('.remove-img-btn')?.addEventListener('click', () => {
+            editingDraftImage = '';
+            renderFeed();
+          });
+
+          card.querySelector('.cancel-edit-btn')?.addEventListener('click', () => {
+            editingPostId = null;
+            editingDraftImage = '';
+            renderFeed();
+          });
+
+          card.querySelector('.save-edit-btn')?.addEventListener('click', async () => {
+            const newText = (card.querySelector('.edit-post-textarea')?.value || '').trim();
+            if (!newText && !editingDraftImage) return;
+            p.text = newText;
+            p.imageUrl = editingDraftImage || '';
+            saveLocalPosts();
+            if (sb && typeof p.id === 'number') {
+              await sb.from(POSTS_TABLE).update({ content: p.text, image_url: p.imageUrl || null }).eq('id', p.id);
+            }
+            editingPostId = null;
+            editingDraftImage = '';
+            renderFeed();
+          });
+
           card.querySelector('.delete-post-btn')?.addEventListener('click', async () => {
+            const ok = window.confirm('دڵنیایت دەتەوێت ئەم پۆستە بە تەواوی بسڕیتەوە؟');
+            if (!ok) return;
             posts = posts.filter(item => String(item.id) !== String(p.id));
             delete postComments[p.id];
             delS(likeKey);
@@ -854,7 +968,6 @@
               renderFeed();
               return;
             }
-
             setS(likeKey, '1');
             p.likes = (p.likes || 0) + 1;
             saveLocalPosts();
@@ -869,6 +982,17 @@
           card.querySelector('.comment-post-btn').addEventListener('click', () => {
             openCommentsPostId = openCommentsPostId === p.id ? null : p.id;
             renderFeed();
+          });
+
+          card.querySelectorAll('.comment-del-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const cIdx = Number(btn.dataset.cidx);
+              const listComments = [...(postComments[p.id] || [])];
+              listComments.splice(cIdx, 1);
+              postComments[p.id] = listComments;
+              saveLocalPosts();
+              renderFeed();
+            });
           });
 
           const commentInput = card.querySelector('.comment-input');
@@ -907,24 +1031,23 @@
       postImageFile?.addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const maxW = 720;
-            const scale = Math.min(1, maxW / img.width);
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            draftPostImage = canvas.toDataURL('image/jpeg', 0.78);
-            postImagePreview.src = draftPostImage;
-            postImagePreviewWrap.classList.remove('hidden');
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
+        compressImageFile(file, 720, 0.78, (dataUrl) => {
+          draftPostImage = dataUrl;
+          postImagePreview.src = draftPostImage;
+          postImagePreviewWrap.classList.remove('hidden');
+        });
         postImageFile.value = '';
+      });
+
+      editPostImageFile?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file || pendingEditImagePostId == null) return;
+        compressImageFile(file, 720, 0.78, (dataUrl) => {
+          editingDraftImage = dataUrl;
+          pendingEditImagePostId = null;
+          renderFeed();
+        });
+        editPostImageFile.value = '';
       });
 
       removePostImageBtn?.addEventListener('click', () => {
@@ -983,7 +1106,6 @@
         const city = document.getElementById('myCityInput')?.value || 'هەولێر';
         const bio = document.getElementById('myBioInput')?.value?.trim() || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.';
         const avatarUrl = getS('kurdchat_avatar') || null;
-
         const { error } = await sb.from(PROFILES_TABLE).upsert(
           { id, email, username: email ? email.split('@')[0] : name, name, city, bio, avatar_url: avatarUrl, updated_at: new Date().toISOString() },
           { onConflict: 'id' }
@@ -996,48 +1118,28 @@
         const me = getCurrentUser();
         const { data, error } = await sb.from(LIKES_TABLE).select('from_user_id, to_user_id');
         if (error || !Array.isArray(data)) return;
-
-        const counts = {};
-        const mine = new Set();
-        const incoming = new Set();
+        const counts = {}, mine = new Set(), incoming = new Set();
         data.forEach(row => {
           if (!row?.to_user_id) return;
           counts[row.to_user_id] = (counts[row.to_user_id] || 0) + 1;
           if (me.id && row.from_user_id === me.id) mine.add(row.to_user_id);
           if (me.id && row.to_user_id === me.id && row.from_user_id) incoming.add(row.from_user_id);
         });
-
-        likeCountsByUser = counts;
-        sentLikeIds = mine;
-        receivedLikeFromIds = incoming;
-        syncNavHeartState();
-        renderLikesScreen();
-        renderChatList();
+        likeCountsByUser = counts; sentLikeIds = mine; receivedLikeFromIds = incoming;
+        syncNavHeartState(); renderLikesScreen(); renderChatList();
       }
 
       async function fetchProfilesFromDb() {
         if (!sb) return;
         const me = getCurrentUser();
         const { data, error } = await sb.from(PROFILES_TABLE).select('id, email, name, city, bio, avatar_url, updated_at').order('updated_at', { ascending: false });
-        if (error || !Array.isArray(data)) {
-          remoteProfiles = [];
-          renderStories();
-          renderChatList();
-          return;
-        }
+        if (error || !Array.isArray(data)) { remoteProfiles = []; renderStories(); renderChatList(); return; }
         const myId = me.id || '';
         remoteProfiles = data.filter(p => p.id && p.id !== myId).map(p => ({
-          id: p.id,
-          email: normalizeEmail(p.email),
-          name: p.name || 'هاوڕێ',
-          city: p.city || 'هەولێر',
-          bio: p.bio || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.',
-          avatar_url: p.avatar_url || '',
-          letter: (p.name || 'ک').trim().charAt(0) || 'ک'
+          id: p.id, email: normalizeEmail(p.email), name: p.name || 'هاوڕێ', city: p.city || 'هەولێر',
+          bio: p.bio || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.', avatar_url: p.avatar_url || '', letter: (p.name || 'ک').trim().charAt(0) || 'ک'
         }));
-        renderStories();
-        renderChatList();
-        renderLikesScreen();
+        renderStories(); renderChatList(); renderLikesScreen();
       }
 
       async function fetchRecentMessagesForList() {
@@ -1067,21 +1169,11 @@
         if (!sb || !myUserId || likesChannel) return;
         likesChannel = sb.channel(`likes-${myUserId}`).on('broadcast', { event: 'profile-like' }, async ({ payload }) => {
           if (!payload || payload.toId !== myUserId) return;
-          if (payload.fromId) {
-            receivedLikeFromIds.add(payload.fromId);
-            syncNavHeartState();
-            renderLikesScreen();
-            renderChatList();
-          }
+          if (payload.fromId) { receivedLikeFromIds.add(payload.fromId); syncNavHeartState(); renderLikesScreen(); renderChatList(); }
           playTone(1046, 1318, 0.25);
           if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
           const senderProfile = remoteProfiles.find(p => p.id === payload.fromId) || {
-            id: payload.fromId,
-            name: payload.fromName || 'هاوڕێ',
-            city: 'کوردستان',
-            email: '',
-            avatar_url: '',
-            letter: (payload.fromName || 'ک').trim().charAt(0) || 'ک'
+            id: payload.fromId, name: payload.fromName || 'هاوڕێ', city: 'کوردستان', email: '', avatar_url: '', letter: (payload.fromName || 'ک').trim().charAt(0) || 'ک'
           };
           await openChat(senderProfile);
           addMsg(`❤️ ${senderProfile.name} دڵی بۆ ناردیت`, 'system-heart');
@@ -1090,32 +1182,20 @@
 
       function openApp(user) {
         const name = (user && user.name) ? user.name.trim() : 'هاوڕێ';
-        authScreen.classList.add('hidden');
-        mainApp.classList.remove('hidden');
-        if (!appOpenedOnce) {
-          showScreen('feedScreen');
-          appOpenedOnce = true;
-        }
+        authScreen.classList.add('hidden'); mainApp.classList.remove('hidden');
+        if (!appOpenedOnce) { showScreen('feedScreen'); appOpenedOnce = true; }
         document.getElementById('myNameDisplay').textContent = name;
         document.getElementById('myNameInput').value = name;
         renderMyAvatar(name);
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
         upsertProfileToDb(user).then(() => {
-          fetchProfilesFromDb();
-          fetchLikesSummary();
-          fetchPosts();
-          fetchRecentMessagesForList();
-          subscribeProfilesRealtime();
-          subscribeCallSignaling(user.id);
-          subscribeTyping();
-          subscribeIncomingLikes(user.id);
-          subscribeMessages();
+          fetchProfilesFromDb(); fetchLikesSummary(); fetchPosts(); fetchRecentMessagesForList();
+          subscribeProfilesRealtime(); subscribeCallSignaling(user.id); subscribeTyping(); subscribeIncomingLikes(user.id); subscribeMessages();
         });
       }
 
       async function syncAuthSessionToApp(session) {
-        const sessUser = session?.user;
-        if (!sessUser || !sb) return;
+        const sessUser = session?.user; if (!sessUser || !sb) return;
         const { data: prof } = await sb.from(PROFILES_TABLE).select('id, email, name, city, bio, avatar_url').eq('id', sessUser.id).maybeSingle();
         const email = normalizeEmail(sessUser.email);
         const metaName = sessUser.user_metadata?.full_name || sessUser.user_metadata?.name || (email ? email.split('@')[0] : 'هاوڕێ');
@@ -1139,20 +1219,15 @@
 
       sendResetBtn.addEventListener('click', async () => {
         const email = normalizeEmail(resetEmail.value || document.getElementById('authEmail').value);
-        resetEmail.value = email;
-        resetStatus.style.color = '#4ade80';
-        resetStatus.textContent = '';
+        resetEmail.value = email; resetStatus.style.color = '#4ade80'; resetStatus.textContent = '';
         if (!isValidEmail(email)) { resetStatus.style.color = '#f87171'; resetStatus.textContent = 'تکایە ئیمەیڵێکی دروست بنووسە.'; return; }
-        const redirectTo = window.location.origin + window.location.pathname;
-        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
         if (error) { resetStatus.style.color = '#f87171'; resetStatus.textContent = 'هەڵە: ' + error.message; return; }
         resetStatus.textContent = 'لینکی گۆڕینی پاسۆرد نێردرا.';
       });
 
       updatePasswordBtn.addEventListener('click', async () => {
-        const pw = newPasswordInput.value.trim();
-        recoveryStatus.style.color = '#4ade80';
-        recoveryStatus.textContent = '';
+        const pw = newPasswordInput.value.trim(); recoveryStatus.style.color = '#4ade80'; recoveryStatus.textContent = '';
         if (pw.length < 6) { recoveryStatus.style.color = '#f87171'; recoveryStatus.textContent = 'پاسۆرد دەبێت لانی کەم 6 پیت بێت.'; return; }
         const { error } = await sb.auth.updateUser({ password: pw });
         if (error) { recoveryStatus.style.color = '#f87171'; recoveryStatus.textContent = 'هەڵە: ' + error.message; return; }
@@ -1168,20 +1243,16 @@
       authSubmitBtn.addEventListener('click', async () => {
         const name = document.getElementById('authName').value.trim();
         const emailInput = document.getElementById('authEmail');
-        const email = normalizeEmail(emailInput.value);
-        emailInput.value = email;
-        const password = document.getElementById('authPassword').value.trim();
-        authError.textContent = '';
+        const email = normalizeEmail(emailInput.value); emailInput.value = email;
+        const password = document.getElementById('authPassword').value.trim(); authError.textContent = '';
         if (!email || !password || (mode === 'signup' && !name)) { authError.textContent = 'تکایە هەموو خانەکان پڕ بکەرەوە.'; return; }
         if (!isValidEmail(email)) { authError.textContent = 'شێوازی ئیمەیڵ دروست نییە.'; return; }
         if (mode === 'signup') {
           const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name } } });
           if (error) { authError.textContent = 'هەڵە: ' + error.message; return; }
           if (data.user?.id && data.session) {
-            const u = { id: data.user.id, name, email };
-            setS('kurdchat_curr', JSON.stringify(u));
-            await upsertProfileToDb(u);
-            appOpenedOnce = false; openApp(u);
+            const u = { id: data.user.id, name, email }; setS('kurdchat_curr', JSON.stringify(u));
+            await upsertProfileToDb(u); appOpenedOnce = false; openApp(u);
           } else authError.textContent = 'هەژمار دروست کرا؛ ئیمەیڵەکەت پشتڕاست بکەرەوە.';
         } else {
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
@@ -1201,51 +1272,34 @@
       changeAvatarBtn.addEventListener('click', () => avatarFile.click());
       myAvatar.addEventListener('click', () => avatarFile.click());
       avatarFile.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const img = new Image();
-        const reader = new FileReader();
-        reader.onload = () => {
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const size = 320; canvas.width = size; canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            const minSide = Math.min(img.width, img.height);
-            ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
-            setS('kurdchat_avatar', canvas.toDataURL('image/jpeg', 0.8));
-            renderMyAvatar(document.getElementById('myNameDisplay').textContent);
-            upsertProfileToDb(getCurrentUser()).then(fetchProfilesFromDb);
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
+        const file = e.target.files?.[0]; if (!file) return;
+        compressImageFile(file, 320, 0.8, (dataUrl) => {
+          setS('kurdchat_avatar', dataUrl);
+          renderMyAvatar(document.getElementById('myNameDisplay').textContent);
+          upsertProfileToDb(getCurrentUser()).then(fetchProfilesFromDb);
+        });
         avatarFile.value = '';
       });
       removeAvatarBtn.addEventListener('click', () => {
-        delS('kurdchat_avatar');
-        renderMyAvatar(document.getElementById('myNameDisplay').textContent);
+        delS('kurdchat_avatar'); renderMyAvatar(document.getElementById('myNameDisplay').textContent);
         upsertProfileToDb(getCurrentUser()).then(fetchProfilesFromDb);
       });
 
       function fillStoryStrip(el) {
-        if (!el) return;
-        el.innerHTML = '';
+        if (!el) return; el.innerHTML = '';
         if (!remoteProfiles.length) { el.innerHTML = '<span style="color:#6b7280;font-size:12px;align-self:center;">هێشتا هەژمارێک نییە</span>'; return; }
         remoteProfiles.forEach(u => {
-          const d = document.createElement('div');
-          d.className = 'story-chip';
+          const d = document.createElement('div'); d.className = 'story-chip';
           const avatarHtml = u.avatar_url ? `<img src="${u.avatar_url}" alt="${u.name}">` : u.letter;
           d.innerHTML = `<div class="story-ring"><div class="story-inner">${avatarHtml}</div><span class="online-dot"></span></div><span>${u.name}</span>`;
-          d.addEventListener('click', () => openChat(u));
-          el.appendChild(d);
+          d.addEventListener('click', () => openChat(u)); el.appendChild(d);
         });
       }
       function renderStories() { fillStoryStrip(storiesStrip); fillStoryStrip(chatStoriesStrip); }
 
       function renderChatList() {
         if (!chatListContainer) return;
-        const me = getCurrentUser();
-        const q = (chatSearchInput?.value || '').trim().toLowerCase();
+        const me = getCurrentUser(); const q = (chatSearchInput?.value || '').trim().toLowerCase();
         const list = remoteProfiles.filter(u => !q || u.name.toLowerCase().includes(q) || u.city.toLowerCase().includes(q));
         if (!list.length) { chatListContainer.innerHTML = '<p style="color:#9ca3af;text-align:center;margin-top:24px;font-size:13.5px;">هیچ کەس نەدۆزرایەوە.</p>'; return; }
         const enriched = list.map(u => {
@@ -1256,26 +1310,18 @@
         enriched.sort((a, b) => b.ts - a.ts);
         chatListContainer.innerHTML = '';
         enriched.forEach(({ user: u, lastMsg, gotHeart }) => {
-          const row = document.createElement('div');
-          row.className = 'conv-row';
+          const row = document.createElement('div'); row.className = 'conv-row';
           const avatarHtml = u.avatar_url ? `<img src="${u.avatar_url}" alt="${u.name}">` : u.letter;
           let preview = gotHeart ? '❤️ دڵی بۆ ناردیت' : `لە ${u.city} • کلیک بکە بۆ چات`;
-          let timeStr = '';
-          let isUnread = gotHeart;
+          let timeStr = '', isUnread = gotHeart;
           if (lastMsg) {
             const fromMe = sameText(lastMsg.sender_email, me.email);
             preview = (fromMe ? 'تۆ: ' : '') + (lastMsg.body || '');
             timeStr = new Date(lastMsg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             isUnread = isUnread || (!fromMe && !lastMsg.is_read);
           }
-          row.innerHTML = `
-            <div class="conv-avatar">${avatarHtml}<span class="online-dot"></span></div>
-            <div class="conv-body">
-              <div class="conv-top"><div class="conv-name">${u.name}</div><div class="conv-time">${timeStr}</div></div>
-              <div class="conv-bottom"><div class="conv-preview ${isUnread ? 'unread' : ''}">${preview}</div>${isUnread ? '<span class="conv-unread-dot"></span>' : ''}</div>
-            </div>`;
-          row.addEventListener('click', () => openChat(u));
-          chatListContainer.appendChild(row);
+          row.innerHTML = `<div class="conv-avatar">${avatarHtml}<span class="online-dot"></span></div><div class="conv-body"><div class="conv-top"><div class="conv-name">${u.name}</div><div class="conv-time">${timeStr}</div></div><div class="conv-bottom"><div class="conv-preview ${isUnread ? 'unread' : ''}">${preview}</div>${isUnread ? '<span class="conv-unread-dot"></span>' : ''}</div></div>`;
+          row.addEventListener('click', () => openChat(u)); chatListContainer.appendChild(row);
         });
       }
       chatSearchInput?.addEventListener('input', renderChatList);
@@ -1286,38 +1332,28 @@
 
       function isMessageForActiveChat(m, me, peer) {
         if (!m || !me || !peer) return false;
-        const fromMe = sameText(m.sender_email, me.email);
-        const fromPeer = sameText(m.sender_email, peer.email);
+        const fromMe = sameText(m.sender_email, me.email), fromPeer = sameText(m.sender_email, peer.email);
         const toMe = sameText(m.receiver_name, me.name) || sameText(m.receiver_name, me.email);
         const toPeer = sameText(m.receiver_name, peer.name) || sameText(m.receiver_name, peer.email);
         return (fromMe && toPeer) || (fromPeer && toMe);
       }
 
       function setMsgReadState(el, isRead) {
-        if (!el) return;
-        const tick = el.querySelector('.msg-tick');
-        if (!tick) return;
-        tick.textContent = isRead ? '✓✓' : '✓';
-        tick.classList.toggle('read', Boolean(isRead));
+        if (!el) return; const tick = el.querySelector('.msg-tick'); if (!tick) return;
+        tick.textContent = isRead ? '✓✓' : '✓'; tick.classList.toggle('read', Boolean(isRead));
       }
 
       function addMsg(t, type, isRead = false, createdAt = null, msgId = null) {
-        const d = document.createElement('div');
-        d.className = `msg ${type}`;
+        const d = document.createElement('div'); d.className = `msg ${type}`;
         if (msgId != null) d.dataset.msgId = String(msgId);
-        const textNode = document.createElement('div');
-        textNode.textContent = t;
-        d.appendChild(textNode);
+        const textNode = document.createElement('div'); textNode.textContent = t; d.appendChild(textNode);
         if (type === 'sent' || type === 'received') {
-          const meta = document.createElement('div');
-          meta.className = 'msg-meta';
-          const copyBtn = document.createElement('button');
-          copyBtn.type = 'button'; copyBtn.className = 'msg-action'; copyBtn.textContent = 'کۆپی';
+          const meta = document.createElement('div'); meta.className = 'msg-meta';
+          const copyBtn = document.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'msg-action'; copyBtn.textContent = 'کۆپی';
           copyBtn.addEventListener('click', () => { navigator.clipboard?.writeText(t).catch(() => {}); copyBtn.textContent = 'کۆپی کرا'; setTimeout(() => { copyBtn.textContent = 'کۆپی'; }, 1000); });
           meta.appendChild(copyBtn);
           if (type === 'sent' && msgId != null && sb) {
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button'; delBtn.className = 'msg-action'; delBtn.textContent = 'سڕینەوە';
+            const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'msg-action'; delBtn.textContent = 'سڕینەوە';
             delBtn.addEventListener('click', async () => { const { error } = await sb.from(TABLE_NAME).delete().eq('id', msgId); if (!error) d.remove(); });
             meta.appendChild(delBtn);
           }
@@ -1326,9 +1362,7 @@
           if (type === 'sent') { const tick = document.createElement('span'); tick.className = 'msg-tick' + (isRead ? ' read' : ''); tick.textContent = isRead ? '✓✓' : '✓'; meta.appendChild(tick); }
           d.appendChild(meta);
         }
-        chatMessages.appendChild(d);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-        return d;
+        chatMessages.appendChild(d); chatMessages.scrollTop = chatMessages.scrollHeight; return d;
       }
 
       async function markMessagesRead(senderEmail, receiverName) {
@@ -1340,8 +1374,7 @@
         if (!sb || realtimeChannel) return;
         realtimeChannel = sb.channel('chat-kurd-all')
           .on('postgres_changes', { event: 'INSERT', schema: 'public', table: TABLE_NAME }, async payload => {
-            const m = payload.new; if (!m) return;
-            allRecentMessages.unshift(m); renderChatList();
+            const m = payload.new; if (!m) return; allRecentMessages.unshift(m); renderChatList();
             const me = getCurrentUser(); if (!me.email && !me.name) return;
             const isIncomingToMe = !sameText(m.sender_email, me.email) && (sameText(m.receiver_name, me.name) || sameText(m.receiver_name, me.email));
             const chatVisible = document.getElementById('chatScreen').classList.contains('active');
@@ -1371,9 +1404,7 @@
         const { data, error } = await sb.from(TABLE_NAME).select('*').order('created_at', { ascending: true }).limit(100);
         if (error) { chatOnlineStatus.textContent = 'هەڵە لە هێنان'; addMsg('هەڵە: ' + error.message, 'error'); return; }
         chatOnlineStatus.textContent = 'ئۆنلاین';
-        (data || []).filter(m => isMessageForActiveChat(m, me, active)).forEach(m => {
-          addMsg(m.body, sameText(m.sender_email, me.email) ? 'sent' : 'received', Boolean(m.is_read), m.created_at, m.id);
-        });
+        (data || []).filter(m => isMessageForActiveChat(m, me, active)).forEach(m => addMsg(m.body, sameText(m.sender_email, me.email) ? 'sent' : 'received', Boolean(m.is_read), m.created_at, m.id));
         if (active?.email && me.name) await markMessagesRead(active.email, me.name);
         subscribeMessages();
       }
@@ -1604,7 +1635,7 @@
 
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=44').catch(() => {}); });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=45').catch(() => {}); });
     }
     let deferredPrompt;
     const installBtn = document.getElementById('install-kurd-chat');
