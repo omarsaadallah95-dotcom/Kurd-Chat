@@ -689,3 +689,33 @@ select {
   height: 16px;
   flex-shrink: 0;
 }
+/* چارەسەری بۆشایی خانەی بەرواری لەدایکبوون و ڕێککردنی وێنەی پڕۆفایل */
+#myBirthDateInput,
+#authBirthDate {
+  direction: ltr;
+  text-align: right;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+#myBirthDateInput::-webkit-calendar-picker-indicator,
+#authBirthDate::-webkit-calendar-picker-indicator {
+  opacity: 0.75;
+  cursor: pointer;
+  margin-left: 6px;
+}
+
+#myBirthDateInput::-webkit-clear-button,
+#myBirthDateInput::-webkit-inner-spin-button,
+#authBirthDate::-webkit-clear-button,
+#authBirthDate::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  display: none;
+}
+
+#profileScreen .my-avatar {
+  flex-shrink: 0;
+  min-height: 76px;
+}
