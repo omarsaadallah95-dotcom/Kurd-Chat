@@ -3,7 +3,7 @@ const ASSETS = [
   './',
   './index.html?v=51',
   './manifest.json?v=51',
-  './icon-512.png?v=51'
+  './icon-512.png.JPEG?v=51'
 ];
 
 self.addEventListener('install', (event) => {
@@ -57,8 +57,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: './icon-512.png?v=51',
-      badge: './icon-512.png?v=51',
+      icon: './icon-512.png.JPEG?v=51',
+      badge: './icon-512.png.JPEG?v=51',
       vibrate: [180, 80, 180],
       data: { url: payload.url || './?v=51' }
     })
