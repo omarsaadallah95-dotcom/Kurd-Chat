@@ -116,7 +116,8 @@
     .action-circle { height: 46px; border-radius: 999px; border: 1px solid rgba(34, 197, 94, 0.3); font-weight: 700; cursor: pointer; }
     .btn-skip { background: rgba(255, 255, 255, 0.08); color: #fff; }
     .btn-chat { background: #22c55e; color: #041109; }
-    .btn-like { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .btn-like { background: rgba(34, 197, 94, 0.2); color: #4ade80; font-size: 14px; }
+    .btn-like.liked { background: rgba(239, 68, 68, 0.22); border-color: rgba(248, 113, 113, 0.55); color: #fca5a5; }
     .deck-counter { text-align: center; font-size: 11.5px; color: #6ee7b7; flex-shrink: 0; }
 
     /* Messenger-Style Chat List Screen */
@@ -462,6 +463,8 @@
       let typingTimeout = null;
       let remoteProfiles = [];
       let allRecentMessages = [];
+      let sentLikeIds = new Set();
+      let likeCountsByUser = {};
       let idx = 0;
       let active = null;
       let appOpenedOnce = false;
@@ -593,6 +596,30 @@
         return { error };
       }
 
+      async function fetchLikesSummary() {
+        if (!sb) return;
+        const me = getCurrentUser();
+        const { data, error } = await sb
+          .from(LIKES_TABLE)
+          .select('from_user_id, to_user_id');
+
+        if (error || !Array.isArray(data)) return;
+
+        const counts = {};
+        const mine = new Set();
+        data.forEach(row => {
+          if (!row?.to_user_id) return;
+          counts[row.to_user_id] = (counts[row.to_user_id] || 0) + 1;
+          if (me.id && row.from_user_id === me.id) {
+            mine.add(row.to_user_id);
+          }
+        });
+
+        likeCountsByUser = counts;
+        sentLikeIds = mine;
+        renderDeck();
+      }
+
       async function fetchProfilesFromDb() {
         if (!sb) return;
         const me = getCurrentUser();
@@ -671,6 +698,9 @@
           .channel(`likes-${myUserId}`)
           .on('broadcast', { event: 'profile-like' }, ({ payload }) => {
             if (!payload || payload.toId !== myUserId) return;
+            if (payload.fromId) {
+              likeCountsByUser[myUserId] = (likeCountsByUser[myUserId] || 0) + 1;
+            }
             playTone(1046, 1318, 0.25);
             if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
             if ('Notification' in window && Notification.permission === 'granted') {
@@ -696,6 +726,7 @@
         }
         upsertProfileToDb(user).then(() => {
           fetchProfilesFromDb();
+          fetchLikesSummary();
           fetchRecentMessagesForList();
           subscribeProfilesRealtime();
           subscribeCallSignaling(user.id);
@@ -956,6 +987,8 @@
         }
         const u = list[idx];
         active = u;
+        const currentLikes = likeCountsByUser[u.id] || 0;
+        const alreadyLiked = sentLikeIds.has(u.id);
         const bgHtml = u.avatar_url ? `<img class="hero-bg-img" src="${u.avatar_url}" alt="${u.name}">` : `<div class="hero-bg-letter">${u.letter}</div>`;
         const card = document.createElement('div');
         card.className = 'hero-card';
@@ -969,7 +1002,7 @@
             <div class="hero-actions">
               <button type="button" class="action-circle btn-skip">✕</button>
               <button type="button" class="action-circle btn-chat">💬 چات</button>
-              <button type="button" class="action-circle btn-like">♥</button>
+              <button type="button" class="action-circle btn-like ${alreadyLiked ? 'liked' : ''}">${alreadyLiked ? '❤️' : '♥'} ${currentLikes}</button>
             </div>
           </div>`;
         card.querySelector('.btn-skip').addEventListener('click', () => { idx = (idx + 1) % list.length; renderDeck(); });
@@ -979,6 +1012,14 @@
         likeBtn.addEventListener('click', async () => {
           const me = getCurrentUser();
           if (sb && me.id && u.id) {
+            const wasLiked = sentLikeIds.has(u.id);
+            if (!wasLiked) {
+              sentLikeIds.add(u.id);
+              likeCountsByUser[u.id] = (likeCountsByUser[u.id] || 0) + 1;
+              likeBtn.classList.add('liked');
+              likeBtn.textContent = `❤️ ${likeCountsByUser[u.id]}`;
+            }
+
             const { error } = await sb
               .from(LIKES_TABLE)
               .upsert({ from_user_id: me.id, to_user_id: u.id }, { onConflict: 'from_user_id,to_user_id' });
@@ -995,6 +1036,7 @@
                   setTimeout(() => sb.removeChannel(ch), 800);
                 }
               });
+              await fetchLikesSummary();
             }
           }
           idx = (idx + 1) % list.length;
@@ -1201,6 +1243,7 @@
         const target = b.dataset.target;
         showScreen(target);
         if (target === 'chatListScreen') fetchRecentMessagesForList();
+        if (target === 'discoverScreen') fetchLikesSummary();
       }));
       document.getElementById('backToChatList').addEventListener('click', () => {
         showScreen('chatListScreen');
@@ -1514,6 +1557,7 @@
       renderDeck();
       renderMyAvatar('ک');
       fetchProfilesFromDb();
+      fetchLikesSummary();
       subscribeProfilesRealtime();
 
       (async () => {
