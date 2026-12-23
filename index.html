@@ -204,6 +204,26 @@
       background: linear-gradient(180deg, #132c20 0%, #0b1711 100%);
       border: 1px solid rgba(34, 197, 94, 0.28); padding: 14px;
       display: flex; flex-direction: column; gap: 10px;
+      touch-action: pan-y; user-select: none; position: relative;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      will-change: transform, opacity;
+    }
+    .discover-card.dragging { transition: none; cursor: grabbing; }
+    .swipe-stamp {
+      position: absolute; top: 22px; z-index: 5;
+      padding: 6px 14px; border-radius: 12px;
+      font-size: 18px; font-weight: 900; pointer-events: none;
+      opacity: 0; transition: opacity 0.12s ease;
+    }
+    .swipe-stamp.nope {
+      left: 18px; color: #fca5a5;
+      border: 2px solid #ef4444; background: rgba(127, 29, 29, 0.55);
+      transform: rotate(-12deg);
+    }
+    .swipe-stamp.like {
+      right: 18px; color: #86efac;
+      border: 2px solid #22c55e; background: rgba(20, 83, 45, 0.6);
+      transform: rotate(12deg);
     }
     .discover-media {
       width: 100%; height: 290px; border-radius: 16px; overflow: hidden;
@@ -895,6 +915,10 @@
         }
       }
 
+      let discoverPointerMoveBound = false;
+      let discoverPointerUpBound = false;
+      let activeDiscoverDrag = null;
+
       function renderDiscover() {
         const container = document.getElementById('discoverContainer');
         if (!container) return;
@@ -913,6 +937,8 @@
 
         container.innerHTML = `
           <div class="discover-card">
+            <div class="swipe-stamp nope">✕</div>
+            <div class="swipe-stamp like">❤️</div>
             <div class="discover-media">${avatarHtml}</div>
             <div class="discover-badge">● هەژماری تۆمارکراو لە ${u.city}</div>
             <div class="discover-name">${u.name}</div>
@@ -927,16 +953,78 @@
           <div class="discover-counter">${pool.length}/${discoverIndex + 1}</div>
         `;
 
-        document.getElementById('discHeartBtn')?.addEventListener('click', async () => {
-          await sendLikeToUser(u, false);
-          await fetchLikesSummary();
-          renderDiscover();
+        const card = container.querySelector('.discover-card');
+        const nopeStamp = card?.querySelector('.swipe-stamp.nope');
+        const likeStamp = card?.querySelector('.swipe-stamp.like');
+
+        let startX = 0, currentX = 0, isDragging = false, swipeLocked = false;
+
+        const advanceCard = async (dir, sendHeart = false) => {
+          if (swipeLocked || !card) return;
+          swipeLocked = true;
+          activeDiscoverDrag = null;
+          card.classList.remove('dragging');
+          card.style.transform = `translateX(${dir * 420}px) rotate(${dir * 18}deg)`;
+          card.style.opacity = '0';
+
+          if (sendHeart) {
+            await sendLikeToUser(u, false);
+            await fetchLikesSummary();
+          }
+
+          setTimeout(() => {
+            discoverIndex = (discoverIndex + 1) % pool.length;
+            renderDiscover();
+          }, 210);
+        };
+
+        activeDiscoverDrag = {
+          move(e) {
+            if (!isDragging || swipeLocked || !card) return;
+            const x = e.clientX ?? e.touches?.[0]?.clientX ?? startX;
+            currentX = x - startX;
+            card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.05}deg)`;
+            if (nopeStamp) nopeStamp.style.opacity = currentX < -25 ? String(Math.min(1, (-currentX - 25) / 70)) : '0';
+            if (likeStamp) likeStamp.style.opacity = currentX > 25 ? String(Math.min(1, (currentX - 25) / 70)) : '0';
+          },
+          async up() {
+            if (!isDragging || swipeLocked || !card) return;
+            isDragging = false;
+            card.classList.remove('dragging');
+            if (nopeStamp) nopeStamp.style.opacity = '0';
+            if (likeStamp) likeStamp.style.opacity = '0';
+
+            if (currentX <= -75) {
+              await advanceCard(-1, false);
+            } else if (currentX >= 75) {
+              await advanceCard(1, true);
+            } else {
+              card.style.transform = '';
+              card.style.opacity = '';
+            }
+          }
+        };
+
+        card?.addEventListener('pointerdown', (e) => {
+          if (swipeLocked || e.target.closest('.disc-btn')) return;
+          isDragging = true;
+          startX = e.clientX ?? e.touches?.[0]?.clientX ?? 0;
+          currentX = 0;
+          card.classList.add('dragging');
         });
+
+        if (!discoverPointerMoveBound) {
+          discoverPointerMoveBound = true;
+          window.addEventListener('pointermove', (e) => activeDiscoverDrag?.move(e), { passive: true });
+        }
+        if (!discoverPointerUpBound) {
+          discoverPointerUpBound = true;
+          window.addEventListener('pointerup', () => activeDiscoverDrag?.up());
+        }
+
+        document.getElementById('discHeartBtn')?.addEventListener('click', () => advanceCard(1, true));
         document.getElementById('discChatBtn')?.addEventListener('click', () => openChat(u));
-        document.getElementById('discSkipBtn')?.addEventListener('click', () => {
-          discoverIndex = (discoverIndex + 1) % pool.length;
-          renderDiscover();
-        });
+        document.getElementById('discSkipBtn')?.addEventListener('click', () => advanceCard(-1, false));
       }
 
       function renderLikesScreen() {
