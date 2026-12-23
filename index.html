@@ -330,7 +330,7 @@
     #profileScreen > p { font-size: 12.5px; color: #86efac; margin-bottom: 14px; }
     .status-online { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #22c55e !important; font-weight: 600; }
     .status-online::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-    #cityFilter, #myCityInput { appearance: none; -webkit-appearance: none; padding-inline-end: 24px; }
+    #cityFilter, #myCityInput, #myGenderInput, #authGender { appearance: none; -webkit-appearance: none; padding-inline-end: 24px; }
 
     /* Call Modal & Incoming */
     .video-modal { position: fixed; inset: 0; background: #050706; z-index: 999; display: flex; align-items: center; justify-content: center; }
@@ -451,6 +451,18 @@
       <div class="input-group hidden" id="nameGroup">
         <label>ناوی تەواو</label>
         <input type="text" id="authName" placeholder="ناوی خۆت بنووسە">
+      </div>
+      <div class="input-group hidden" id="genderGroup">
+        <label>ڕەگەز</label>
+        <select id="authGender">
+          <option value="">هەڵبژێرە...</option>
+          <option value="male">نێر</option>
+          <option value="female">مێ</option>
+        </select>
+      </div>
+      <div class="input-group hidden" id="birthGroup">
+        <label>بەرواری لەدایکبوون</label>
+        <input type="date" id="authBirthDate" max="2012-12-31">
       </div>
       <div class="input-group">
         <label>ئیمەیڵ</label>
@@ -601,6 +613,17 @@
             </select>
           </div>
           <div class="input-group">
+            <label>ڕەگەز</label>
+            <select id="myGenderInput">
+              <option value="male">نێر</option>
+              <option value="female">مێ</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>بەرواری لەدایکبوون</label>
+            <input type="date" id="myBirthDateInput" max="2012-12-31">
+          </div>
+          <div class="input-group">
             <label>دەربارەی خۆت</label>
             <textarea id="myBioInput" rows="2">بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.</textarea>
           </div>
@@ -656,6 +679,32 @@
       const normalizeEmail = val => (val || '').replace(/[\u200B-\u200D\uFEFF\s]+/g, '').toLowerCase();
       const isValidEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
       const sameText = (a, b) => (a || '').toString().trim().toLowerCase() === (b || '').toString().trim().toLowerCase();
+
+      function calcAge(birthDateStr) {
+        if (!birthDateStr) return null;
+        const dob = new Date(birthDateStr);
+        if (Number.isNaN(dob.getTime())) return null;
+        const today = new Date();
+        let age = today.getFullYear() - dob.getFullYear();
+        const m = today.getMonth() - dob.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+        return age;
+      }
+
+      function formatGender(g) {
+        if (g === 'male') return 'نێر';
+        if (g === 'female') return 'مێ';
+        return '';
+      }
+
+      function formatIdentityMeta(city, gender, birthDate) {
+        const parts = [city || 'هەولێر'];
+        const gText = formatGender(gender);
+        if (gText) parts.push(gText);
+        const age = calcAge(birthDate);
+        if (age !== null && age > 0) parts.push(`${age} ساڵ`);
+        return parts.join(' • ');
+      }
 
       if (!getS('kurdchat_profiles_migrated_v2')) {
         delS('kurdchat_users');
@@ -717,6 +766,12 @@
       const loginTab = document.getElementById('loginTab');
       const signupTab = document.getElementById('signupTab');
       const nameGroup = document.getElementById('nameGroup');
+      const genderGroup = document.getElementById('genderGroup');
+      const birthGroup = document.getElementById('birthGroup');
+      const authGender = document.getElementById('authGender');
+      const authBirthDate = document.getElementById('authBirthDate');
+      const myGenderInput = document.getElementById('myGenderInput');
+      const myBirthDateInput = document.getElementById('myBirthDateInput');
       const authSubmitBtn = document.getElementById('authSubmitBtn');
       const authError = document.getElementById('authError');
       const myAvatar = document.getElementById('myAvatar');
@@ -855,7 +910,7 @@
           const u = JSON.parse(getS('kurdchat_curr') || 'null');
           if (u && u.id) return u;
         } catch (e) {}
-        return { id: '', name: 'میوان', email: '' };
+        return { id: '', name: 'میوان', email: '', gender: '', birth_date: '' };
       }
 
       function renderMyAvatar(name) {
@@ -871,8 +926,11 @@
         authError.textContent = '';
         loginTab.classList.toggle('active', m === 'login');
         signupTab.classList.toggle('active', m === 'signup');
-        nameGroup.classList.toggle('hidden', m !== 'signup');
-        authSubmitBtn.textContent = m === 'signup' ? 'دروستکردنی هەژمار' : 'چوونەژوورەوە';
+        const isSignup = m === 'signup';
+        nameGroup.classList.toggle('hidden', !isSignup);
+        genderGroup.classList.toggle('hidden', !isSignup);
+        birthGroup.classList.toggle('hidden', !isSignup);
+        authSubmitBtn.textContent = isSignup ? 'دروستکردنی هەژمار' : 'چوونەژوورەوە';
       }
 
       function showScreen(id) {
@@ -931,6 +989,7 @@
         if (discoverIndex >= pool.length) discoverIndex = 0;
         const u = pool[discoverIndex];
         const hearts = likeCountsByUser[u.id] || 0;
+        const identityText = formatIdentityMeta(u.city, u.gender, u.birth_date);
         const avatarHtml = u.avatar_url
           ? `<img src="${u.avatar_url}" alt="${u.name}" style="width:100%;height:100%;object-fit:cover;">`
           : `<div style="font-size:110px;font-weight:900;color:rgba(134,239,172,0.35);">${u.letter}</div>`;
@@ -940,9 +999,9 @@
             <div class="swipe-stamp nope">✕</div>
             <div class="swipe-stamp like">❤️</div>
             <div class="discover-media">${avatarHtml}</div>
-            <div class="discover-badge">● هەژماری تۆمارکراو لە ${u.city}</div>
+            <div class="discover-badge">● ${identityText}</div>
             <div class="discover-name">${u.name}</div>
-            <div class="discover-city">📍 ${u.city}</div>
+            <div class="discover-city">📍 ${identityText}</div>
             <div class="discover-bio">${u.bio}</div>
             <div class="discover-actions">
               <button type="button" class="disc-btn heart" id="discHeartBtn">${hearts} ❤️</button>
@@ -1043,12 +1102,13 @@
           const row = document.createElement('div');
           row.className = 'like-user-card';
           const avatarHtml = u.avatar_url ? `<img src="${u.avatar_url}" alt="${u.name}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;">` : `<div style="width:42px;height:42px;border-radius:50%;background:#22c55e;color:#041109;display:flex;align-items:center;justify-content:center;font-weight:800;">${u.letter}</div>`;
+          const metaText = formatIdentityMeta(u.city, u.gender, u.birth_date);
           row.innerHTML = `
             <div style="display:flex;align-items:center;gap:10px;">
               ${avatarHtml}
               <div>
                 <div style="font-weight:700;font-size:14.5px;">${u.name}</div>
-                <div style="font-size:12px;color:#fca5a5;">${likesTab === 'received' ? '❤️ دڵی بۆ ناردیت' : '❤️ دڵت بۆ ناردووە'}</div>
+                <div style="font-size:12px;color:#fca5a5;">${metaText} • ${likesTab === 'received' ? '❤️ دڵی بۆ ناردیت' : '❤️ دڵت بۆ ناردووە'}</div>
               </div>
             </div>
             <button type="button" class="like-user-open-btn">چات</button>
@@ -1262,6 +1322,8 @@
               city: p.authorCity || 'کوردستان',
               email: p.authorEmail || '',
               avatar_url: p.authorAvatar || '',
+              gender: '',
+              birth_date: '',
               letter: (p.authorName || 'ک').trim().charAt(0) || 'ک'
             };
             openChat(peer);
@@ -1350,12 +1412,21 @@
         const email = normalizeEmail(userObj.email);
         const name = (userObj.name || 'هاوڕێ').trim();
         const city = document.getElementById('myCityInput')?.value || 'هەولێر';
+        const gender = myGenderInput?.value || userObj.gender || 'male';
+        const birthDate = myBirthDateInput?.value || userObj.birth_date || null;
         const bio = document.getElementById('myBioInput')?.value?.trim() || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.';
         const avatarUrl = getS('kurdchat_avatar') || null;
-        const { error } = await sb.from(PROFILES_TABLE).upsert(
-          { id, email, username: email ? email.split('@')[0] : name, name, city, bio, avatar_url: avatarUrl, updated_at: new Date().toISOString() },
-          { onConflict: 'id' }
-        );
+        const payload = {
+          id, email, username: email ? email.split('@')[0] : name,
+          name, city, gender, birth_date: birthDate || null,
+          bio, avatar_url: avatarUrl, updated_at: new Date().toISOString()
+        };
+        let { error } = await sb.from(PROFILES_TABLE).upsert(payload, { onConflict: 'id' });
+        if (error && /gender|birth_date/i.test(error.message || '')) {
+          delete payload.gender;
+          delete payload.birth_date;
+          ({ error } = await sb.from(PROFILES_TABLE).upsert(payload, { onConflict: 'id' }));
+        }
         return { error };
       }
 
@@ -1378,11 +1449,15 @@
       async function fetchProfilesFromDb() {
         if (!sb) return;
         const me = getCurrentUser();
-        const { data, error } = await sb.from(PROFILES_TABLE).select('id, email, name, city, bio, avatar_url, updated_at').order('updated_at', { ascending: false });
+        let { data, error } = await sb.from(PROFILES_TABLE).select('id, email, name, city, gender, birth_date, bio, avatar_url, updated_at').order('updated_at', { ascending: false });
+        if (error && /gender|birth_date/i.test(error.message || '')) {
+          ({ data, error } = await sb.from(PROFILES_TABLE).select('id, email, name, city, bio, avatar_url, updated_at').order('updated_at', { ascending: false }));
+        }
         if (error || !Array.isArray(data)) { remoteProfiles = []; renderStories(); renderChatList(); renderDiscover(); return; }
         const myId = me.id || '';
         remoteProfiles = data.filter(p => p.id && p.id !== myId).map(p => ({
           id: p.id, email: normalizeEmail(p.email), name: p.name || 'هاوڕێ', city: p.city || 'هەولێر',
+          gender: p.gender || '', birth_date: p.birth_date || '',
           bio: p.bio || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.', avatar_url: p.avatar_url || '', letter: (p.name || 'ک').trim().charAt(0) || 'ک'
         }));
         renderStories(); renderChatList(); renderLikesScreen(); renderDiscover();
@@ -1419,7 +1494,7 @@
           playTone(1046, 1318, 0.25);
           if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
           const senderProfile = remoteProfiles.find(p => p.id === payload.fromId) || {
-            id: payload.fromId, name: payload.fromName || 'هاوڕێ', city: 'کوردستان', email: '', avatar_url: '', letter: (payload.fromName || 'ک').trim().charAt(0) || 'ک'
+            id: payload.fromId, name: payload.fromName || 'هاوڕێ', city: 'کوردستان', email: '', avatar_url: '', gender: '', birth_date: '', letter: (payload.fromName || 'ک').trim().charAt(0) || 'ک'
           };
           await openChat(senderProfile);
           addMsg(`❤️ ${senderProfile.name} دڵی بۆ ناردیت`, 'system-heart');
@@ -1428,10 +1503,14 @@
 
       function openApp(user) {
         const name = (user && user.name) ? user.name.trim() : 'هاوڕێ';
+        const city = document.getElementById('myCityInput')?.value || 'هەولێر';
+        const gender = myGenderInput?.value || user?.gender || '';
+        const birthDate = myBirthDateInput?.value || user?.birth_date || '';
         authScreen.classList.add('hidden'); mainApp.classList.remove('hidden');
         if (!appOpenedOnce) { showScreen('feedScreen'); appOpenedOnce = true; }
         document.getElementById('myNameDisplay').textContent = name;
         document.getElementById('myNameInput').value = name;
+        document.getElementById('myCityDisplay').textContent = `${formatIdentityMeta(city, gender, birthDate)} • ئۆنلاین`;
         renderMyAvatar(name);
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
         upsertProfileToDb(user).then(() => {
@@ -1442,12 +1521,19 @@
 
       async function syncAuthSessionToApp(session) {
         const sessUser = session?.user; if (!sessUser || !sb) return;
-        const { data: prof } = await sb.from(PROFILES_TABLE).select('id, email, name, city, bio, avatar_url').eq('id', sessUser.id).maybeSingle();
+        let { data: prof } = await sb.from(PROFILES_TABLE).select('id, email, name, city, gender, birth_date, bio, avatar_url').eq('id', sessUser.id).maybeSingle();
+        if (!prof) {
+          ({ data: prof } = await sb.from(PROFILES_TABLE).select('id, email, name, city, bio, avatar_url').eq('id', sessUser.id).maybeSingle());
+        }
         const email = normalizeEmail(sessUser.email);
         const metaName = sessUser.user_metadata?.full_name || sessUser.user_metadata?.name || (email ? email.split('@')[0] : 'هاوڕێ');
-        const u = { id: sessUser.id, name: prof?.name || metaName, email };
+        const gender = prof?.gender || sessUser.user_metadata?.gender || '';
+        const birthDate = prof?.birth_date || sessUser.user_metadata?.birth_date || '';
+        const u = { id: sessUser.id, name: prof?.name || metaName, email, gender, birth_date: birthDate };
         setS('kurdchat_curr', JSON.stringify(u));
         if (prof?.city) document.getElementById('myCityInput').value = prof.city;
+        if (gender && myGenderInput) myGenderInput.value = gender;
+        if (birthDate && myBirthDateInput) myBirthDateInput.value = birthDate;
         if (prof?.bio) document.getElementById('myBioInput').value = prof.bio;
         if (prof?.avatar_url) setS('kurdchat_avatar', prof.avatar_url);
         openApp(u);
@@ -1488,16 +1574,27 @@
 
       authSubmitBtn.addEventListener('click', async () => {
         const name = document.getElementById('authName').value.trim();
+        const gender = authGender?.value || '';
+        const birthDate = authBirthDate?.value || '';
         const emailInput = document.getElementById('authEmail');
         const email = normalizeEmail(emailInput.value); emailInput.value = email;
         const password = document.getElementById('authPassword').value.trim(); authError.textContent = '';
-        if (!email || !password || (mode === 'signup' && !name)) { authError.textContent = 'تکایە هەموو خانەکان پڕ بکەرەوە.'; return; }
+        if (!email || !password || (mode === 'signup' && (!name || !gender || !birthDate))) {
+          authError.textContent = mode === 'signup' ? 'تکایە ناو، ڕەگەز، بەرواری لەدایکبوون، ئیمەیڵ و پاسۆرد پڕ بکەرەوە.' : 'تکایە هەموو خانەکان پڕ بکەرەوە.';
+          return;
+        }
+        if (mode === 'signup') {
+          const age = calcAge(birthDate);
+          if (age === null || age < 13) { authError.textContent = 'بەرواری لەدایکبوون دروست نییە (لانی کەم 13 ساڵ).'; return; }
+        }
         if (!isValidEmail(email)) { authError.textContent = 'شێوازی ئیمەیڵ دروست نییە.'; return; }
         if (mode === 'signup') {
-          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name } } });
+          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name, gender, birth_date: birthDate } } });
           if (error) { authError.textContent = 'هەڵە: ' + error.message; return; }
+          if (myGenderInput) myGenderInput.value = gender;
+          if (myBirthDateInput) myBirthDateInput.value = birthDate;
           if (data.user?.id && data.session) {
-            const u = { id: data.user.id, name, email }; setS('kurdchat_curr', JSON.stringify(u));
+            const u = { id: data.user.id, name, email, gender, birth_date: birthDate }; setS('kurdchat_curr', JSON.stringify(u));
             await upsertProfileToDb(u); appOpenedOnce = false; openApp(u);
           } else authError.textContent = 'هەژمار دروست کرا؛ ئیمەیڵەکەت پشتڕاست بکەرەوە.';
         } else {
@@ -1558,7 +1655,8 @@
         enriched.forEach(({ user: u, lastMsg, gotHeart }) => {
           const row = document.createElement('div'); row.className = 'conv-row';
           const avatarHtml = u.avatar_url ? `<img src="${u.avatar_url}" alt="${u.name}">` : u.letter;
-          let preview = gotHeart ? '❤️ دڵی بۆ ناردیت' : `لە ${u.city} • کلیک بکە بۆ چات`;
+          const metaText = formatIdentityMeta(u.city, u.gender, u.birth_date);
+          let preview = gotHeart ? '❤️ دڵی بۆ ناردیت' : `${metaText} • کلیک بکە بۆ چات`;
           let timeStr = '', isUnread = gotHeart;
           if (lastMsg) {
             const fromMe = sameText(lastMsg.sender_email, me.email);
@@ -1659,7 +1757,7 @@
         if (!u) return; active = u;
         const chatAvatar = document.getElementById('chatAvatar');
         chatAvatar.innerHTML = u.avatar_url ? `<img src="${u.avatar_url}" alt="${u.name}">` : u.letter;
-        document.getElementById('chatUserName').textContent = `${u.name} • ${u.city}`;
+        document.getElementById('chatUserName').textContent = `${u.name} • ${formatIdentityMeta(u.city, u.gender, u.birth_date)}`;
         showScreen('chatScreen'); await loadMessages(u.name);
       }
 
@@ -1853,10 +1951,12 @@
       document.getElementById('saveProfileBtn').addEventListener('click', async () => {
         const name = document.getElementById('myNameInput').value.trim() || 'هاوڕێ';
         const city = document.getElementById('myCityInput').value;
-        const curr = getCurrentUser(); const updatedUser = { ...curr, name };
+        const gender = myGenderInput?.value || 'male';
+        const birthDate = myBirthDateInput?.value || '';
+        const curr = getCurrentUser(); const updatedUser = { ...curr, name, gender, birth_date: birthDate };
         setS('kurdchat_curr', JSON.stringify(updatedUser));
         document.getElementById('myNameDisplay').textContent = name; renderMyAvatar(name);
-        document.getElementById('myCityDisplay').textContent = `${city} • ئۆنلاین`;
+        document.getElementById('myCityDisplay').textContent = `${formatIdentityMeta(city, gender, birthDate)} • ئۆنلاین`;
         const { error } = await upsertProfileToDb(updatedUser);
         await fetchProfilesFromDb();
         const s = document.getElementById('saveStatus');
