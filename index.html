@@ -2042,12 +2042,10 @@
   if(list) new MutationObserver(applyRoomFilter).observe(list, { childList: true, subtree: true });
 })();
  <script>
- <script>
+   <script>
 (function () {
   const BAR_ID = 'searchRoomsBar';
-  const GAP_PX = 12;
   let filterG = 'all';
-  let lastTarget = null;
   let timer = null;
 
   function detectGender(txt) {
@@ -2065,17 +2063,20 @@
     bar.id = BAR_ID;
     bar.style.cssText = [
       'position:fixed',
-      'top:58px',
-      'left:10px',
-      'right:10px',
+      'left:14px',
+      'right:14px',
+      'bottom:84px',
+      'height:36px',
       'z-index:99999',
       'display:none',
-      'gap:6px',
-      'padding:4px',
-      'border-radius:12px',
-      'background:rgba(10,18,14,.96)',
-      'border:1px solid rgba(34,197,94,.4)',
-      'backdrop-filter:blur(8px)'
+      'align-items:center',
+      'gap:5px',
+      'padding:3px',
+      'border-radius:11px',
+      'background:rgba(10,18,14,.95)',
+      'border:1px solid rgba(34,197,94,.38)',
+      'backdrop-filter:blur(8px)',
+      'box-sizing:border-box'
     ].join(';');
 
     [['all', 'هەمووان'], ['male', '♂ نێر'], ['female', '♀ مێ']].forEach(([g, label]) => {
@@ -2083,7 +2084,17 @@
       btn.type = 'button';
       btn.dataset.g = g;
       btn.textContent = label;
-      btn.style.cssText = 'flex:1;padding:6px;border-radius:9px;border:0;font-weight:700;font-size:12px;cursor:pointer';
+      btn.style.cssText = [
+        'flex:1',
+        'height:100%',
+        'border-radius:8px',
+        'border:0',
+        'font-weight:700',
+        'font-size:11.5px',
+        'line-height:1',
+        'cursor:pointer',
+        'white-space:nowrap'
+      ].join(';');
       btn.addEventListener('click', () => {
         filterG = g;
         paint();
@@ -2117,17 +2128,6 @@
     return (active?.textContent || '').trim();
   }
 
-  function isFeedOrStoryView() {
-    const txt = document.body.innerText || '';
-    const nav = getActiveNavLabel();
-    if (nav.includes('فید') || txt.includes('بڵاوکردنەوە') || txt.includes('مێشکتدا')) return true;
-    return [...document.querySelectorAll('div, section')].some(el => {
-      const r = el.getBoundingClientRect();
-      const t = el.textContent || '';
-      return r.top > 45 && r.top < 170 && r.height < 130 && (t.includes('...') || t.includes('Arkan'));
-    });
-  }
-
   function findDiscoverCard() {
     return [...document.querySelectorAll('div, section')].find(el => {
       if (el.id === BAR_ID || el.closest('#' + BAR_ID)) return false;
@@ -2137,51 +2137,25 @@
     }) || null;
   }
 
+  function isFeedView() {
+    const txt = document.body.innerText || '';
+    const nav = getActiveNavLabel();
+    if (nav.includes('فید')) return true;
+    return txt.includes('بڵاوکردنەوە') && txt.includes('مێشکتدا');
+  }
+
   function isDiscoverScreen() {
-    if (isFeedOrStoryView()) return false;
+    if (isFeedView()) return false;
     const nav = getActiveNavLabel();
     if (nav.includes('گەڕان')) return true;
     return Boolean(findDiscoverCard());
   }
 
-  function resetSpacing() {
-    if (lastTarget) {
-      lastTarget.style.paddingTop = '';
-      lastTarget.style.marginTop = '';
-      lastTarget.style.transform = '';
-      lastTarget.style.transformOrigin = '';
-      lastTarget = null;
-    }
-  }
-
-  function applyCardSpacing(show) {
-    resetSpacing();
-    if (!show) return;
-
-    const card = findDiscoverCard();
-    if (!card) return;
-
-    const bar = ensureBar();
-    const barBottom = bar.getBoundingClientRect().bottom;
-    const cardRect = card.getBoundingClientRect();
-    const needed = Math.ceil(barBottom + GAP_PX - cardRect.top);
-
-    if (needed > 0) {
-      const parent = card.parentElement && card.parentElement !== document.body ? card.parentElement : null;
-      const target = parent || card;
-      const currentPad = parseFloat(getComputedStyle(target).paddingTop) || 0;
-      target.style.paddingTop = `${currentPad + needed}px`;
-
-      // ئەگەر کارتی خوارەوە بەر مینیۆی خوارەوە کەوت کەمێک بچووکی بکەرەوە
-      const navTop = window.innerHeight - 84;
-      const afterRect = card.getBoundingClientRect();
-      if (afterRect.bottom > navTop) {
-        const ratio = Math.max(0.86, (navTop - afterRect.top) / Math.max(1, afterRect.height));
-        card.style.transformOrigin = 'top center';
-        card.style.transform = `scale(${ratio.toFixed(3)})`;
-      }
-      lastTarget = target;
-    }
+  function positionBar(bar) {
+    const navEl = document.querySelector('nav, footer, [class*="bottom-nav"], [class*="tab-bar"]');
+    const navTop = navEl ? navEl.getBoundingClientRect().top : window.innerHeight - 74;
+    const bottomPx = Math.max(74, Math.round(window.innerHeight - navTop + 8));
+    bar.style.bottom = `${bottomPx}px`;
   }
 
   function skipMismatch() {
@@ -2198,11 +2172,16 @@
   function sync() {
     const bar = ensureBar();
     const show = isDiscoverScreen();
-    bar.style.display = show ? 'flex' : 'none';
-    bar.style.visibility = show ? 'visible' : 'hidden';
-    bar.style.pointerEvents = show ? 'auto' : 'none';
-
-    requestAnimationFrame(() => applyCardSpacing(show));
+    if (show) {
+      positionBar(bar);
+      bar.style.display = 'flex';
+      bar.style.visibility = 'visible';
+      bar.style.pointerEvents = 'auto';
+    } else {
+      bar.style.display = 'none';
+      bar.style.visibility = 'hidden';
+      bar.style.pointerEvents = 'none';
+    }
 
     if (show && filterG !== 'all') {
       clearTimeout(timer);
@@ -2216,12 +2195,13 @@
   window.addEventListener('resize', sync);
   window.addEventListener('load', () => {
     sync();
+    setInterval(sync, 700);
     new MutationObserver(() => {
       clearTimeout(timer);
       timer = setTimeout(sync, 120);
     }).observe(document.body, { childList: true, subtree: true });
   });
 })();
-</script>   
+</script>
 </body>
 </html>
