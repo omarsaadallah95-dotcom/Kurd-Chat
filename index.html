@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <link rel="manifest" href="./manifest.json?v=58">
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png.JPEG?v=58">
-  <link rel="icon" type="image/jpeg" sizes="512x512" href="./icon-512.png.JPEG?v=58">
+  <link rel="manifest" href="./manifest.json?v=59">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png.JPEG?v=59">
+  <link rel="icon" type="image/jpeg" sizes="512x512" href="./icon-512.png.JPEG?v=59">
   <meta name="theme-color" content="#16a34a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -330,7 +330,7 @@
 
     <section id="authScreen" class="auth-screen">
       <div class="brand-box">
-        <div class="brand-logo"><img src="./icon-512.png.JPEG?v=58" alt="Kurd Chat"></div>
+        <div class="brand-logo"><img src="./icon-512.png.JPEG?v=59" alt="Kurd Chat"></div>
         <h1>کورد چات</h1>
         <p>چات و یەکترناسینی ڕاستەوخۆی کوردستان</p>
       </div>
@@ -450,6 +450,11 @@
           <div class="messenger-search">
             <span>🔍</span>
             <input type="text" id="chatSearchInput" placeholder="گەڕان لە چاتەکان...">
+          </div>
+          <div id="chatGenderBar" class="discover-gender-bar" role="group" aria-label="فلتەری ڕەگەزی چات">
+            <button type="button" class="discover-gender-btn chat-gender-btn active" data-chat-gender="all">هەمووان</button>
+            <button type="button" class="discover-gender-btn chat-gender-btn" data-chat-gender="male">♂ نێر</button>
+            <button type="button" class="discover-gender-btn chat-gender-btn" data-chat-gender="female">♀ مێ</button>
           </div>
           <div class="stories-strip" id="chatStoriesStrip"></div>
           <div class="chat-list-scroll" id="chatListContainer"></div>
@@ -679,6 +684,7 @@
       let remoteProfiles = [], allRecentMessages = [];
       let sentLikeIds = new Set(), receivedLikeFromIds = new Set(), likeCountsByUser = {}, likesTab = 'received';
       let discoverIndex = 0, discoverGenderFilter = 'all', hasManualDiscoverFilter = false;
+      let chatGenderFilter = 'all';
       let posts = [], postComments = {}, openCommentsPostId = null, editingPostId = null, editingDraftImage = '', pendingEditImagePostId = null, draftPostImage = '';
       let active = null, appOpenedOnce = false, ringInterval = null, ringRetryTimer = null;
 
@@ -733,6 +739,27 @@
       const typingIndicator = document.getElementById('typingIndicator');
       const chatUnreadDot = document.getElementById('chatUnreadDot');
       const discoverGenderBar = document.getElementById('discoverGenderBar');
+      const chatGenderBar = document.getElementById('chatGenderBar');
+
+      function matchesChatGender(user) {
+        if (!user || chatGenderFilter === 'all') return true;
+        return inferGenderFromProfile(user) === chatGenderFilter;
+      }
+
+      function syncChatGenderButtons() {
+        chatGenderBar?.querySelectorAll('.chat-gender-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.chatGender === chatGenderFilter);
+        });
+      }
+
+      chatGenderBar?.querySelectorAll('.chat-gender-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          chatGenderFilter = btn.dataset.chatGender || 'all';
+          syncChatGenderButtons();
+          renderStories();
+          renderChatList();
+        });
+      });
 
       function getCurrentUser() {
         try {
@@ -1170,7 +1197,6 @@
         posts.unshift(newPost); saveLocalPosts(); postTextInput.value = ''; draftPostImage = ''; postImagePreviewWrap.classList.add('hidden'); renderFeed();
       });
 
-      // Chat Image + Voice Note
       const chatImageFile = document.getElementById('chatImageFile');
       document.getElementById('chatPickImgBtn')?.addEventListener('click', () => chatImageFile.click());
       chatImageFile?.addEventListener('change', async (e) => {
@@ -1313,7 +1339,7 @@
         if (!appOpenedOnce) { showScreen('feedScreen'); appOpenedOnce = true; }
         document.getElementById('myNameDisplay').textContent = name; document.getElementById('myNameInput').value = name;
         document.getElementById('myCityDisplay').textContent = `${formatIdentityMeta(city, gender, birthDate)} • ئۆنلاین`;
-        renderMyAvatar(name); applyAutoDiscoverGenderFilter(true);
+        renderMyAvatar(name); applyAutoDiscoverGenderFilter(true); syncChatGenderButtons();
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
         upsertProfileToDb({ ...user, gender, birth_date: birthDate }).then(() => {
           fetchProfilesFromDb(); fetchLikesSummary(); fetchPosts(); fetchRecentMessagesForList();
@@ -1379,7 +1405,7 @@
         endCall(false);
         if (likesChannel && sb) { sb.removeChannel(likesChannel); likesChannel = null; }
         if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
-        delS('kurdchat_curr'); active = null; appOpenedOnce = false; hasManualDiscoverFilter = false;
+        delS('kurdchat_curr'); active = null; appOpenedOnce = false; hasManualDiscoverFilter = false; chatGenderFilter = 'all';
         mainApp.classList.add('hidden'); authScreen.classList.remove('hidden');
       });
 
@@ -1394,8 +1420,8 @@
 
       function fillStoryStrip(el) {
         if (!el) return; el.innerHTML = '';
-        const list = remoteProfiles.filter(u => !isBlockedUser(u));
-        if (!list.length) { el.innerHTML = '<span style="color:#6b7280;font-size:12px;align-self:center;">هێشتا هەژمارێک نییە</span>'; return; }
+        const list = remoteProfiles.filter(u => !isBlockedUser(u) && matchesChatGender(u));
+        if (!list.length) { el.innerHTML = '<span style="color:#6b7280;font-size:12px;align-self:center;">هیچ هەژمارێک لەم فلتەرەدا نییە</span>'; return; }
         list.forEach(u => {
           const d = document.createElement('div'); d.className = 'story-chip';
           d.innerHTML = `<div class="story-ring"><div class="story-inner">${u.avatar_url ? `<img src="${u.avatar_url}" alt="${u.name}">` : u.letter}</div><span class="online-dot"></span></div><span>${u.name}</span>`;
@@ -1407,7 +1433,7 @@
       function renderChatList() {
         if (!chatListContainer) return;
         const me = getCurrentUser(), q = (chatSearchInput?.value || '').trim().toLowerCase();
-        const list = remoteProfiles.filter(u => !isBlockedUser(u) && (!q || u.name.toLowerCase().includes(q) || u.city.toLowerCase().includes(q)));
+        const list = remoteProfiles.filter(u => !isBlockedUser(u) && matchesChatGender(u) && (!q || u.name.toLowerCase().includes(q) || u.city.toLowerCase().includes(q)));
         if (!list.length) { chatListContainer.innerHTML = '<p style="color:#9ca3af;text-align:center;margin-top:24px;font-size:13.5px;">هیچ کەس نەدۆزرایەوە.</p>'; return; }
         const enriched = list.map(u => {
           const lastMsg = allRecentMessages.find(m => isMessageForActiveChat(m, me, u)) || null;
@@ -1747,32 +1773,4 @@
       document.getElementById('saveProfileBtn').addEventListener('click', async () => {
         const name = document.getElementById('myNameInput').value.trim() || 'هاوڕێ', city = document.getElementById('myCityInput').value;
         const gender = normalizeGender(myGenderInput?.value) || 'male', birthDate = (myBirthDateInput?.value || getS('kurdchat_birth_date') || '').trim();
-        if (birthDate) setS('kurdchat_birth_date', birthDate); else delS('kurdchat_birth_date');
-        const curr = getCurrentUser(), updatedUser = { ...curr, name, gender, birth_date: birthDate };
-        setS('kurdchat_curr', JSON.stringify(updatedUser));
-        document.getElementById('myNameDisplay').textContent = name; renderMyAvatar(name);
-        document.getElementById('myCityDisplay').textContent = `${formatIdentityMeta(city, gender, birthDate)} • ئۆنلاین`;
-        applyAutoDiscoverGenderFilter(true);
-        const { error } = await upsertProfileToDb(updatedUser);
-        await fetchProfilesFromDb();
-        const s = document.getElementById('saveStatus');
-        s.textContent = error ? ('هەڵە: ' + error.message) : 'پاشەکەوت کرا و بڵاو بووەوە.';
-        setTimeout(() => { s.textContent = ''; }, 2500);
-      });
-
-      renderStories(); renderMyAvatar('ک'); renderBlockedUsersList();
-      const cachedBirth = getS('kurdchat_birth_date'); if (cachedBirth && myBirthDateInput) myBirthDateInput.value = cachedBirth;
-      fetchPosts(); fetchProfilesFromDb(); fetchLikesSummary(); subscribeProfilesRealtime();
-      (async () => { if (sb) { const { data } = await sb.auth.getSession(); if (data?.session) await syncAuthSessionToApp(data.session); } })();
-    })();
-  </script>
-  <button id="install-kurd-chat" style="display:none;position:fixed;bottom:16px;left:16px;z-index:9999;padding:10px 14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;">دامەزراندنی کورد چات</button>
-  <script>
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=58').catch(() => {}));
-    let deferredPrompt; const installBtn = document.getElementById('install-kurd-chat');
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; if (installBtn) installBtn.style.display = 'block'; });
-    installBtn?.addEventListener('click', async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; installBtn.style.display = 'none'; });
-  </script>
-  <script src="./chat-rooms.js?v=1"></script>
-</body>
-</html>
+        if (birthDate) setS('kurdchat_birth_date', birthDate); else delS('kurd
