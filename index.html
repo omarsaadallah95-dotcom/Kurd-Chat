@@ -2041,207 +2041,23 @@
   var list = document.getElementById('chatListContainer');
   if(list) new MutationObserver(applyRoomFilter).observe(list, { childList: true, subtree: true });
 })();
-</script>
-<script>
-(function () {
-  const style = document.createElement('style');
-  style.textContent = `
-    #searchRoomsBar{display:flex;gap:6px;margin:8px 0;flex-shrink:0}
-    .search-room-btn{flex:1;padding:7px;border-radius:10px;border:1px solid rgba(34,197,94,.25);background:#111a15;color:#9ca3af;font-weight:700;font-size:12.5px;cursor:pointer}
-    .search-room-btn.active{background:#22c55e;color:#041109;border-color:#22c55e}
-  `;
-  document.head.appendChild(style);
+ <script>
+      <script>
+  (function () {
+    const BAR_ID = 'searchRoomsBar';
+    let filterG = 'all';
 
-  function detectGender(el) {
-    const txt = (el.textContent || '').toLowerCase();
-    if (txt.includes('♀') || txt.includes('مێ') || txt.includes('female')) return 'female';
-    if (txt.includes('♂') || txt.includes('نێر') || txt.includes('male')) return 'male';
-    return '';
-  }
-
-  function findSearchContainer() {
-    const candidates = [
-      document.getElementById('searchResults'),
-      document.getElementById('searchList'),
-      document.getElementById('exploreList'),
-      document.querySelector('#searchScreen .results, #searchScreen .list, #searchScreen')
-    ].filter(Boolean);
-
-    for (const el of candidates) {
-      if (el.id === 'chatListScreen') continue;
-      if (el.querySelector('.conv-row, .user-row, .profile-card, .post-card, .search-item, article, .card')) {
-        return el;
-      }
+    function detectGender(txt) {
+      const t = String(txt || '').toLowerCase();
+      if (t.includes('♀') || t.includes('مێ') || t.includes('female')) return 'female';
+      if (t.includes('♂') || t.includes('نێر') || t.includes('male')) return 'male';
+      return '';
     }
-    return document.getElementById('searchScreen') || null;
-  }
 
-  function ensureSearchBar() {
-    const container = findSearchContainer();
-    if (!container) return null;
+    function getBar() {
+      let bar = document.getElementById(BAR_ID);
+      if (bar) return bar;
 
-    let bar = document.getElementById('searchRoomsBar');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'searchRoomsBar';
-      bar.innerHTML = `
-        <button type="button" class="search-room-btn active" data-sroom="all">هەمووان</button>
-        <button type="button" class="search-room-btn" data-sroom="male">♂ نێر</button>
-        <button type="button" class="search-room-btn" data-sroom="female">♀ مێ</button>
-      `;
-      container.parentNode?.insertBefore(bar, container);
-    }
-    return { bar, container };
-  }
-
-  function syncSearchRooms() {
-    const found = ensureSearchBar();
-    if (!found) return;
-    const { bar, container } = found;
-
-    const items = [...container.querySelectorAll('.conv-row, .user-row, .profile-card, .post-card, .search-item, .card')];
-    if (!items.length) return;
-
-    let maleCount = 0, femaleCount = 0;
-    items.forEach(item => {
-      const g = detectGender(item);
-      if (g === 'male') maleCount++;
-      else if (g === 'female') femaleCount++;
-    });
-
-    const allBtn = bar.querySelector('[data-sroom="all"]');
-    const maleBtn = bar.querySelector('[data-sroom="male"]');
-    const femaleBtn = bar.querySelector('[data-sroom="female"]');
-    if (allBtn) allBtn.textContent = `هەمووان (${items.length})`;
-    if (maleBtn) maleBtn.textContent = `♂ نێر (${maleCount})`;
-    if (femaleBtn) femaleBtn.textContent = `♀ مێ (${femaleCount})`;
-
-    const active = bar.querySelector('.search-room-btn.active')?.dataset?.sroom || 'all';
-    items.forEach(item => {
-      if (active === 'all') { item.style.display = ''; return; }
-      item.style.display = detectGender(item) === active ? '' : 'none';
-    });
-  }
-
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('#searchRoomsBar .search-room-btn');
-    if (!btn) return;
-    document.querySelectorAll('#searchRoomsBar .search-room-btn').forEach(x => x.classList.toggle('active', x === btn));
-    setTimeout(syncSearchRooms, 0);
-  });
-
-  const observer = new MutationObserver(() => setTimeout(syncSearchRooms, 50));
-  window.addEventListener('load', () => {
-    setTimeout(syncSearchRooms, 500);
-    const root = document.body;
-    if (root) observer.observe(root, { childList: true, subtree: true });
-  });
-})();
-</script>
-<script>
-(function () {
-  const style = document.createElement('style');
-  style.textContent = `
-    #searchRoomsBar{display:flex;gap:6px;margin:6px 12px 4px;flex-shrink:0;z-index:20}
-    .search-room-btn{flex:1;padding:7px;border-radius:10px;border:1px solid rgba(34,197,94,.28);background:#111a15;color:#9ca3af;font-weight:700;font-size:12.5px;cursor:pointer}
-    .search-room-btn.active{background:#22c55e;color:#041109;border-color:#22c55e}
-  `;
-  document.head.appendChild(style);
-
-  let filterG = 'all';
-
-  function detectGender(txt) {
-    const t = String(txt || '').toLowerCase();
-    if (t.includes('♀') || t.includes('مێ') || t.includes('female')) return 'female';
-    if (t.includes('♂') || t.includes('نێر') || t.includes('male')) return 'male';
-    return '';
-  }
-
-  function findDiscoverHost() {
-    const all = [...document.querySelectorAll('div, section, main')];
-    const cityBtn = [...document.querySelectorAll('button, div, span')].find(el => (el.textContent || '').includes('هەموو شارەکان'));
-    if (!cityBtn) return null;
-    let p = cityBtn.parentElement;
-    for (let i = 0; i < 6 && p; i++) {
-      if (p.offsetHeight > 300 && p.offsetWidth > 250) return p;
-      p = p.parentElement;
-    }
-    return cityBtn.parentElement;
-  }
-
-  function mountBar() {
-    if (document.getElementById('searchRoomsBar')) return;
-    const host = findDiscoverHost();
-    if (!host) return;
-    const bar = document.createElement('div');
-    bar.id = 'searchRoomsBar';
-    bar.innerHTML = `
-      <button type="button" class="search-room-btn active" data-g="all">هەمووان</button>
-      <button type="button" class="search-room-btn" data-g="male">♂ نێر</button>
-      <button type="button" class="search-room-btn" data-g="female">♀ مێ</button>
-    `;
-    host.insertBefore(bar, host.children[1] || host.firstChild);
-  }
-
-  function applyDeckFilter() {
-    mountBar();
-    if (filterG === 'all') return;
-    const card = [...document.querySelectorAll('div, section')].find(el =>
-      el.offsetHeight > 260 && el.offsetWidth > 240 &&
-      (el.textContent || '').includes('چات') && (el.textContent || '').includes('×')
-    );
-    if (!card) return;
-    const g = detectGender(card.textContent || '');
-    if (g && g !== filterG) {
-      const skipBtn = [...card.querySelectorAll('button')].find(b => (b.textContent || '').trim() === '×');
-      if (skipBtn) skipBtn.click();
-    }
-  }
-
-  document.addEventListener('click', e => {
-    const btn = e.target.closest('#searchRoomsBar .search-room-btn');
-    if (!btn) return;
-    filterG = btn.dataset.g;
-    document.querySelectorAll('#searchRoomsBar .search-room-btn').forEach(x => x.classList.toggle('active', x === btn));
-    applyDeckFilter();
-  });
-
-  const obs = new MutationObserver(() => {
-    mountBar();
-    if (filterG !== 'all') setTimeout(applyDeckFilter, 120);
-  });
-
-  window.addEventListener('load', () => {
-    setTimeout(mountBar, 400);
-    obs.observe(document.body, { childList: true, subtree: true });
-  });
-})();
-</script>
-<script>
-(function () {
-  const BAR_ID = 'searchRoomsBar';
-  let filterG = 'all';
-
-  function detectGender(txt) {
-    const t = String(txt || '').toLowerCase();
-    if (t.includes('♀') || t.includes('مێ') || t.includes('female')) return 'female';
-    if (t.includes('♂') || t.includes('نێر') || t.includes('male')) return 'male';
-    return '';
-  }
-
-  function isDiscoverActive() {
-    const nav = [...document.querySelectorAll('button, a, div, span')].find(
-      el => (el.textContent || '').trim() === 'گەڕان' && el.getBoundingClientRect().top > window.innerHeight * 0.75
-    );
-    const hasCity = [...document.querySelectorAll('button, div, span')].some(
-      el => (el.textContent || '').includes('هەموو شارەکان') && el.offsetParent !== null
-    );
-    return Boolean(nav || hasCity);
-  }
-
-  function syncBarVisibility() {
-    let bar = document.getElementById(BAR_ID);
-    if (!bar) {
       bar = document.createElement('div');
       bar.id = BAR_ID;
       bar.style.cssText = [
@@ -2250,21 +2066,16 @@
         'left:10px',
         'right:10px',
         'z-index:9999',
-        'display:flex',
+        'display:none',
         'gap:6px',
         'padding:4px',
         'border-radius:12px',
-        'background:rgba(10,18,14,.92)',
-        'border:1px solid rgba(34,197,94,.3)',
-        'backdrop-filter:blur(6px)'
+        'background:rgba(10,18,14,.96)',
+        'border:1px solid rgba(34,197,94,.32)',
+        'backdrop-filter:blur(8px)'
       ].join(';');
 
-      const defs = [
-        ['all', 'هەمووان'],
-        ['male', '♂ نێر'],
-        ['female', '♀ مێ']
-      ];
-      defs.forEach(([g, label]) => {
+      [['all', 'هەمووان'], ['male', '♂ نێر'], ['female', '♀ مێ']].forEach(([g, label]) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.dataset.g = g;
@@ -2277,219 +2088,40 @@
         });
         bar.appendChild(b);
       });
+
       document.body.appendChild(bar);
       paintButtons();
+      return bar;
     }
 
-    const show = isDiscoverActive();
-    bar.style.display = show ? 'flex' : 'none';
-  }
-
-  function paintButtons() {
-    const bar = document.getElementById(BAR_ID);
-    if (!bar) return;
-    bar.querySelectorAll('button').forEach(b => {
-      const active = b.dataset.g === filterG;
-      b.style.background = active ? '#22c55e' : '#142019';
-      b.style.color = active ? '#041109' : '#9ca3af';
-    });
-  }
-
-  function skipIfMismatch() {
-    if (filterG === 'all') return;
-    const card = [...document.querySelectorAll('div, section')].find(el =>
-      el.offsetHeight > 260 && el.offsetWidth > 240 &&
-      (el.textContent || '').includes('چات') && (el.textContent || '').includes('×')
-    );
-    if (!card) return;
-    const g = detectGender(card.textContent || '');
-    if (g && g !== filterG) {
-      const skipBtn = [...card.querySelectorAll('button')].find(b => (b.textContent || '').trim() === '×');
-      if (skipBtn) skipBtn.click();
-    }
-  }
-
-  const obs = new MutationObserver(() => {
-    syncBarVisibility();
-    if (filterG !== 'all') setTimeout(skipIfMismatch, 120);
-  });
-
-  window.addEventListener('load', () => {
-    syncBarVisibility();
-    setInterval(syncBarVisibility, 800);
-    obs.observe(document.body, { childList: true, subtree: true });
-  });
-})();
-</script>
-<script>
-(function () {
-  const BAR_ID = 'searchRoomsBar';
-  let filterG = 'all';
-
-  function detectGender(txt) {
-    const t = String(txt || '').toLowerCase();
-    if (t.includes('♀') || t.includes('مێ') || t.includes('female')) return 'female';
-    if (t.includes('♂') || t.includes('نێر') || t.includes('male')) return 'male';
-    return '';
-  }
-
-  function findDiscoverCard() {
-    return [...document.querySelectorAll('div, section')].find(el => {
-      const r = el.getBoundingClientRect();
-      const txt = el.textContent || '';
-      return r.height > 260 && r.width > 240 && r.top > 70 && r.bottom < window.innerHeight - 60 &&
-        txt.includes('چات') && txt.includes('×');
-    }) || null;
-  }
-
-  function isFeedActive() {
-    const txt = document.body.innerText || '';
-    return txt.includes('بڵاوکردنەوە') && txt.includes('چی به مێشکتدا دێت؟');
-  }
-
-  function ensureBar() {
-    let bar = document.getElementById(BAR_ID);
-    if (bar) return bar;
-    bar = document.createElement('div');
-    bar.id = BAR_ID;
-    bar.style.cssText = [
-      'position:fixed',
-      'top:56px',
-      'left:10px',
-      'right:10px',
-      'z-index:9999',
-      'display:none',
-      'gap:6px',
-      'padding:4px',
-      'border-radius:12px',
-      'background:rgba(10,18,14,.94)',
-      'border:1px solid rgba(34,197,94,.3)',
-      'backdrop-filter:blur(6px)'
-    ].join(';');
-<script>
-(function () {
-  const BAR_ID = 'searchRoomsBar';
-  let filterG = 'all';
-
-  function detectGender(txt) {
-    const t = String(txt || '').toLowerCase();
-    if (t.includes('♀') || t.includes('مێ') || t.includes('female')) return 'female';
-    if (t.includes('♂') || t.includes('نێر') || t.includes('male')) return 'male';
-    return '';
-  }
-
-  function getBar() {
-    let bar = document.getElementById(BAR_ID);
-    if (bar) return bar;
-
-    bar = document.createElement('div');
-    bar.id = BAR_ID;
-    bar.style.cssText = [
-      'position:fixed',
-      'top:56px',
-      'left:10px',
-      'right:10px',
-      'z-index:9999',
-      'display:none',
-      'gap:6px',
-      'padding:4px',
-      'border-radius:12px',
-      'background:rgba(10,18,14,.95)',
-      'border:1px solid rgba(34,197,94,.3)',
-      'backdrop-filter:blur(6px)'
-    ].join(';');
-
-    [['all', 'هەمووان'], ['male', '♂ نێر'], ['female', '♀ مێ']].forEach(([g, label]) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.dataset.g = g;
-      b.textContent = label;
-      b.style.cssText = 'flex:1;padding:6px;border-radius:9px;border:0;font-weight:700;font-size:12px;cursor:pointer';
-      b.addEventListener('click', () => {
-        filterG = g;
-        paintButtons();
-        skipIfMismatch();
+    function paintButtons() {
+      const bar = document.getElementById(BAR_ID);
+      if (!bar) return;
+      bar.querySelectorAll('button').forEach(b => {
+        const active = b.dataset.g === filterG;
+        b.style.background = active ? '#22c55e' : '#142019';
+        b.style.color = active ? '#041109' : '#9ca3af';
       });
-      bar.appendChild(b);
-    });
-
-    document.body.appendChild(bar);
-    paintButtons();
-    return bar;
-  }
-
-  function paintButtons() {
-    const bar = document.getElementById(BAR_ID);
-    if (!bar) return;
-    bar.querySelectorAll('button').forEach(b => {
-      const active = b.dataset.g === filterG;
-      b.style.background = active ? '#22c55e' : '#142019';
-      b.style.color = active ? '#041109' : '#9ca3af';
-    });
-  }
-
-  function isDiscoverView() {
-    const discoverSection =
-      document.getElementById('discoverScreen') ||
-      document.getElementById('searchScreen') ||
-      document.querySelector('[data-tab="discover"], [data-page="discover"]');
-
-    if (discoverSection) {
-      const r = discoverSection.getBoundingClientRect();
-      return r.width > 0 && r.height > 150 && getComputedStyle(discoverSection).display !== 'none';
     }
 
-    const hasPostBox = Boolean(document.querySelector('textarea[placeholder*="مێشکت"], input[placeholder*="مێشکت"]'));
-    if (hasPostBox) return false;
-
-    return [...document.querySelectorAll('button')].some(b => {
-      const r = b.getBoundingClientRect();
-      const t = (b.textContent || '').trim();
-      return r.top > 250 && r.bottom < window.innerHeight - 70 && (t === 'چات' || t === '×');
-    });
-  }
-
-  function skipIfMismatch() {
-    if (filterG === 'all' || !isDiscoverView()) return;
-    const card = [...document.querySelectorAll('div, section')].find(el => {
-      const r = el.getBoundingClientRect();
-      const txt = el.textContent || '';
-      return r.height > 260 && r.width > 240 && r.top > 70 && r.bottom < window.innerHeight - 60 &&
-        txt.includes('چات') && txt.includes('×');
-    });
-    if (!card) return;
-    const g = detectGender(card.textContent || '');
-    if (g && g !== filterG) {
-      const skipBtn = [...card.querySelectorAll('button')].find(b => (b.textContent || '').trim() === '×');
-      if (skipBtn) skipBtn.click();
+    function findDiscoverCard() {
+      return [...document.querySelectorAll('div, section')].find(el => {
+        const r = el.getBoundingClientRect();
+        const txt = el.textContent || '';
+        return (
+          r.height > 260 &&
+          r.width > 240 &&
+          r.top > 70 &&
+          r.bottom < window.innerHeight - 60 &&
+          txt.includes('چات') &&
+          txt.includes('×')
+        );
+      }) || null;
     }
-  }
 
-  function updateBar() {
-    const bar = getBar();
-    const show = isDiscoverView();
-    bar.style.display = show ? 'flex' : 'none';
-    if (show && filterG !== 'all') setTimeout(skipIfMismatch, 120);
-  }
-
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button, a, [role="tab"]');
-    if (btn && btn.getBoundingClientRect().top > window.innerHeight * 0.75) {
-      const txt = (btn.textContent || '').trim();
-      if (!txt.includes('گەڕان')) {
-        const bar = document.getElementById(BAR_ID);
-        if (bar) bar.style.display = 'none';
-      }
-    }
-    setTimeout(updateBar, 60);
-  }, true);
-
-  const obs = new MutationObserver(() => setTimeout(updateBar, 120));
-  window.addEventListener('load', () => {
-    updateBar();
-    obs.observe(document.body, { childList: true, subtree: true });
-  });
-})();
-</script>
+    function isFeedOrStoryView() {
+      const txt = document.body.innerText || '';
+      if (txt.includes('بڵاوکردنەوە') || txt.includes('مێشکتدا')) return true;
+      const hasStoryBar =  
 </body>
 </html>
