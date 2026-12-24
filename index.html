@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <link rel="manifest" href="./manifest.json?v=55">
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png.JPEG?v=55">
-  <link rel="icon" type="image/jpeg" sizes="512x512" href="./icon-512.png.JPEG?v=55">
+  <link rel="manifest" href="./manifest.json?v=56">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png.JPEG?v=56">
+  <link rel="icon" type="image/jpeg" sizes="512x512" href="./icon-512.png.JPEG?v=56">
   <meta name="theme-color" content="#16a34a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -506,7 +506,7 @@
 
     <section id="authScreen" class="auth-screen">
       <div class="brand-box">
-        <div class="brand-logo"><img src="./icon-512.png.JPEG?v=55" alt="Kurd Chat"></div>
+        <div class="brand-logo"><img src="./icon-512.png.JPEG?v=56" alt="Kurd Chat"></div>
         <h1>کورد چات</h1>
         <p>چات و یەکترناسینی ڕاستەوخۆی کوردستان</p>
       </div>
@@ -832,6 +832,7 @@
       let likesTab = 'received';
       let discoverIndex = 0;
       let discoverGenderFilter = 'all';
+      let hasManualDiscoverFilter = false;
       let posts = [];
       let postComments = {};
       let openCommentsPostId = null;
@@ -896,6 +897,31 @@
       const chatUnreadDot = document.getElementById('chatUnreadDot');
       const discoverGenderBar = document.getElementById('discoverGenderBar');
 
+      function getCurrentUser() {
+        try {
+          const u = JSON.parse(getS('kurdchat_curr') || 'null');
+          if (u && u.id) return u;
+        } catch (e) {}
+        return { id: '', name: 'میوان', email: '', gender: '', birth_date: '' };
+      }
+
+      function getOppositeGenderFilter() {
+        const me = getCurrentUser();
+        const myGender = normalizeGender(myGenderInput?.value || me?.gender);
+        if (myGender === 'male') return 'female';
+        if (myGender === 'female') return 'male';
+        return 'all';
+      }
+
+      function applyAutoDiscoverGenderFilter(resetManual = false) {
+        if (resetManual) hasManualDiscoverFilter = false;
+        if (!hasManualDiscoverFilter) {
+          discoverGenderFilter = getOppositeGenderFilter();
+          discoverIndex = 0;
+        }
+        syncDiscoverGenderButtons();
+      }
+
       function syncDiscoverGenderButtons() {
         discoverGenderBar?.querySelectorAll('.discover-gender-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.gender === discoverGenderFilter);
@@ -904,6 +930,7 @@
 
       discoverGenderBar?.querySelectorAll('.discover-gender-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          hasManualDiscoverFilter = true;
           discoverGenderFilter = btn.dataset.gender || 'all';
           discoverIndex = 0;
           syncDiscoverGenderButtons();
@@ -1004,14 +1031,6 @@
         if (ringInterval) { clearInterval(ringInterval); ringInterval = null; }
       }
 
-      function getCurrentUser() {
-        try {
-          const u = JSON.parse(getS('kurdchat_curr') || 'null');
-          if (u && u.id) return u;
-        } catch (e) {}
-        return { id: '', name: 'میوان', email: '', gender: '', birth_date: '' };
-      }
-
       function renderMyAvatar(name) {
         const savedImg = getS('kurdchat_avatar');
         const letter = (name || 'ک').trim().charAt(0) || 'ک';
@@ -1040,7 +1059,7 @@
         navBtns.forEach(b => b.classList.toggle('active', b.dataset.target === navId));
         if (id === 'chatListScreen' || id === 'chatScreen') chatUnreadDot.classList.add('hidden');
         if (id === 'likesScreen') renderLikesScreen();
-        if (id === 'discoverScreen') { syncDiscoverGenderButtons(); renderDiscover(); }
+        if (id === 'discoverScreen') { applyAutoDiscoverGenderFilter(false); renderDiscover(); }
       }
 
       function syncNavHeartState() {
@@ -1079,7 +1098,7 @@
       function renderDiscover() {
         const container = document.getElementById('discoverContainer');
         if (!container) return;
-        syncDiscoverGenderButtons();
+        applyAutoDiscoverGenderFilter(false);
         const c = cityFilter.value;
         let pool = c === 'هەمووان' ? remoteProfiles : remoteProfiles.filter(u => u.city === c);
         if (discoverGenderFilter !== 'all') {
@@ -1622,6 +1641,7 @@
         document.getElementById('myNameInput').value = name;
         document.getElementById('myCityDisplay').textContent = `${formatIdentityMeta(city, gender, birthDate)} • ئۆنلاین`;
         renderMyAvatar(name);
+        applyAutoDiscoverGenderFilter(true);
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
         upsertProfileToDb({ ...user, gender, birth_date: birthDate }).then(() => {
           fetchProfilesFromDb(); fetchLikesSummary(); fetchPosts(); fetchRecentMessagesForList();
@@ -1720,7 +1740,7 @@
         endCall(false);
         if (likesChannel && sb) { sb.removeChannel(likesChannel); likesChannel = null; }
         if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
-        delS('kurdchat_curr'); active = null; appOpenedOnce = false;
+        delS('kurdchat_curr'); active = null; appOpenedOnce = false; hasManualDiscoverFilter = false;
         mainApp.classList.add('hidden'); authScreen.classList.remove('hidden');
       });
 
@@ -2070,6 +2090,7 @@
         setS('kurdchat_curr', JSON.stringify(updatedUser));
         document.getElementById('myNameDisplay').textContent = name; renderMyAvatar(name);
         document.getElementById('myCityDisplay').textContent = `${formatIdentityMeta(city, gender, birthDate)} • ئۆنلاین`;
+        applyAutoDiscoverGenderFilter(true);
         const { error } = await upsertProfileToDb(updatedUser);
         await fetchProfilesFromDb();
         const s = document.getElementById('saveStatus');
@@ -2097,7 +2118,7 @@
 
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=55').catch(() => {}); });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=56').catch(() => {}); });
     }
     let deferredPrompt;
     const installBtn = document.getElementById('install-kurd-chat');
