@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <link rel="manifest" href="./manifest.json?v=54">
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png.JPEG?v=54">
-  <link rel="icon" type="image/jpeg" sizes="512x512" href="./icon-512.png.JPEG?v=54">
+  <link rel="manifest" href="./manifest.json?v=55">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png.JPEG?v=55">
+  <link rel="icon" type="image/jpeg" sizes="512x512" href="./icon-512.png.JPEG?v=55">
   <meta name="theme-color" content="#16a34a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,8 +13,8 @@
   <title>کورد چات</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = 'https://ebwcowfdhfssygepcehg.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVid2Nvd2ZkaGZ5c3lnZXBjZWhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNDU3ODUsImV4cCI6MjExMzYyMTc4NX0.Exj3K-lUARAQkmqWWFgCx-iubgBa75PaqxFWPIKF220';
+    const SUPABASE_URL = 'https://xdrjksrnntibywcaeoix.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhkcmprc3JubnRpYnl3Y2Flb2l4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NzgwNjEsImV4cCI6MjExMzQ1NDA2MX0.ubDqsu9sbbGfHE9aYTnVoJLlZAaKGOKg7xOOPcilpgo';
     window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   </script>
   <style>
@@ -506,7 +506,7 @@
 
     <section id="authScreen" class="auth-screen">
       <div class="brand-box">
-        <div class="brand-logo"><img src="./icon-512.png.JPEG?v=54" alt="Kurd Chat"></div>
+        <div class="brand-logo"><img src="./icon-512.png.JPEG?v=55" alt="Kurd Chat"></div>
         <h1>کورد چات</h1>
         <p>چات و یەکترناسینی ڕاستەوخۆی کوردستان</p>
       </div>
@@ -1711,7 +1711,7 @@
           } else authError.textContent = 'هەژمار دروست کرا؛ ئیمەیڵەکەت پشتڕاست بکەرەوە.';
         } else {
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) { authError.textContent = 'ئیمەیڵ یان پاسۆرد هەڵەیە.'; return; }
+          if (error) { authError.textContent = 'هەڵە: ' + error.message; return; }
           appOpenedOnce = false; await syncAuthSessionToApp(data.session);
         }
       });
@@ -2097,7 +2097,7 @@
 
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=54').catch(() => {}); });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=55').catch(() => {}); });
     }
     let deferredPrompt;
     const installBtn = document.getElementById('install-kurd-chat');
