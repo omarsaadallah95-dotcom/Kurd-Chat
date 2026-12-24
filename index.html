@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <link rel="manifest" href="./manifest.json?v=56">
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png.JPEG?v=56">
-  <link rel="icon" type="image/jpeg" sizes="512x512" href="./icon-512.png.JPEG?v=56">
+  <link rel="manifest" href="./manifest.json?v=57">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png.JPEG?v=57">
+  <link rel="icon" type="image/jpeg" sizes="512x512" href="./icon-512.png.JPEG?v=57">
   <meta name="theme-color" content="#16a34a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -506,7 +506,7 @@
 
     <section id="authScreen" class="auth-screen">
       <div class="brand-box">
-        <div class="brand-logo"><img src="./icon-512.png.JPEG?v=56" alt="Kurd Chat"></div>
+        <div class="brand-logo"><img src="./icon-512.png.JPEG?v=57" alt="Kurd Chat"></div>
         <h1>کورد چات</h1>
         <p>چات و یەکترناسینی ڕاستەوخۆی کوردستان</p>
       </div>
@@ -757,9 +757,9 @@
       }
 
       function normalizeGender(val) {
-        const g = String(val || '').trim().toLowerCase();
-        if (['male', 'm', 'نێر', 'man'].includes(g)) return 'male';
-        if (['female', 'f', 'مێ', 'woman'].includes(g)) return 'female';
+        const g = String(val || '').trim().toLowerCase().replace(/\u200c/g, '');
+        if (['male', 'm', 'نێر', 'نير', 'پیاو', 'کوڕ', 'man', 'boy'].includes(g)) return 'male';
+        if (['female', 'f', 'مێ', 'مى', 'ژن', 'کچ', 'woman', 'girl'].includes(g)) return 'female';
         return '';
       }
 
@@ -767,8 +767,8 @@
         const direct = normalizeGender(p?.gender);
         if (direct) return direct;
         const txt = `${p?.name || ''} ${p?.bio || ''}`;
-        if (txt.includes('♀') || /مێ|female/i.test(txt)) return 'female';
-        if (txt.includes('♂') || /نێر|male/i.test(txt)) return 'male';
+        if (txt.includes('♀') || /مێ|female|ژن|کچ/i.test(txt)) return 'female';
+        if (txt.includes('♂') || /نێر|male|پیاو|کوڕ/i.test(txt)) return 'male';
         return '';
       }
 
@@ -1105,9 +1105,12 @@
           pool = pool.filter(u => inferGenderFromProfile(u) === discoverGenderFilter);
         }
         if (!pool.length) {
+          const hasProfilesInCity = (c === 'هەمووان' ? remoteProfiles : remoteProfiles.filter(u => u.city === c)).length > 0;
           const msg = discoverGenderFilter === 'all'
             ? 'هیچ پڕۆفایلێک لەم شارەدا نییە.'
-            : `هیچ پڕۆفایلێکی ${discoverGenderFilter === 'male' ? 'نێر' : 'مێ'} لەم فلتەرەدا نییە.`;
+            : hasProfilesInCity
+              ? `هیچ پڕۆفایلێکی ${discoverGenderFilter === 'male' ? 'نێر' : 'مێ'} لەم فلتەرەدا نییە (لەوانەیە ڕەگەزی پڕۆفایلەکان لە Supabase بەتاڵ بێت).`
+              : `هیچ پڕۆفایلێکی ${discoverGenderFilter === 'male' ? 'نێر' : 'مێ'} لەم شارەدا نییە.`;
           container.innerHTML = `<p style="color:#9ca3af;text-align:center;margin-top:40px;">${msg}</p>`;
           return;
         }
@@ -2112,18 +2115,27 @@
       })();
     })();
   </script>
-  <button id="install-kurd-chat" style="display:none;position:fixed;bottom:16px;left:16px;z-index:9999;padding:10px 14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;">
-    دامەزراندنی کورد چات
-  </button>
-
+  <button id="install-kurd-chat" style="display:none;position:fixed;bottom:16px;left:16px;z-index:9999;padding:10px 14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;">دامەزراندنی کورد چات</button>
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=56').catch(() => {}); });
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js?v=57').catch(() => {});
+      });
     }
     let deferredPrompt;
     const installBtn = document.getElementById('install-kurd-chat');
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; if (installBtn) installBtn.style.display = 'block'; });
-    installBtn?.addEventListener('click', async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; installBtn.style.display = 'none'; });
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.style.display = 'block';
+    });
+    installBtn?.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
   </script>
   <script src="./chat-rooms.js?v=1"></script>
 </body>
