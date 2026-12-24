@@ -2042,7 +2042,7 @@
   if(list) new MutationObserver(applyRoomFilter).observe(list, { childList: true, subtree: true });
 })();
  <script>
-      <script>
+    <script>
   (function () {
     const BAR_ID = 'searchRoomsBar';
     let filterG = 'all';
@@ -2122,6 +2122,65 @@
     function isFeedOrStoryView() {
       const txt = document.body.innerText || '';
       if (txt.includes('بڵاوکردنەوە') || txt.includes('مێشکتدا')) return true;
-      const hasStoryBar =  
+      const hasStoryBar = [...document.querySelectorAll('div, section')].some(el => {
+        const r = el.getBoundingClientRect();
+        const t = el.textContent || '';
+        return r.top > 45 && r.top < 170 && r.height < 130 && (t.includes('...') || t.includes('Arkan'));
+      });
+      return hasStoryBar;
+    }
+
+    function isDiscoverView() {
+      if (isFeedOrStoryView()) return false;
+      return Boolean(findDiscoverCard());
+    }
+
+    function skipIfMismatch() {
+      if (filterG === 'all' || !isDiscoverView()) return;
+      const card = findDiscoverCard();
+      if (!card) return;
+      const g = detectGender(card.textContent || '');
+      if (g && g !== filterG) {
+        const skipBtn = [...card.querySelectorAll('button')].find(b => (b.textContent || '').trim() === '×');
+        if (skipBtn) skipBtn.click();
+      }
+    }
+
+    function updateBar() {
+      const bar = getBar();
+      const show = isDiscoverView();
+
+      bar.style.display = show ? 'flex' : 'none';
+      bar.style.visibility = show ? 'visible' : 'hidden';
+      bar.style.pointerEvents = show ? 'auto' : 'none';
+
+      const card = findDiscoverCard();
+      if (card && card.parentElement) {
+        card.parentElement.style.paddingTop = show ? '44px' : '';
+      }
+
+      if (show && filterG !== 'all') setTimeout(skipIfMismatch, 120);
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button, a, [role="tab"]');
+      if (btn && btn.getBoundingClientRect().top > window.innerHeight * 0.75) {
+        const bar = document.getElementById(BAR_ID);
+        if (bar) {
+          bar.style.display = 'none';
+          bar.style.visibility = 'hidden';
+          bar.style.pointerEvents = 'none';
+        }
+      }
+      setTimeout(updateBar, 70);
+    }, true);
+
+    const obs = new MutationObserver(() => setTimeout(updateBar, 120));
+    window.addEventListener('load', () => {
+      updateBar();
+      obs.observe(document.body, { childList: true, subtree: true });
+    });
+  })();
+  </script>  
 </body>
 </html>
