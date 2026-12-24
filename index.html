@@ -756,9 +756,26 @@
         return age;
       }
 
+      function normalizeGender(val) {
+        const g = String(val || '').trim().toLowerCase();
+        if (['male', 'm', 'نێر', 'man'].includes(g)) return 'male';
+        if (['female', 'f', 'مێ', 'woman'].includes(g)) return 'female';
+        return '';
+      }
+
+      function inferGenderFromProfile(p) {
+        const direct = normalizeGender(p?.gender);
+        if (direct) return direct;
+        const txt = `${p?.name || ''} ${p?.bio || ''}`;
+        if (txt.includes('♀') || /مێ|female/i.test(txt)) return 'female';
+        if (txt.includes('♂') || /نێر|male/i.test(txt)) return 'male';
+        return '';
+      }
+
       function formatGender(g) {
-        if (g === 'male') return 'نێر';
-        if (g === 'female') return 'مێ';
+        const norm = normalizeGender(g);
+        if (norm === 'male') return 'نێر';
+        if (norm === 'female') return 'مێ';
         return '';
       }
 
@@ -878,13 +895,6 @@
       const typingIndicator = document.getElementById('typingIndicator');
       const chatUnreadDot = document.getElementById('chatUnreadDot');
       const discoverGenderBar = document.getElementById('discoverGenderBar');
-
-      function normalizeGender(val) {
-        const g = String(val || '').trim().toLowerCase();
-        if (['male', 'm', 'نێر', 'man'].includes(g)) return 'male';
-        if (['female', 'f', 'مێ', 'woman'].includes(g)) return 'female';
-        return '';
-      }
 
       function syncDiscoverGenderButtons() {
         discoverGenderBar?.querySelectorAll('.discover-gender-btn').forEach(btn => {
@@ -1073,12 +1083,7 @@
         const c = cityFilter.value;
         let pool = c === 'هەمووان' ? remoteProfiles : remoteProfiles.filter(u => u.city === c);
         if (discoverGenderFilter !== 'all') {
-          pool = pool.filter(u => {
-            const g = normalizeGender(u.gender);
-            if (g) return g === discoverGenderFilter;
-            const txt = `${u.name || ''} ${u.bio || ''}`;
-            return discoverGenderFilter === 'female' ? txt.includes('♀') : txt.includes('♂');
-          });
+          pool = pool.filter(u => inferGenderFromProfile(u) === discoverGenderFilter);
         }
         if (!pool.length) {
           const msg = discoverGenderFilter === 'all'
@@ -1513,7 +1518,7 @@
         const email = normalizeEmail(userObj.email);
         const name = (userObj.name || 'هاوڕێ').trim();
         const city = document.getElementById('myCityInput')?.value || 'هەولێر';
-        const gender = myGenderInput?.value || userObj.gender || 'male';
+        const gender = normalizeGender(myGenderInput?.value || userObj.gender) || 'male';
         const birthDate = (myBirthDateInput?.value || userObj.birth_date || getS('kurdchat_birth_date') || '').trim();
         if (birthDate) setS('kurdchat_birth_date', birthDate);
         const bio = document.getElementById('myBioInput')?.value?.trim() || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.';
@@ -1559,7 +1564,7 @@
         const myId = me.id || '';
         remoteProfiles = data.filter(p => p.id && p.id !== myId).map(p => ({
           id: p.id, email: normalizeEmail(p.email), name: p.name || 'هاوڕێ', city: p.city || 'هەولێر',
-          gender: p.gender || '', birth_date: p.birth_date || '',
+          gender: inferGenderFromProfile(p), birth_date: p.birth_date || '',
           bio: p.bio || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.', avatar_url: p.avatar_url || '', letter: (p.name || 'ک').trim().charAt(0) || 'ک'
         }));
         window.remoteProfiles = remoteProfiles;
@@ -1607,7 +1612,7 @@
       function openApp(user) {
         const name = (user && user.name) ? user.name.trim() : 'هاوڕێ';
         const city = document.getElementById('myCityInput')?.value || 'هەولێر';
-        const gender = myGenderInput?.value || user?.gender || '';
+        const gender = normalizeGender(myGenderInput?.value || user?.gender);
         const birthDate = (myBirthDateInput?.value || user?.birth_date || getS('kurdchat_birth_date') || '').trim();
         if (birthDate && myBirthDateInput) myBirthDateInput.value = birthDate;
         if (birthDate) setS('kurdchat_birth_date', birthDate);
@@ -1618,7 +1623,7 @@
         document.getElementById('myCityDisplay').textContent = `${formatIdentityMeta(city, gender, birthDate)} • ئۆنلاین`;
         renderMyAvatar(name);
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
-        upsertProfileToDb({ ...user, birth_date: birthDate }).then(() => {
+        upsertProfileToDb({ ...user, gender, birth_date: birthDate }).then(() => {
           fetchProfilesFromDb(); fetchLikesSummary(); fetchPosts(); fetchRecentMessagesForList();
           subscribeProfilesRealtime(); subscribeCallSignaling(user.id); subscribeTyping(); subscribeIncomingLikes(user.id); subscribeMessages();
         });
@@ -1632,7 +1637,7 @@
         }
         const email = normalizeEmail(sessUser.email);
         const metaName = sessUser.user_metadata?.full_name || sessUser.user_metadata?.name || (email ? email.split('@')[0] : 'هاوڕێ');
-        const gender = prof?.gender || sessUser.user_metadata?.gender || '';
+        const gender = normalizeGender(prof?.gender || sessUser.user_metadata?.gender);
         const birthDate = (prof?.birth_date || sessUser.user_metadata?.birth_date || getS('kurdchat_birth_date') || '').trim();
         const u = { id: sessUser.id, name: prof?.name || metaName, email, gender, birth_date: birthDate };
         setS('kurdchat_curr', JSON.stringify(u));
@@ -1680,7 +1685,7 @@
 
       authSubmitBtn.addEventListener('click', async () => {
         const name = document.getElementById('authName').value.trim();
-        const gender = authGender?.value || '';
+        const gender = normalizeGender(authGender?.value || '');
         const birthDate = authBirthDate?.value || '';
         const emailInput = document.getElementById('authEmail');
         const email = normalizeEmail(emailInput.value); emailInput.value = email;
@@ -2057,7 +2062,7 @@
       document.getElementById('saveProfileBtn').addEventListener('click', async () => {
         const name = document.getElementById('myNameInput').value.trim() || 'هاوڕێ';
         const city = document.getElementById('myCityInput').value;
-        const gender = myGenderInput?.value || 'male';
+        const gender = normalizeGender(myGenderInput?.value) || 'male';
         const birthDate = (myBirthDateInput?.value || getS('kurdchat_birth_date') || '').trim();
         if (birthDate) setS('kurdchat_birth_date', birthDate);
         else delS('kurdchat_birth_date');
