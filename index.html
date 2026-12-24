@@ -59,27 +59,13 @@
     .input-group input[type="date"],
     #myBirthDateInput,
     #authBirthDate {
-      width: 100% !important;
-      min-width: 100% !important;
-      max-width: 100% !important;
-      min-height: 46px !important;
-      padding: 10px 12px !important;
-      border-radius: 12px !important;
-      border: 1px solid rgba(34, 197, 94, 0.3) !important;
-      background: #0f1813 !important;
-      color: #ecfdf5 !important;
-      font-size: 16px !important;
-      direction: ltr !important;
-      text-align: right !important;
-      display: block !important;
-      -webkit-appearance: none;
-      appearance: none;
+      width: 100% !important; min-width: 100% !important; max-width: 100% !important;
+      min-height: 46px !important; padding: 10px 12px !important; border-radius: 12px !important;
+      border: 1px solid rgba(34, 197, 94, 0.3) !important; background: #0f1813 !important;
+      color: #ecfdf5 !important; font-size: 16px !important; direction: ltr !important;
+      text-align: right !important; display: block !important; -webkit-appearance: none; appearance: none;
     }
-    .input-group input[type="date"]::-webkit-date-and-time-value {
-      text-align: right;
-      min-width: 100%;
-      color: #ecfdf5;
-    }
+    .input-group input[type="date"]::-webkit-date-and-time-value { text-align: right; min-width: 100%; color: #ecfdf5; }
     .auth-submit-btn {
       width: 100%; padding: 12px; border: 0; border-radius: 12px;
       background: linear-gradient(135deg, #22c55e, #10b981);
@@ -109,7 +95,6 @@
     .screen { display: none; height: 100%; width: 100%; flex-direction: column; min-height: 0; overflow: hidden; }
     .screen.active { display: flex; }
 
-    /* Facebook-Style Feed Screen */
     #feedScreen { padding: 8px 12px 12px; gap: 10px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .stories-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; min-height: 68px; flex-shrink: 0; padding: 2px 0; }
     .stories-strip::-webkit-scrollbar { display: none; }
@@ -118,77 +103,35 @@
     .story-inner { width: 100%; height: 100%; border-radius: 50%; background: #0d1411; color: #4ade80; display: flex; align-items: center; justify-content: center; font-weight: 700; overflow: hidden; font-size: 18px; }
     .story-inner img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
     .story-chip span { font-size: 11.5px; color: #d1fae5; max-width: 60px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .online-dot {
-      position: absolute; bottom: 0; left: 0; width: 13px; height: 13px; border-radius: 50%;
-      background: #22c55e; border: 2px solid #090d0b;
-    }
+    .online-dot { position: absolute; bottom: 0; left: 0; width: 13px; height: 13px; border-radius: 50%; background: #22c55e; border: 2px solid #090d0b; }
 
-    .create-post-box {
-      background: #0f1713; border: 1px solid rgba(34, 197, 94, 0.25);
-      border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
-    }
+    .create-post-box { background: #0f1713; border: 1px solid rgba(34, 197, 94, 0.25); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
     .create-post-top { display: flex; gap: 8px; align-items: flex-start; }
-    .create-post-avatar {
-      width: 38px; height: 38px; border-radius: 50%; background: #22c55e; color: #041109;
-      font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
-    }
+    .create-post-avatar { width: 38px; height: 38px; border-radius: 50%; background: #22c55e; color: #041109; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
     .create-post-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    #postTextInput {
-      flex: 1; background: #131e18; border: 1px solid rgba(34, 197, 94, 0.2);
-      border-radius: 12px; padding: 9px 12px; color: #ecfdf5; font-size: 14.5px; resize: none; outline: none;
-    }
+    #postTextInput { flex: 1; background: #131e18; border: 1px solid rgba(34, 197, 94, 0.2); border-radius: 12px; padding: 9px 12px; color: #ecfdf5; font-size: 14.5px; resize: none; outline: none; }
     .post-preview-wrap { position: relative; border-radius: 12px; overflow: hidden; max-height: 200px; }
     .post-preview-wrap img { width: 100%; max-height: 200px; object-fit: cover; display: block; }
-    .remove-post-img-btn {
-      position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 50%;
-      border: 0; background: rgba(0, 0, 0, 0.72); color: #fff; font-weight: 800; cursor: pointer;
-    }
+    .remove-post-img-btn { position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, 0.72); color: #fff; font-weight: 800; cursor: pointer; }
     .create-post-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .photo-pick-btn {
-      background: rgba(34, 197, 94, 0.14); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.3);
-      padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-    }
-    .publish-post-btn {
-      background: #22c55e; color: #041109; border: 0; padding: 8px 16px;
-      border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer;
-    }
+    .photo-pick-btn { background: rgba(34, 197, 94, 0.14); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.3); padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .publish-post-btn { background: #22c55e; color: #041109; border: 0; padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; }
 
     .feed-list { display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
-    .post-card {
-      background: #0d1511; border: 1px solid rgba(34, 197, 94, 0.22);
-      border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 9px;
-    }
+    .post-card { background: #0d1511; border: 1px solid rgba(34, 197, 94, 0.22); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
     .post-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .post-author-wrap { display: flex; align-items: center; gap: 9px; cursor: pointer; }
-    .post-avatar {
-      width: 38px; height: 38px; border-radius: 50%; background: #16a34a; color: #041109;
-      font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
-    }
+    .post-avatar { width: 38px; height: 38px; border-radius: 50%; background: #16a34a; color: #041109; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
     .post-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .post-author-name { font-size: 14.5px; font-weight: 700; color: #f0fdf4; }
     .post-meta { font-size: 11px; color: #86efac; }
     .post-owner-actions { display: flex; gap: 5px; align-items: center; }
-    .edit-post-btn {
-      border: 1px solid rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.14);
-      color: #86efac; border-radius: 999px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
-    }
-    .delete-post-btn {
-      border: 1px solid rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5; border-radius: 999px; padding: 4px 9px; font-size: 11.5px; cursor: pointer;
-    }
-    .edit-post-box {
-      background: #09100d; border: 1px solid rgba(34, 197, 94, 0.25);
-      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
-    }
-    .edit-post-textarea {
-      width: 100%; background: #131e18; border: 1px solid rgba(34, 197, 94, 0.25);
-      border-radius: 10px; padding: 8px 10px; color: #ecfdf5; font-size: 14px; resize: vertical; outline: none;
-    }
+    .edit-post-btn { border: 1px solid rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.14); color: #86efac; border-radius: 999px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .delete-post-btn { border: 1px solid rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-radius: 999px; padding: 4px 9px; font-size: 11.5px; cursor: pointer; }
+    .edit-post-box { background: #09100d; border: 1px solid rgba(34, 197, 94, 0.25); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .edit-post-textarea { width: 100%; background: #131e18; border: 1px solid rgba(34, 197, 94, 0.25); border-radius: 10px; padding: 8px 10px; color: #ecfdf5; font-size: 14px; resize: vertical; outline: none; }
     .edit-post-toolbar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; }
-    .edit-mini-btn {
-      border: 1px solid rgba(34, 197, 94, 0.3); background: rgba(255, 255, 255, 0.06);
-      color: #e2e8f0; border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
+    .edit-mini-btn { border: 1px solid rgba(34, 197, 94, 0.3); background: rgba(255, 255, 255, 0.06); color: #e2e8f0; border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .edit-mini-btn.danger { border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
     .edit-mini-btn.save { border: 0; background: #22c55e; color: #041109; font-weight: 800; }
 
@@ -196,74 +139,25 @@
     .post-image { width: 100%; max-height: 310px; object-fit: cover; border-radius: 12px; display: block; }
     .post-stats { display: flex; justify-content: space-between; font-size: 12px; color: #9ca3af; padding-top: 2px; border-top: 1px solid rgba(34, 197, 94, 0.12); }
     .post-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-    .post-action-btn {
-      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(34, 197, 94, 0.2);
-      color: #d1fae5; border-radius: 10px; padding: 7px 6px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-    }
+    .post-action-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(34, 197, 94, 0.2); color: #d1fae5; border-radius: 10px; padding: 7px 6px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
     .post-action-btn.liked { background: rgba(239, 68, 68, 0.2); border-color: rgba(248, 113, 113, 0.5); color: #fca5a5; }
     .comments-box { display: flex; flex-direction: column; gap: 6px; background: #09100d; border-radius: 12px; padding: 8px; }
-    .comment-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      font-size: 12.5px; color: #d1fae5; padding: 5px 8px; border-radius: 8px; background: rgba(34, 197, 94, 0.08);
-    }
+    .comment-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: #d1fae5; padding: 5px 8px; border-radius: 8px; background: rgba(34, 197, 94, 0.08); }
     .comment-item strong { color: #4ade80; margin-inline-end: 6px; }
-    .comment-del-btn {
-      border: 0; background: transparent; color: #fca5a5; font-size: 12px; font-weight: 800; cursor: pointer; flex-shrink: 0;
-    }
+    .comment-del-btn { border: 0; background: transparent; color: #fca5a5; font-size: 12px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
     .comment-form { display: flex; gap: 6px; }
-    .comment-input {
-      flex: 1; background: #131e18; border: 1px solid rgba(34, 197, 94, 0.25);
-      border-radius: 999px; padding: 6px 11px; color: #fff; font-size: 13px; outline: none;
-    }
-    .comment-send-btn {
-      background: #22c55e; color: #041109; border: 0; border-radius: 999px;
-      padding: 0 12px; font-weight: 800; font-size: 12.5px; cursor: pointer;
-    }
+    .comment-input { flex: 1; background: #131e18; border: 1px solid rgba(34, 197, 94, 0.25); border-radius: 999px; padding: 6px 11px; color: #fff; font-size: 13px; outline: none; }
+    .comment-send-btn { background: #22c55e; color: #041109; border: 0; border-radius: 999px; padding: 0 12px; font-weight: 800; font-size: 12.5px; cursor: pointer; }
 
-    /* Discover / Search Card Screen (Filter on top, Card below) */
-    #discoverScreen {
-      position: relative;
-      padding: 10px 12px 18px;
-      gap: 10px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
+    #discoverScreen { position: relative; padding: 10px 12px 18px; gap: 10px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .discover-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .discover-card {
-      width: 100%; border-radius: 22px; overflow: hidden;
-      background: linear-gradient(180deg, #132c20 0%, #0b1711 100%);
-      border: 1px solid rgba(34, 197, 94, 0.28); padding: 14px;
-      display: flex; flex-direction: column; gap: 10px;
-      touch-action: pan-y; user-select: none; position: relative;
-      transition: transform 0.25s ease, opacity 0.25s ease;
-      will-change: transform, opacity;
-    }
+    .discover-card { width: 100%; border-radius: 22px; overflow: hidden; background: linear-gradient(180deg, #132c20 0%, #0b1711 100%); border: 1px solid rgba(34, 197, 94, 0.28); padding: 14px; display: flex; flex-direction: column; gap: 10px; touch-action: pan-y; user-select: none; position: relative; transition: transform 0.25s ease, opacity 0.25s ease; will-change: transform, opacity; }
     .discover-card.dragging { transition: none; cursor: grabbing; }
-    .swipe-stamp {
-      position: absolute; top: 22px; z-index: 5;
-      padding: 6px 14px; border-radius: 12px;
-      font-size: 18px; font-weight: 900; pointer-events: none;
-      opacity: 0; transition: opacity 0.12s ease;
-    }
-    .swipe-stamp.nope {
-      left: 18px; color: #fca5a5;
-      border: 2px solid #ef4444; background: rgba(127, 29, 29, 0.55);
-      transform: rotate(-12deg);
-    }
-    .swipe-stamp.like {
-      right: 18px; color: #86efac;
-      border: 2px solid #22c55e; background: rgba(20, 83, 45, 0.6);
-      transform: rotate(12deg);
-    }
-    .discover-media {
-      width: 100%; height: 240px; border-radius: 16px; overflow: hidden;
-      background: radial-gradient(circle at center, rgba(34, 197, 94, 0.16), #0b1c14);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .discover-badge {
-      align-self: flex-start; background: rgba(16, 185, 129, 0.16); color: #6ee7b7;
-      border: 1px solid rgba(34, 197, 94, 0.3); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    }
+    .swipe-stamp { position: absolute; top: 22px; z-index: 5; padding: 6px 14px; border-radius: 12px; font-size: 18px; font-weight: 900; pointer-events: none; opacity: 0; transition: opacity 0.12s ease; }
+    .swipe-stamp.nope { left: 18px; color: #fca5a5; border: 2px solid #ef4444; background: rgba(127, 29, 29, 0.55); transform: rotate(-12deg); }
+    .swipe-stamp.like { right: 18px; color: #86efac; border: 2px solid #22c55e; background: rgba(20, 83, 45, 0.6); transform: rotate(12deg); }
+    .discover-media { width: 100%; height: 240px; border-radius: 16px; overflow: hidden; background: radial-gradient(circle at center, rgba(34, 197, 94, 0.16), #0b1c14); display: flex; align-items: center; justify-content: center; }
+    .discover-badge { align-self: flex-start; background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(34, 197, 94, 0.3); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
     .discover-name { font-size: 24px; font-weight: 800; color: #f8fafc; }
     .discover-city { font-size: 13.5px; color: #86efac; }
     .discover-bio { font-size: 13.5px; color: #d1fae5; line-height: 1.5; }
@@ -274,47 +168,12 @@
     .disc-btn.skip { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.16); }
     .discover-counter { font-size: 12px; color: #9ca3af; font-weight: 700; line-height: 1.2; }
 
-    /* Discover Gender Filter Bar (Top) */
-    .discover-gender-bar {
-      width: 100%;
-      flex-shrink: 0;
-      display: flex;
-      gap: 6px;
-      padding: 4px;
-      border-radius: 13px;
-      background: rgba(10, 18, 14, 0.96);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      backdrop-filter: blur(8px);
-      z-index: 20;
-    }
-    .discover-gender-btn {
-      flex: 1;
-      padding: 7px 6px;
-      border: 0;
-      border-radius: 9px;
-      background: #142019;
-      color: #9ca3af;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .discover-gender-btn.active {
-      background: #22c55e;
-      color: #041109;
-    }
+    .discover-gender-bar { width: 100%; flex-shrink: 0; display: flex; gap: 6px; padding: 4px; border-radius: 13px; background: rgba(10, 18, 14, 0.96); border: 1px solid rgba(34, 197, 94, 0.35); backdrop-filter: blur(8px); z-index: 20; }
+    .discover-gender-btn { flex: 1; padding: 7px 6px; border: 0; border-radius: 9px; background: #142019; color: #9ca3af; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; }
+    .discover-gender-btn.active { background: #22c55e; color: #041109; }
 
-    /* Styled In-App Confirm Modal */
-    .confirm-overlay {
-      position: fixed; inset: 0; z-index: 10000;
-      background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px);
-      display: flex; align-items: center; justify-content: center; padding: 18px;
-    }
-    .confirm-card {
-      width: 100%; max-width: 340px; background: #0d1511;
-      border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 18px;
-      padding: 18px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
-    }
+    .confirm-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .confirm-card { width: 100%; max-width: 340px; background: #0d1511; border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 18px; padding: 18px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8); }
     .confirm-card h3 { font-size: 16px; color: #f0fdf4; margin-bottom: 8px; }
     .confirm-card p { font-size: 13px; color: #9ca3af; margin-bottom: 16px; line-height: 1.5; }
     .confirm-actions { display: flex; gap: 10px; }
@@ -322,24 +181,15 @@
     .confirm-cancel { background: rgba(255, 255, 255, 0.1); color: #e2e8f0; }
     .confirm-danger { background: #ef4444; color: #fff; }
 
-    /* Likes Screen */
     #likesScreen { padding: 12px; gap: 10px; overflow-y: auto; }
     .likes-tabs { display: flex; gap: 8px; background: #111a15; padding: 4px; border-radius: 12px; }
     .likes-tab { flex: 1; padding: 8px; border: 0; border-radius: 9px; background: transparent; color: #9ca3af; font-weight: 700; cursor: pointer; font-size: 13px; }
     .likes-tab.active { background: #22c55e; color: #041109; }
-    .like-user-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: #0d1511; border: 1px solid rgba(34, 197, 94, 0.22); border-radius: 14px; padding: 10px 12px;
-    }
+    .like-user-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0d1511; border: 1px solid rgba(34, 197, 94, 0.22); border-radius: 14px; padding: 10px 12px; }
     .like-user-open-btn { background: #22c55e; color: #041109; border: 0; border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 12px; cursor: pointer; }
 
-    /* Messenger-Style Chat List Screen */
     #chatListScreen { padding: 10px 14px 0; gap: 10px; }
-    .messenger-search {
-      display: flex; align-items: center; gap: 8px;
-      background: #131d18; border: 1px solid rgba(34, 197, 94, 0.22);
-      border-radius: 999px; padding: 8px 14px; flex-shrink: 0;
-    }
+    .messenger-search { display: flex; align-items: center; gap: 8px; background: #131d18; border: 1px solid rgba(34, 197, 94, 0.22); border-radius: 999px; padding: 8px 14px; flex-shrink: 0; }
     .messenger-search span { font-size: 15px; opacity: 0.7; }
     #chatSearchInput { flex: 1; background: transparent; border: 0; color: #ecfdf5; outline: none; font-size: 14.5px; }
     #chatSearchInput::placeholder { color: #6b7280; }
@@ -357,7 +207,6 @@
     .conv-preview.unread { color: #ecfdf5; font-weight: 700; }
     .conv-unread-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
 
-    /* Single Chat Conversation Screen */
     .chat-header-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #0d1411; border-bottom: 1px solid rgba(34, 197, 94, 0.2); flex-shrink: 0; }
     .chat-user-info { display: flex; align-items: center; gap: 10px; flex: 1; margin: 0 8px; min-width: 0; }
     .chat-user-info h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
@@ -380,15 +229,8 @@
     #chatInput { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(34, 197, 94, 0.3); background: #131d18; color: #fff; outline: none; font-size: 16px; }
     .send-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: #22c55e; color: #041109; font-weight: 800; cursor: pointer; flex-shrink: 0; }
 
-    /* Profile */
     #profileScreen { overflow-y: auto; padding: 18px; text-align: center; -webkit-overflow-scrolling: touch; }
-    #profileScreen .my-avatar {
-      width: 78px; height: 78px; min-width: 78px; min-height: 78px;
-      border-radius: 50%; background: #22c55e; color: #041109;
-      font-size: 28px; font-weight: 900;
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 10px; overflow: hidden; cursor: pointer; flex-shrink: 0;
-    }
+    #profileScreen .my-avatar { width: 78px; height: 78px; min-width: 78px; min-height: 78px; border-radius: 50%; background: #22c55e; color: #041109; font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; overflow: hidden; cursor: pointer; flex-shrink: 0; }
     #profileScreen .my-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
     .avatar-actions { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; flex-wrap: wrap; }
     .avatar-btn { padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.15); color: #86efac; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -398,7 +240,6 @@
     .status-online::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
     #cityFilter, #myCityInput, #myGenderInput, #authGender { appearance: none; -webkit-appearance: none; padding-inline-end: 24px; }
 
-    /* Call Modal & Incoming */
     .video-modal { position: fixed; inset: 0; background: #050706; z-index: 999; display: flex; align-items: center; justify-content: center; }
     .video-box { height: 100%; width: 100%; max-width: 420px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: calc(16px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom)); gap: 10px; text-align: center; }
     .video-header-mini { display: flex; align-items: center; gap: 10px; width: 100%; justify-content: flex-start; }
@@ -407,32 +248,16 @@
     #remoteVideo { width: 100%; height: 100%; object-fit: cover; background: #050706; display: block; }
     #localVideo { position: absolute; bottom: 12px; left: 12px; width: 108px; height: 146px; object-fit: cover; border-radius: 14px; border: 2px solid #22c55e; background: #111a15; transform: scaleX(-1); }
 
-    .incoming-banner {
-      position: fixed; inset: 0; z-index: 9999;
-      background: radial-gradient(circle at 50% 24%, rgba(34, 197, 94, 0.25), #07140e 65%, #040706 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: calc(64px + env(safe-area-inset-top)) 24px calc(54px + env(safe-area-inset-bottom)); text-align: center;
-    }
+    .incoming-banner { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at 50% 24%, rgba(34, 197, 94, 0.25), #07140e 65%, #040706 100%); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(64px + env(safe-area-inset-top)) 24px calc(54px + env(safe-area-inset-bottom)); text-align: center; }
     .incoming-center { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-    .incoming-avatar-ring {
-      width: 132px; height: 132px; border-radius: 50%; padding: 4px;
-      background: linear-gradient(135deg, #22c55e, #86efac);
-      box-shadow: 0 0 0 12px rgba(34, 197, 94, 0.14), 0 18px 40px rgba(0, 0, 0, 0.65);
-    }
-    .incoming-avatar {
-      width: 100%; height: 100%; border-radius: 50%;
-      background: #10241a; color: #4ade80; font-size: 52px; font-weight: 900;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
-    }
+    .incoming-avatar-ring { width: 132px; height: 132px; border-radius: 50%; padding: 4px; background: linear-gradient(135deg, #22c55e, #86efac); box-shadow: 0 0 0 12px rgba(34, 197, 94, 0.14), 0 18px 40px rgba(0, 0, 0, 0.65); }
+    .incoming-avatar { width: 100%; height: 100%; border-radius: 50%; background: #10241a; color: #4ade80; font-size: 52px; font-weight: 900; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .incoming-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .incoming-name { font-size: 30px; font-weight: 800; color: #f8fafc; letter-spacing: 0.2px; }
     .incoming-sub { font-size: 16px; color: #a7f3d0; }
     .incoming-actions { width: 100%; max-width: 320px; display: flex; justify-content: space-around; align-items: center; gap: 28px; }
     .call-action-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .accept-btn, .decline-btn {
-      width: 72px; height: 72px; border: 0; border-radius: 50%; font-size: 28px; font-weight: 800; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-    }
+    .accept-btn, .decline-btn { width: 72px; height: 72px; border: 0; border-radius: 50%; font-size: 28px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
     .accept-btn { background: #22c55e; color: #041109; }
     .decline-btn { background: #ef4444; color: #fff; }
     .call-action-label { font-size: 13px; color: #e2e8f0; font-weight: 600; }
@@ -442,30 +267,11 @@
     .ctrl-btn.muted { background: rgba(239, 68, 68, 0.35); }
     .end-btn { background: #ef4444; }
 
-    .bottom-nav {
-      display: flex; align-items: center;
-      background: #0d1411; border-top: 1px solid rgba(34, 197, 94, 0.22);
-      padding: 8px 6px calc(10px + env(safe-area-inset-bottom)); flex-shrink: 0; gap: 4px;
-    }
-    .nav-btn {
-      position: relative; flex: 1; background: transparent; border: 1.5px solid transparent;
-      color: #6b7280; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; cursor: pointer; font-size: 17px; padding: 6px 4px 8px; border-radius: 20px;
-      transition: transform 0.22s ease, color 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-    }
+    .bottom-nav { display: flex; align-items: center; background: #0d1411; border-top: 1px solid rgba(34, 197, 94, 0.22); padding: 8px 6px calc(10px + env(safe-area-inset-bottom)); flex-shrink: 0; gap: 4px; }
+    .nav-btn { position: relative; flex: 1; background: transparent; border: 1.5px solid transparent; color: #6b7280; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; font-size: 17px; padding: 6px 4px 8px; border-radius: 20px; transition: transform 0.22s ease, color 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; }
     .nav-btn small { font-size: 11px; }
-    .nav-btn.active {
-      color: #4ade80;
-      background: radial-gradient(circle at 50% 40%, rgba(34, 197, 94, 0.22), rgba(16, 185, 129, 0.06) 72%);
-      border-color: rgba(74, 222, 128, 0.55);
-      box-shadow: 0 0 14px rgba(34, 197, 94, 0.28), inset 0 0 10px rgba(34, 197, 94, 0.14);
-      transform: translateY(-2px);
-    }
-    .nav-btn.active::after {
-      content: ""; position: absolute; bottom: -6px; width: 22px; height: 7px; border-radius: 999px;
-      border: 1.5px solid #4ade80; background: rgba(34, 197, 94, 0.28);
-      box-shadow: 0 0 10px rgba(74, 222, 128, 0.8);
-    }
+    .nav-btn.active { color: #4ade80; background: radial-gradient(circle at 50% 40%, rgba(34, 197, 94, 0.22), rgba(16, 185, 129, 0.06) 72%); border-color: rgba(74, 222, 128, 0.55); box-shadow: 0 0 14px rgba(34, 197, 94, 0.28), inset 0 0 10px rgba(34, 197, 94, 0.14); transform: translateY(-2px); }
+    .nav-btn.active::after { content: ""; position: absolute; bottom: -6px; width: 22px; height: 7px; border-radius: 999px; border: 1.5px solid #4ade80; background: rgba(34, 197, 94, 0.28); box-shadow: 0 0 10px rgba(74, 222, 128, 0.8); }
     .nav-badge { position: absolute; top: 2px; right: 28%; width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
     .nav-count { position: absolute; top: 0; left: 22%; font-size: 10px; font-weight: 800; color: #fca5a5; }
     .hidden { display: none !important; }
@@ -741,6 +547,9 @@
       const setS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } };
       const delS = k => { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } };
 
+      const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
       const normalizeEmail = val => (val || '').replace(/[\u200B-\u200D\uFEFF\s]+/g, '').toLowerCase();
       const isValidEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
       const sameText = (a, b) => (a || '').toString().trim().toLowerCase() === (b || '').toString().trim().toLowerCase();
@@ -807,18 +616,13 @@
         confirmModal.classList.remove('hidden');
         return new Promise((resolve) => { confirmResolver = resolve; });
       }
-      confirmCancelBtn?.addEventListener('click', () => {
-        confirmModal.classList.add('hidden');
-        if (confirmResolver) { confirmResolver(false); confirmResolver = null; }
-      });
-      confirmOkBtn?.addEventListener('click', () => {
-        confirmModal.classList.add('hidden');
-        if (confirmResolver) { confirmResolver(true); confirmResolver = null; }
-      });
+      confirmCancelBtn?.addEventListener('click', () => { confirmModal.classList.add('hidden'); if (confirmResolver) { confirmResolver(false); confirmResolver = null; } });
+      confirmOkBtn?.addEventListener('click', () => { confirmModal.classList.add('hidden'); if (confirmResolver) { confirmResolver(true); confirmResolver = null; } });
 
       let mode = 'login';
       let realtimeChannel = null;
       let profilesChannel = null;
+      let postsChannel = null;
       let callSignalingChannel = null;
       let globalCallChannel = null;
       let typingChannel = null;
@@ -932,10 +736,7 @@
         try {
           posts = JSON.parse(getS('kurdchat_posts_v1') || '[]');
           postComments = JSON.parse(getS('kurdchat_post_comments_v1') || '{}');
-        } catch (e) {
-          posts = [];
-          postComments = {};
-        }
+        } catch (e) { posts = []; postComments = {}; }
       }
       function saveLocalPosts() {
         setS('kurdchat_posts_v1', JSON.stringify(posts.slice(0, 80)));
@@ -946,23 +747,27 @@
         loadLocalPosts();
         if (sb) {
           const { data, error } = await sb.from(POSTS_TABLE).select('*').order('created_at', { ascending: false }).limit(60);
-          if (!error && Array.isArray(data) && data.length) {
-            posts = data.map(p => ({
-              id: p.id,
-              userId: p.user_id || '',
-              authorName: p.author_name || 'هاوڕێ',
-              authorCity: p.author_city || 'هەولێر',
-              authorEmail: p.author_email || '',
-              authorAvatar: p.author_avatar || '',
-              text: p.content || p.text || '',
-              imageUrl: p.image_url || '',
-              likes: Number(p.likes_count || 0),
+          if (!error && Array.isArray(data)) {
+            const remotePosts = data.map(p => ({
+              id: p.id, userId: p.user_id || '', authorName: p.author_name || 'هاوڕێ',
+              authorCity: p.author_city || 'هەولێر', authorEmail: p.author_email || '',
+              authorAvatar: p.author_avatar || '', text: p.content || p.text || '',
+              imageUrl: p.image_url || '', likes: Number(p.likes_count || 0),
               createdAt: p.created_at || new Date().toISOString()
             }));
+            const localOnly = posts.filter(lp => String(lp.id).startsWith('local-'));
+            posts = [...remotePosts, ...localOnly];
             saveLocalPosts();
           }
         }
         renderFeed();
+      }
+
+      function subscribePostsRealtime() {
+        if (!sb || postsChannel) return;
+        postsChannel = sb.channel('posts-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: POSTS_TABLE }, () => { fetchPosts(); })
+          .subscribe();
       }
 
       function playTone(freqStart, freqEnd, duration) {
@@ -977,18 +782,12 @@
           osc.frequency.exponentialRampToValueAtTime(freqEnd, ctx.currentTime + duration * 0.5);
           gain.gain.setValueAtTime(0.12, ctx.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + duration + 0.02);
+          osc.connect(gain); osc.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + duration + 0.02);
         } catch (e) {}
       }
 
-      function playMessageRing() {
-        playTone(880, 1174, 0.25);
-        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
-      }
-
+      function playMessageRing() { playTone(880, 1174, 0.25); if (navigator.vibrate) navigator.vibrate([120, 60, 120]); }
       function startIncomingRingTone() {
         stopIncomingRingTone();
         const ringOnce = () => {
@@ -999,10 +798,7 @@
         ringOnce();
         ringInterval = setInterval(ringOnce, 1700);
       }
-
-      function stopIncomingRingTone() {
-        if (ringInterval) { clearInterval(ringInterval); ringInterval = null; }
-      }
+      function stopIncomingRingTone() { if (ringInterval) { clearInterval(ringInterval); ringInterval = null; } }
 
       function getCurrentUser() {
         try {
@@ -1015,14 +811,13 @@
       function renderMyAvatar(name) {
         const savedImg = getS('kurdchat_avatar');
         const letter = (name || 'ک').trim().charAt(0) || 'ک';
-        const html = savedImg ? `<img src="${savedImg}" alt="avatar">` : letter;
+        const html = savedImg ? `<img src="${escapeHtml(savedImg)}" alt="avatar">` : escapeHtml(letter);
         myAvatar.innerHTML = html;
         if (feedMyAvatar) feedMyAvatar.innerHTML = html;
       }
 
       function setMode(m) {
-        mode = m;
-        authError.textContent = '';
+        mode = m; authError.textContent = '';
         loginTab.classList.toggle('active', m === 'login');
         signupTab.classList.toggle('active', m === 'signup');
         const isSignup = m === 'signup';
@@ -1034,8 +829,7 @@
 
       function showScreen(id) {
         screens.forEach(s => s.classList.remove('active'));
-        const targetEl = document.getElementById(id);
-        if (targetEl) targetEl.classList.add('active');
+        document.getElementById(id)?.classList.add('active');
         const navId = id === 'chatScreen' ? 'chatListScreen' : id;
         navBtns.forEach(b => b.classList.toggle('active', b.dataset.target === navId));
         if (id === 'chatListScreen' || id === 'chatScreen') chatUnreadDot.classList.add('hidden');
@@ -1066,15 +860,10 @@
           });
         }
         renderLikesScreen();
-        if (openAfter) {
-          await openChat(targetUser);
-          addMsg(`❤️ دڵت بۆ ${targetUser.name} نارد`, 'system-heart');
-        }
+        if (openAfter) { await openChat(targetUser); addMsg(`❤️ دڵت بۆ ${targetUser.name} نارد`, 'system-heart'); }
       }
 
-      let discoverPointerMoveBound = false;
-      let discoverPointerUpBound = false;
-      let activeDiscoverDrag = null;
+      let discoverPointerMoveBound = false, discoverPointerUpBound = false, activeDiscoverDrag = null;
 
       function renderDiscover() {
         const container = document.getElementById('discoverContainer');
@@ -1082,13 +871,9 @@
         syncDiscoverGenderButtons();
         const c = cityFilter.value;
         let pool = c === 'هەمووان' ? remoteProfiles : remoteProfiles.filter(u => u.city === c);
-        if (discoverGenderFilter !== 'all') {
-          pool = pool.filter(u => inferGenderFromProfile(u) === discoverGenderFilter);
-        }
+        if (discoverGenderFilter !== 'all') pool = pool.filter(u => inferGenderFromProfile(u) === discoverGenderFilter);
         if (!pool.length) {
-          const msg = discoverGenderFilter === 'all'
-            ? 'هیچ پڕۆفایلێک لەم شارەدا نییە.'
-            : `هیچ پڕۆفایلێکی ${discoverGenderFilter === 'male' ? 'نێر' : 'مێ'} لەم فلتەرەدا نییە.`;
+          const msg = discoverGenderFilter === 'all' ? 'هیچ پڕۆفایلێک لەم شارەدا نییە.' : `هیچ پڕۆفایلێکی ${discoverGenderFilter === 'male' ? 'نێر' : 'مێ'} لەم فلتەرەدا نییە.`;
           container.innerHTML = `<p style="color:#9ca3af;text-align:center;margin-top:40px;">${msg}</p>`;
           return;
         }
@@ -1097,18 +882,18 @@
         const hearts = likeCountsByUser[u.id] || 0;
         const identityText = formatIdentityMeta(u.city, u.gender, u.birth_date);
         const avatarHtml = u.avatar_url
-          ? `<img src="${u.avatar_url}" alt="${u.name}" style="width:100%;height:100%;object-fit:cover;">`
-          : `<div style="font-size:110px;font-weight:900;color:rgba(134,239,172,0.35);">${u.letter}</div>`;
+          ? `<img src="${escapeHtml(u.avatar_url)}" alt="${escapeHtml(u.name)}" style="width:100%;height:100%;object-fit:cover;">`
+          : `<div style="font-size:110px;font-weight:900;color:rgba(134,239,172,0.35);">${escapeHtml(u.letter)}</div>`;
 
         container.innerHTML = `
           <div class="discover-card">
             <div class="swipe-stamp nope">✕</div>
             <div class="swipe-stamp like">❤️</div>
             <div class="discover-media">${avatarHtml}</div>
-            <div class="discover-badge">● ${identityText}</div>
-            <div class="discover-name">${u.name}</div>
-            <div class="discover-city">📍 ${identityText}</div>
-            <div class="discover-bio">${u.bio}</div>
+            <div class="discover-badge">● ${escapeHtml(identityText)}</div>
+            <div class="discover-name">${escapeHtml(u.name)}</div>
+            <div class="discover-city">📍 ${escapeHtml(identityText)}</div>
+            <div class="discover-bio">${escapeHtml(u.bio)}</div>
             <div class="discover-actions">
               <button type="button" class="disc-btn heart" id="discHeartBtn">${hearts} ❤️</button>
               <button type="button" class="disc-btn chat" id="discChatBtn">💬 چات</button>
@@ -1121,26 +906,16 @@
         const card = container.querySelector('.discover-card');
         const nopeStamp = card?.querySelector('.swipe-stamp.nope');
         const likeStamp = card?.querySelector('.swipe-stamp.like');
-
         let startX = 0, currentX = 0, isDragging = false, swipeLocked = false;
 
         const advanceCard = async (dir, sendHeart = false) => {
           if (swipeLocked || !card) return;
-          swipeLocked = true;
-          activeDiscoverDrag = null;
+          swipeLocked = true; activeDiscoverDrag = null;
           card.classList.remove('dragging');
           card.style.transform = `translateX(${dir * 420}px) rotate(${dir * 18}deg)`;
           card.style.opacity = '0';
-
-          if (sendHeart) {
-            await sendLikeToUser(u, false);
-            await fetchLikesSummary();
-          }
-
-          setTimeout(() => {
-            discoverIndex = (discoverIndex + 1) % pool.length;
-            renderDiscover();
-          }, 210);
+          if (sendHeart) { await sendLikeToUser(u, false); await fetchLikesSummary(); }
+          setTimeout(() => { discoverIndex = (discoverIndex + 1) % pool.length; renderDiscover(); }, 210);
         };
 
         activeDiscoverDrag = {
@@ -1154,38 +929,21 @@
           },
           async up() {
             if (!isDragging || swipeLocked || !card) return;
-            isDragging = false;
-            card.classList.remove('dragging');
+            isDragging = false; card.classList.remove('dragging');
             if (nopeStamp) nopeStamp.style.opacity = '0';
             if (likeStamp) likeStamp.style.opacity = '0';
-
-            if (currentX <= -75) {
-              await advanceCard(-1, false);
-            } else if (currentX >= 75) {
-              await advanceCard(1, true);
-            } else {
-              card.style.transform = '';
-              card.style.opacity = '';
-            }
+            if (currentX <= -75) await advanceCard(-1, false);
+            else if (currentX >= 75) await advanceCard(1, true);
+            else { card.style.transform = ''; card.style.opacity = ''; }
           }
         };
 
         card?.addEventListener('pointerdown', (e) => {
           if (swipeLocked || e.target.closest('.disc-btn')) return;
-          isDragging = true;
-          startX = e.clientX ?? e.touches?.[0]?.clientX ?? 0;
-          currentX = 0;
-          card.classList.add('dragging');
+          isDragging = true; startX = e.clientX ?? e.touches?.[0]?.clientX ?? 0; currentX = 0; card.classList.add('dragging');
         });
-
-        if (!discoverPointerMoveBound) {
-          discoverPointerMoveBound = true;
-          window.addEventListener('pointermove', (e) => activeDiscoverDrag?.move(e), { passive: true });
-        }
-        if (!discoverPointerUpBound) {
-          discoverPointerUpBound = true;
-          window.addEventListener('pointerup', () => activeDiscoverDrag?.up());
-        }
+        if (!discoverPointerMoveBound) { discoverPointerMoveBound = true; window.addEventListener('pointermove', (e) => activeDiscoverDrag?.move(e), { passive: true }); }
+        if (!discoverPointerUpBound) { discoverPointerUpBound = true; window.addEventListener('pointerup', () => activeDiscoverDrag?.up()); }
 
         document.getElementById('discHeartBtn')?.addEventListener('click', () => advanceCard(1, true));
         document.getElementById('discChatBtn')?.addEventListener('click', () => openChat(u));
@@ -1194,9 +952,7 @@
 
       function renderLikesScreen() {
         if (!likesListContainer) return;
-        document.querySelectorAll('.likes-tab').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.likesTab === likesTab);
-        });
+        document.querySelectorAll('.likes-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.likesTab === likesTab));
         const ids = likesTab === 'received' ? [...receivedLikeFromIds] : [...sentLikeIds];
         const users = ids.map(id => remoteProfiles.find(p => p.id === id)).filter(Boolean);
         likesListContainer.innerHTML = '';
@@ -1205,16 +961,15 @@
           return;
         }
         users.forEach(u => {
-          const row = document.createElement('div');
-          row.className = 'like-user-card';
-          const avatarHtml = u.avatar_url ? `<img src="${u.avatar_url}" alt="${u.name}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;">` : `<div style="width:42px;height:42px;border-radius:50%;background:#22c55e;color:#041109;display:flex;align-items:center;justify-content:center;font-weight:800;">${u.letter}</div>`;
+          const row = document.createElement('div'); row.className = 'like-user-card';
+          const avatarHtml = u.avatar_url ? `<img src="${escapeHtml(u.avatar_url)}" alt="${escapeHtml(u.name)}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;">` : `<div style="width:42px;height:42px;border-radius:50%;background:#22c55e;color:#041109;display:flex;align-items:center;justify-content:center;font-weight:800;">${escapeHtml(u.letter)}</div>`;
           const metaText = formatIdentityMeta(u.city, u.gender, u.birth_date);
           row.innerHTML = `
             <div style="display:flex;align-items:center;gap:10px;">
               ${avatarHtml}
               <div>
-                <div style="font-weight:700;font-size:14.5px;">${u.name}</div>
-                <div style="font-size:12px;color:#fca5a5;">${metaText} • ${likesTab === 'received' ? '❤️ دڵی بۆ ناردیت' : '❤️ دڵت بۆ ناردووە'}</div>
+                <div style="font-weight:700;font-size:14.5px;">${escapeHtml(u.name)}</div>
+                <div style="font-size:12px;color:#fca5a5;">${escapeHtml(metaText)} • ${likesTab === 'received' ? '❤️ دڵی بۆ ناردیت' : '❤️ دڵت بۆ ناردووە'}</div>
               </div>
             </div>
             <button type="button" class="like-user-open-btn">چات</button>
@@ -1227,12 +982,7 @@
         });
       }
 
-      document.querySelectorAll('.likes-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-          likesTab = btn.dataset.likesTab;
-          renderLikesScreen();
-        });
-      });
+      document.querySelectorAll('.likes-tab').forEach(btn => btn.addEventListener('click', () => { likesTab = btn.dataset.likesTab; renderLikesScreen(); }));
 
       function renderFeed() {
         if (!feedList) return;
@@ -1243,7 +993,6 @@
           feedList.innerHTML = '<p style="color:#9ca3af;text-align:center;margin-top:20px;font-size:13.5px;">هێشتا پۆستێک نییە؛ یەکەم پۆست بنووسە!</p>';
           return;
         }
-
         const me = getCurrentUser();
         list.forEach(p => {
           const comments = postComments[p.id] || [];
@@ -1252,30 +1001,24 @@
           const likeKey = `kurdchat_post_liked_${p.id}`;
           const likedByMe = Boolean(getS(likeKey));
           const isOwner = (p.userId && me.id && p.userId === me.id) || (p.authorEmail && me.email && sameText(p.authorEmail, me.email));
-          const avatarHtml = p.authorAvatar ? `<img src="${p.authorAvatar}" alt="${p.authorName}">` : ((p.authorName || 'ک').trim().charAt(0) || 'ک');
+          const avatarHtml = p.authorAvatar ? `<img src="${escapeHtml(p.authorAvatar)}" alt="${escapeHtml(p.authorName)}">` : escapeHtml((p.authorName || 'ک').trim().charAt(0) || 'ک');
 
-          const card = document.createElement('div');
-          card.className = 'post-card';
+          const card = document.createElement('div'); card.className = 'post-card';
           card.innerHTML = `
             <div class="post-header">
               <div class="post-author-wrap">
                 <div class="post-avatar">${avatarHtml}</div>
                 <div>
-                  <div class="post-author-name">${p.authorName}</div>
-                  <div class="post-meta">📍 ${p.authorCity || 'کوردستان'} • ${new Date(p.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                  <div class="post-author-name">${escapeHtml(p.authorName)}</div>
+                  <div class="post-meta">📍 ${escapeHtml(p.authorCity || 'کوردستان')} • ${new Date(p.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                 </div>
               </div>
-              ${isOwner ? `
-                <div class="post-owner-actions">
-                  <button type="button" class="edit-post-btn">دەستکاری</button>
-                  <button type="button" class="delete-post-btn" title="سڕینەوەی پۆست">🗑</button>
-                </div>` : ''}
+              ${isOwner ? `<div class="post-owner-actions"><button type="button" class="edit-post-btn">دەستکاری</button><button type="button" class="delete-post-btn" title="سڕینەوەی پۆست">🗑</button></div>` : ''}
             </div>
-
             ${isEditing ? `
               <div class="edit-post-box">
-                <textarea class="edit-post-textarea" rows="3">${p.text || ''}</textarea>
-                ${editingDraftImage ? `<img class="post-image" src="${editingDraftImage}" alt="وێنەی دەستکاری">` : '<div style="font-size:12px;color:#9ca3af;">هیچ وێنەیەک لەسەر پۆستەکە نییە</div>'}
+                <textarea class="edit-post-textarea" rows="3">${escapeHtml(p.text || '')}</textarea>
+                ${editingDraftImage ? `<img class="post-image" src="${escapeHtml(editingDraftImage)}" alt="وێنەی دەستکاری">` : '<div style="font-size:12px;color:#9ca3af;">هیچ وێنەیەک لەسەر پۆستەکە نییە</div>'}
                 <div class="edit-post-toolbar">
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
                     <button type="button" class="edit-mini-btn replace-img-btn">🖼 گۆڕینی وێنە</button>
@@ -1288,14 +1031,10 @@
                 </div>
               </div>
             ` : `
-              ${p.text ? `<div class="post-body">${p.text}</div>` : ''}
-              ${p.imageUrl ? `<img class="post-image" src="${p.imageUrl}" alt="وێنەی پۆست">` : ''}
+              ${p.text ? `<div class="post-body">${escapeHtml(p.text)}</div>` : ''}
+              ${p.imageUrl ? `<img class="post-image" src="${escapeHtml(p.imageUrl)}" alt="وێنەی پۆست">` : ''}
             `}
-
-            <div class="post-stats">
-              <span>❤️ ${p.likes || 0} دڵ</span>
-              <span>💬 ${comments.length} کۆمێنت</span>
-            </div>
+            <div class="post-stats"><span>❤️ ${p.likes || 0} دڵ</span><span>💬 ${comments.length} کۆمێنت</span></div>
             <div class="post-actions">
               <button type="button" class="post-action-btn like-post-btn ${likedByMe ? 'liked' : ''}">${likedByMe ? '❤️' : '♥'} دڵ</button>
               <button type="button" class="post-action-btn comment-post-btn">💬 کۆمێنت</button>
@@ -1304,7 +1043,7 @@
             <div class="comments-box ${isCommentsOpen ? '' : 'hidden'}">
               ${comments.map((cm, cIdx) => {
                 const canDelComment = isOwner || (cm.author && me.name && sameText(cm.author, me.name));
-                return `<div class="comment-item"><div><strong>${cm.author}:</strong><span>${cm.text}</span></div>${canDelComment ? `<button type="button" class="comment-del-btn" data-cidx="${cIdx}" title="سڕینەوەی کۆمێنت">✕</button>` : ''}</div>`;
+                return `<div class="comment-item"><div><strong>${escapeHtml(cm.author)}:</strong><span>${escapeHtml(cm.text)}</span></div>${canDelComment ? `<button type="button" class="comment-del-btn" data-cidx="${cIdx}" title="سڕینەوەی کۆمێنت">✕</button>` : ''}</div>`;
               }).join('')}
               <div class="comment-form">
                 <input type="text" class="comment-input" placeholder="کۆمێنتێک بنووسە...">
@@ -1313,162 +1052,85 @@
             </div>
           `;
 
-          card.querySelector('.edit-post-btn')?.addEventListener('click', () => {
-            editingPostId = p.id;
-            editingDraftImage = p.imageUrl || '';
-            renderFeed();
-          });
-
-          card.querySelector('.replace-img-btn')?.addEventListener('click', () => {
-            pendingEditImagePostId = p.id;
-            editPostImageFile.click();
-          });
-
-          card.querySelector('.remove-img-btn')?.addEventListener('click', () => {
-            editingDraftImage = '';
-            renderFeed();
-          });
-
-          card.querySelector('.cancel-edit-btn')?.addEventListener('click', () => {
-            editingPostId = null;
-            editingDraftImage = '';
-            renderFeed();
-          });
-
+          card.querySelector('.edit-post-btn')?.addEventListener('click', () => { editingPostId = p.id; editingDraftImage = p.imageUrl || ''; renderFeed(); });
+          card.querySelector('.replace-img-btn')?.addEventListener('click', () => { pendingEditImagePostId = p.id; editPostImageFile.click(); });
+          card.querySelector('.remove-img-btn')?.addEventListener('click', () => { editingDraftImage = ''; renderFeed(); });
+          card.querySelector('.cancel-edit-btn')?.addEventListener('click', () => { editingPostId = null; editingDraftImage = ''; renderFeed(); });
           card.querySelector('.save-edit-btn')?.addEventListener('click', async () => {
             const newText = (card.querySelector('.edit-post-textarea')?.value || '').trim();
             if (!newText && !editingDraftImage) return;
-            p.text = newText;
-            p.imageUrl = editingDraftImage || '';
-            saveLocalPosts();
-            if (sb && typeof p.id === 'number') {
-              await sb.from(POSTS_TABLE).update({ content: p.text, image_url: p.imageUrl || null }).eq('id', p.id);
-            }
-            editingPostId = null;
-            editingDraftImage = '';
-            renderFeed();
+            p.text = newText; p.imageUrl = editingDraftImage || ''; saveLocalPosts();
+            if (sb && typeof p.id === 'number') await sb.from(POSTS_TABLE).update({ content: p.text, image_url: p.imageUrl || null }).eq('id', p.id);
+            editingPostId = null; editingDraftImage = ''; renderFeed();
           });
-
           card.querySelector('.delete-post-btn')?.addEventListener('click', async () => {
             const ok = await askConfirm('سڕینەوەی پۆست', 'دڵنیایت دەتەوێت ئەم پۆستە بە تەواوی بسڕیتەوە؟');
             if (!ok) return;
             posts = posts.filter(item => String(item.id) !== String(p.id));
-            delete postComments[p.id];
-            delS(likeKey);
-            saveLocalPosts();
-            if (sb && typeof p.id === 'number') {
-              await sb.from(POSTS_TABLE).delete().eq('id', p.id);
-            }
+            delete postComments[p.id]; delS(likeKey); saveLocalPosts();
+            if (sb && typeof p.id === 'number') await sb.from(POSTS_TABLE).delete().eq('id', p.id);
             renderFeed();
           });
-
           card.querySelector('.like-post-btn').addEventListener('click', async () => {
             const alreadyLiked = Boolean(getS(likeKey));
             if (alreadyLiked) {
-              delS(likeKey);
-              p.likes = Math.max(0, (p.likes || 0) - 1);
-              saveLocalPosts();
-              if (sb && typeof p.id === 'number') {
-                await sb.from(POSTS_TABLE).update({ likes_count: p.likes }).eq('id', p.id);
-              }
-              renderFeed();
-              return;
+              delS(likeKey); p.likes = Math.max(0, (p.likes || 0) - 1); saveLocalPosts();
+              if (sb && typeof p.id === 'number') await sb.from(POSTS_TABLE).update({ likes_count: p.likes }).eq('id', p.id);
+              renderFeed(); return;
             }
-            setS(likeKey, '1');
-            p.likes = (p.likes || 0) + 1;
-            saveLocalPosts();
-            if (sb && typeof p.id === 'number') {
-              await sb.from(POSTS_TABLE).update({ likes_count: p.likes }).eq('id', p.id);
-            }
+            setS(likeKey, '1'); p.likes = (p.likes || 0) + 1; saveLocalPosts();
+            if (sb && typeof p.id === 'number') await sb.from(POSTS_TABLE).update({ likes_count: p.likes }).eq('id', p.id);
             const owner = remoteProfiles.find(u => u.id === p.userId);
             if (owner) await sendLikeToUser(owner, false);
             renderFeed();
           });
-
-          card.querySelector('.comment-post-btn').addEventListener('click', () => {
-            openCommentsPostId = openCommentsPostId === p.id ? null : p.id;
-            renderFeed();
-          });
-
+          card.querySelector('.comment-post-btn').addEventListener('click', () => { openCommentsPostId = openCommentsPostId === p.id ? null : p.id; renderFeed(); });
           card.querySelectorAll('.comment-del-btn').forEach(btn => {
             btn.addEventListener('click', async () => {
               const ok = await askConfirm('سڕینەوەی کۆمێنت', 'دڵنیایت دەتەوێت ئەم کۆمێنتە بسڕیتەوە؟');
               if (!ok) return;
               const cIdx = Number(btn.dataset.cidx);
-              const listComments = [...(postComments[p.id] || [])];
-              listComments.splice(cIdx, 1);
-              postComments[p.id] = listComments;
-              saveLocalPosts();
-              renderFeed();
+              const listComments = [...(postComments[p.id] || [])]; listComments.splice(cIdx, 1);
+              postComments[p.id] = listComments; saveLocalPosts(); renderFeed();
             });
           });
-
           const commentInput = card.querySelector('.comment-input');
           const commentSendBtn = card.querySelector('.comment-send-btn');
           const submitComment = () => {
-            const txt = commentInput.value.trim();
-            if (!txt) return;
+            const txt = commentInput.value.trim(); if (!txt) return;
             postComments[p.id] = [...(postComments[p.id] || []), { author: me.name || 'هاوڕێ', text: txt }];
-            openCommentsPostId = p.id;
-            saveLocalPosts();
-            renderFeed();
+            openCommentsPostId = p.id; saveLocalPosts(); renderFeed();
           };
           commentSendBtn.addEventListener('click', submitComment);
           commentInput.addEventListener('keypress', e => { if (e.key === 'Enter') submitComment(); });
 
           const openAuthorChat = () => {
-            if (p.userId && me.id && p.userId === me.id) {
-              showScreen('chatListScreen');
-              fetchRecentMessagesForList();
-              return;
-            }
+            if (p.userId && me.id && p.userId === me.id) { showScreen('chatListScreen'); fetchRecentMessagesForList(); return; }
             const peer = remoteProfiles.find(u => u.id === p.userId) || {
-              id: p.userId || p.authorName,
-              name: p.authorName || 'هاوڕێ',
-              city: p.authorCity || 'کوردستان',
-              email: p.authorEmail || '',
-              avatar_url: p.authorAvatar || '',
-              gender: '',
-              birth_date: '',
+              id: p.userId || p.authorName, name: p.authorName || 'هاوڕێ', city: p.authorCity || 'کوردستان',
+              email: p.authorEmail || '', avatar_url: p.authorAvatar || '', gender: '', birth_date: '',
               letter: (p.authorName || 'ک').trim().charAt(0) || 'ک'
             };
             openChat(peer);
           };
           card.querySelector('.chat-post-btn').addEventListener('click', openAuthorChat);
           card.querySelector('.post-author-wrap').addEventListener('click', openAuthorChat);
-
           feedList.appendChild(card);
         });
       }
 
       pickPostImageBtn?.addEventListener('click', () => postImageFile.click());
       postImageFile?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        compressImageFile(file, 720, 0.78, (dataUrl) => {
-          draftPostImage = dataUrl;
-          postImagePreview.src = draftPostImage;
-          postImagePreviewWrap.classList.remove('hidden');
-        });
+        const file = e.target.files?.[0]; if (!file) return;
+        compressImageFile(file, 720, 0.78, (dataUrl) => { draftPostImage = dataUrl; postImagePreview.src = draftPostImage; postImagePreviewWrap.classList.remove('hidden'); });
         postImageFile.value = '';
       });
-
       editPostImageFile?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file || pendingEditImagePostId == null) return;
-        compressImageFile(file, 720, 0.78, (dataUrl) => {
-          editingDraftImage = dataUrl;
-          pendingEditImagePostId = null;
-          renderFeed();
-        });
+        const file = e.target.files?.[0]; if (!file || pendingEditImagePostId == null) return;
+        compressImageFile(file, 720, 0.78, (dataUrl) => { editingDraftImage = dataUrl; pendingEditImagePostId = null; renderFeed(); });
         editPostImageFile.value = '';
       });
-
-      removePostImageBtn?.addEventListener('click', () => {
-        draftPostImage = '';
-        postImagePreview.src = '';
-        postImagePreviewWrap.classList.add('hidden');
-      });
+      removePostImageBtn?.addEventListener('click', () => { draftPostImage = ''; postImagePreview.src = ''; postImagePreviewWrap.classList.add('hidden'); });
 
       publishPostBtn?.addEventListener('click', async () => {
         const text = (postTextInput.value || '').trim();
@@ -1476,62 +1138,29 @@
         const me = getCurrentUser();
         const city = document.getElementById('myCityInput')?.value || 'هەولێر';
         const avatar = getS('kurdchat_avatar') || '';
-        const newPost = {
-          id: 'local-' + Date.now(),
-          userId: me.id,
-          authorName: me.name || 'هاوڕێ',
-          authorCity: city,
-          authorEmail: normalizeEmail(me.email),
-          authorAvatar: avatar,
-          text,
-          imageUrl: draftPostImage,
-          likes: 0,
-          createdAt: new Date().toISOString()
-        };
-
+        const newPost = { id: 'local-' + Date.now(), userId: me.id, authorName: me.name || 'هاوڕێ', authorCity: city, authorEmail: normalizeEmail(me.email), authorAvatar: avatar, text, imageUrl: draftPostImage, likes: 0, createdAt: new Date().toISOString() };
         if (sb && me.id) {
-          const { data, error } = await sb.from(POSTS_TABLE).insert({
-            user_id: me.id,
-            author_name: newPost.authorName,
-            author_city: city,
-            author_email: newPost.authorEmail,
-            author_avatar: avatar || null,
-            content: text,
-            image_url: draftPostImage || null,
-            likes_count: 0
-          }).select().single();
+          const { data, error } = await sb.from(POSTS_TABLE).insert({ user_id: me.id, author_name: newPost.authorName, author_city: city, author_email: newPost.authorEmail, author_avatar: avatar || null, content: text, image_url: draftPostImage || null, likes_count: 0 }).select().single();
           if (!error && data?.id) newPost.id = data.id;
         }
-
-        posts.unshift(newPost);
-        saveLocalPosts();
-        postTextInput.value = '';
-        draftPostImage = '';
-        postImagePreview.src = '';
-        postImagePreviewWrap.classList.add('hidden');
+        posts.unshift(newPost); saveLocalPosts();
+        postTextInput.value = ''; draftPostImage = ''; postImagePreview.src = ''; postImagePreviewWrap.classList.add('hidden');
         renderFeed();
       });
 
       async function upsertProfileToDb(userObj) {
         if (!sb || !userObj || !userObj.id) return { error: null };
-        const id = userObj.id;
-        const email = normalizeEmail(userObj.email);
-        const name = (userObj.name || 'هاوڕێ').trim();
+        const id = userObj.id, email = normalizeEmail(userObj.email), name = (userObj.name || 'هاوڕێ').trim();
         const city = document.getElementById('myCityInput')?.value || 'هەولێر';
         const gender = normalizeGender(myGenderInput?.value || userObj.gender) || 'male';
         const birthDate = (myBirthDateInput?.value || userObj.birth_date || getS('kurdchat_birth_date') || '').trim();
         if (birthDate) setS('kurdchat_birth_date', birthDate);
         const bio = document.getElementById('myBioInput')?.value?.trim() || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.';
         const avatarUrl = getS('kurdchat_avatar') || null;
-        const payload = {
-          id, email, username: email ? email.split('@')[0] : name,
-          name, city, gender, birth_date: birthDate || null,
-          bio, avatar_url: avatarUrl, updated_at: new Date().toISOString()
-        };
+        const payload = { id, email, username: email ? email.split('@')[0] : name, name, city, gender, birth_date: birthDate || null, bio, avatar_url: avatarUrl, updated_at: new Date().toISOString() };
         let { error } = await sb.from(PROFILES_TABLE).upsert(payload, { onConflict: 'id' });
         if (error && /gender|birth_date/i.test(error.message || '')) {
-          delete payload.gender;
-          delete payload.birth_date;
+          delete payload.gender; delete payload.birth_date;
           ({ error } = await sb.from(PROFILES_TABLE).upsert(payload, { onConflict: 'id' }));
         }
         return { error };
@@ -1599,11 +1228,8 @@
         likesChannel = sb.channel(`likes-${myUserId}`).on('broadcast', { event: 'profile-like' }, async ({ payload }) => {
           if (!payload || payload.toId !== myUserId) return;
           if (payload.fromId) { receivedLikeFromIds.add(payload.fromId); syncNavHeartState(); renderLikesScreen(); renderChatList(); }
-          playTone(1046, 1318, 0.25);
-          if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
-          const senderProfile = remoteProfiles.find(p => p.id === payload.fromId) || {
-            id: payload.fromId, name: payload.fromName || 'هاوڕێ', city: 'کوردستان', email: '', avatar_url: '', gender: '', birth_date: '', letter: (payload.fromName || 'ک').trim().charAt(0) || 'ک'
-          };
+          playTone(1046, 1318, 0.25); if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+          const senderProfile = remoteProfiles.find(p => p.id === payload.fromId) || { id: payload.fromId, name: payload.fromName || 'هاوڕێ', city: 'کوردستان', email: '', avatar_url: '', gender: '', birth_date: '', letter: (payload.fromName || 'ک').trim().charAt(0) || 'ک' };
           await openChat(senderProfile);
           addMsg(`❤️ ${senderProfile.name} دڵی بۆ ناردیت`, 'system-heart');
         }).subscribe();
@@ -1625,16 +1251,15 @@
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
         upsertProfileToDb({ ...user, gender, birth_date: birthDate }).then(() => {
           fetchProfilesFromDb(); fetchLikesSummary(); fetchPosts(); fetchRecentMessagesForList();
-          subscribeProfilesRealtime(); subscribeCallSignaling(user.id); subscribeTyping(); subscribeIncomingLikes(user.id); subscribeMessages();
+          subscribeProfilesRealtime(); subscribePostsRealtime(); subscribeCallSignaling(user.id);
+          subscribeTyping(); subscribeIncomingLikes(user.id); subscribeMessages();
         });
       }
 
       async function syncAuthSessionToApp(session) {
         const sessUser = session?.user; if (!sessUser || !sb) return;
         let { data: prof } = await sb.from(PROFILES_TABLE).select('id, email, name, city, gender, birth_date, bio, avatar_url').eq('id', sessUser.id).maybeSingle();
-        if (!prof) {
-          ({ data: prof } = await sb.from(PROFILES_TABLE).select('id, email, name, city, bio, avatar_url').eq('id', sessUser.id).maybeSingle());
-        }
+        if (!prof) ({ data: prof } = await sb.from(PROFILES_TABLE).select('id, email, name, city, bio, avatar_url').eq('id', sessUser.id).maybeSingle());
         const email = normalizeEmail(sessUser.email);
         const metaName = sessUser.user_metadata?.full_name || sessUser.user_metadata?.name || (email ? email.split('@')[0] : 'هاوڕێ');
         const gender = normalizeGender(prof?.gender || sessUser.user_metadata?.gender);
@@ -1694,10 +1319,7 @@
           authError.textContent = mode === 'signup' ? 'تکایە ناو، ڕەگەز، بەرواری لەدایکبوون، ئیمەیڵ و پاسۆرد پڕ بکەرەوە.' : 'تکایە هەموو خانەکان پڕ بکەرەوە.';
           return;
         }
-        if (mode === 'signup') {
-          const age = calcAge(birthDate);
-          if (age === null || age < 13) { authError.textContent = 'بەرواری لەدایکبوون دروست نییە (لانی کەم 13 ساڵ).'; return; }
-        }
+        if (mode === 'signup') { const age = calcAge(birthDate); if (age === null || age < 13) { authError.textContent = 'بەرواری لەدایکبوون دروست نییە (لانی کەم 13 ساڵ).'; return; } }
         if (!isValidEmail(email)) { authError.textContent = 'شێوازی ئیمەیڵ دروست نییە.'; return; }
         if (mode === 'signup') {
           const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name, gender, birth_date: birthDate } } });
@@ -1729,8 +1351,7 @@
       avatarFile.addEventListener('change', (e) => {
         const file = e.target.files?.[0]; if (!file) return;
         compressImageFile(file, 320, 0.8, (dataUrl) => {
-          setS('kurdchat_avatar', dataUrl);
-          renderMyAvatar(document.getElementById('myNameDisplay').textContent);
+          setS('kurdchat_avatar', dataUrl); renderMyAvatar(document.getElementById('myNameDisplay').textContent);
           upsertProfileToDb(getCurrentUser()).then(fetchProfilesFromDb);
         });
         avatarFile.value = '';
@@ -1745,8 +1366,8 @@
         if (!remoteProfiles.length) { el.innerHTML = '<span style="color:#6b7280;font-size:12px;align-self:center;">هێشتا هەژمارێک نییە</span>'; return; }
         remoteProfiles.forEach(u => {
           const d = document.createElement('div'); d.className = 'story-chip';
-          const avatarHtml = u.avatar_url ? `<img src="${u.avatar_url}" alt="${u.name}">` : u.letter;
-          d.innerHTML = `<div class="story-ring"><div class="story-inner">${avatarHtml}</div><span class="online-dot"></span></div><span>${u.name}</span>`;
+          const avatarHtml = u.avatar_url ? `<img src="${escapeHtml(u.avatar_url)}" alt="${escapeHtml(u.name)}">` : escapeHtml(u.letter);
+          d.innerHTML = `<div class="story-ring"><div class="story-inner">${avatarHtml}</div><span class="online-dot"></span></div><span>${escapeHtml(u.name)}</span>`;
           d.addEventListener('click', () => openChat(u)); el.appendChild(d);
         });
       }
@@ -1766,7 +1387,7 @@
         chatListContainer.innerHTML = '';
         enriched.forEach(({ user: u, lastMsg, gotHeart }) => {
           const row = document.createElement('div'); row.className = 'conv-row';
-          const avatarHtml = u.avatar_url ? `<img src="${u.avatar_url}" alt="${u.name}">` : u.letter;
+          const avatarHtml = u.avatar_url ? `<img src="${escapeHtml(u.avatar_url)}" alt="${escapeHtml(u.name)}">` : escapeHtml(u.letter);
           const metaText = formatIdentityMeta(u.city, u.gender, u.birth_date);
           let preview = gotHeart ? '❤️ دڵی بۆ ناردیت' : `${metaText} • کلیک بکە بۆ چات`;
           let timeStr = '', isUnread = gotHeart;
@@ -1776,7 +1397,7 @@
             timeStr = new Date(lastMsg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             isUnread = isUnread || (!fromMe && !lastMsg.is_read);
           }
-          row.innerHTML = `<div class="conv-avatar">${avatarHtml}<span class="online-dot"></span></div><div class="conv-body"><div class="conv-top"><div class="conv-name">${u.name}</div><div class="conv-time">${timeStr}</div></div><div class="conv-bottom"><div class="conv-preview ${isUnread ? 'unread' : ''}">${preview}</div>${isUnread ? '<span class="conv-unread-dot"></span>' : ''}</div></div>`;
+          row.innerHTML = `<div class="conv-avatar">${avatarHtml}<span class="online-dot"></span></div><div class="conv-body"><div class="conv-top"><div class="conv-name">${escapeHtml(u.name)}</div><div class="conv-time">${escapeHtml(timeStr)}</div></div><div class="conv-bottom"><div class="conv-preview ${isUnread ? 'unread' : ''}">${escapeHtml(preview)}</div>${isUnread ? '<span class="conv-unread-dot"></span>' : ''}</div></div>`;
           row.addEventListener('click', () => openChat(u)); chatListContainer.appendChild(row);
         });
       }
@@ -1868,7 +1489,7 @@
       async function openChat(u) {
         if (!u) return; active = u;
         const chatAvatar = document.getElementById('chatAvatar');
-        chatAvatar.innerHTML = u.avatar_url ? `<img src="${u.avatar_url}" alt="${u.name}">` : u.letter;
+        chatAvatar.innerHTML = u.avatar_url ? `<img src="${escapeHtml(u.avatar_url)}" alt="${escapeHtml(u.name)}">` : escapeHtml(u.letter);
         document.getElementById('chatUserName').textContent = `${u.name} • ${formatIdentityMeta(u.city, u.gender, u.birth_date)}`;
         showScreen('chatScreen'); await loadMessages(u.name);
       }
@@ -1930,7 +1551,7 @@
           const isNewCall = !pendingOffer && !peerConnection;
           callPeerId = fromId; pendingOffer = payload.sdp; pendingCallType = payload.callType === 'audio' ? 'audio' : 'video';
           incomingCallerName.textContent = caller.name;
-          incomingCallerAvatar.innerHTML = caller.avatar_url ? `<img src="${caller.avatar_url}" alt="${caller.name}">` : caller.letter;
+          incomingCallerAvatar.innerHTML = caller.avatar_url ? `<img src="${escapeHtml(caller.avatar_url)}" alt="${escapeHtml(caller.name)}">` : escapeHtml(caller.letter);
           if (incomingSub) incomingSub.textContent = pendingCallType === 'audio' ? 'Incoming • دەیەوێت بە دەنگ قسەت لەگەڵ بکات' : 'Incoming • دەیەوێت بە ڤیدیۆ قسەت لەگەڵ بکات';
           incomingCallBanner.classList.remove('hidden'); if (isNewCall) startIncomingRingTone();
         } else if (payload.type === 'answer' && peerConnection) {
@@ -2064,8 +1685,7 @@
         const city = document.getElementById('myCityInput').value;
         const gender = normalizeGender(myGenderInput?.value) || 'male';
         const birthDate = (myBirthDateInput?.value || getS('kurdchat_birth_date') || '').trim();
-        if (birthDate) setS('kurdchat_birth_date', birthDate);
-        else delS('kurdchat_birth_date');
+        if (birthDate) setS('kurdchat_birth_date', birthDate); else delS('kurdchat_birth_date');
         const curr = getCurrentUser(); const updatedUser = { ...curr, name, gender, birth_date: birthDate };
         setS('kurdchat_curr', JSON.stringify(updatedUser));
         document.getElementById('myNameDisplay').textContent = name; renderMyAvatar(name);
@@ -2077,14 +1697,10 @@
         setTimeout(() => { s.textContent = ''; }, 2500);
       });
 
-      renderStories();
-      renderMyAvatar('ک');
+      renderStories(); renderMyAvatar('ک');
       const cachedBirth = getS('kurdchat_birth_date');
       if (cachedBirth && myBirthDateInput) myBirthDateInput.value = cachedBirth;
-      fetchPosts();
-      fetchProfilesFromDb();
-      fetchLikesSummary();
-      subscribeProfilesRealtime();
+      fetchPosts(); fetchProfilesFromDb(); fetchLikesSummary(); subscribeProfilesRealtime(); subscribePostsRealtime();
 
       (async () => {
         if (sb) { const { data } = await sb.auth.getSession(); if (data?.session) await syncAuthSessionToApp(data.session); }
@@ -2106,3 +1722,4 @@
   </script>
   <script src="./chat-rooms.js?v=1"></script>
 </body>
+</html>
