@@ -221,7 +221,7 @@
     }
 
     /* Discover / Search Card Screen */
-    #discoverScreen { padding: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    #discoverScreen { padding: 12px 12px 66px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .discover-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .discover-card {
       width: 100%; border-radius: 22px; overflow: hidden;
@@ -250,7 +250,7 @@
       transform: rotate(12deg);
     }
     .discover-media {
-      width: 100%; height: 290px; border-radius: 16px; overflow: hidden;
+      width: 100%; height: 270px; border-radius: 16px; overflow: hidden;
       background: radial-gradient(circle at center, rgba(34, 197, 94, 0.16), #0b1c14);
       display: flex; align-items: center; justify-content: center;
     }
@@ -267,6 +267,37 @@
     .disc-btn.chat { background: #22c55e; color: #041109; }
     .disc-btn.skip { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.16); }
     .discover-counter { font-size: 12.5px; color: #9ca3af; font-weight: 700; }
+
+    /* Discover Gender Filter Bar */
+    .discover-gender-bar {
+      position: sticky;
+      bottom: 6px;
+      width: 100%;
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 13px;
+      background: rgba(10, 18, 14, 0.96);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      backdrop-filter: blur(8px);
+      z-index: 20;
+    }
+    .discover-gender-btn {
+      flex: 1;
+      padding: 7px 6px;
+      border: 0;
+      border-radius: 9px;
+      background: #142019;
+      color: #9ca3af;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .discover-gender-btn.active {
+      background: #22c55e;
+      color: #041109;
+    }
 
     /* Styled In-App Confirm Modal */
     .confirm-overlay {
@@ -571,6 +602,11 @@
 
         <section id="discoverScreen" class="screen">
           <div class="discover-wrap" id="discoverContainer"></div>
+          <div id="discoverGenderBar" class="discover-gender-bar" role="group" aria-label="فلتەری ڕەگەز">
+            <button type="button" class="discover-gender-btn active" data-gender="all">هەمووان</button>
+            <button type="button" class="discover-gender-btn" data-gender="male">♂ نێر</button>
+            <button type="button" class="discover-gender-btn" data-gender="female">♀ مێ</button>
+          </div>
         </section>
 
         <section id="likesScreen" class="screen">
@@ -773,6 +809,7 @@
       let likeCountsByUser = {};
       let likesTab = 'received';
       let discoverIndex = 0;
+      let discoverGenderFilter = 'all';
       let posts = [];
       let postComments = {};
       let openCommentsPostId = null;
@@ -835,6 +872,29 @@
       const navHeartCount = document.getElementById('navHeartCount');
       const typingIndicator = document.getElementById('typingIndicator');
       const chatUnreadDot = document.getElementById('chatUnreadDot');
+      const discoverGenderBar = document.getElementById('discoverGenderBar');
+
+      function normalizeGender(val) {
+        const g = String(val || '').trim().toLowerCase();
+        if (['male', 'm', 'نێر', 'man'].includes(g)) return 'male';
+        if (['female', 'f', 'مێ', 'woman'].includes(g)) return 'female';
+        return '';
+      }
+
+      function syncDiscoverGenderButtons() {
+        discoverGenderBar?.querySelectorAll('.discover-gender-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.gender === discoverGenderFilter);
+        });
+      }
+
+      discoverGenderBar?.querySelectorAll('.discover-gender-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          discoverGenderFilter = btn.dataset.gender || 'all';
+          discoverIndex = 0;
+          syncDiscoverGenderButtons();
+          renderDiscover();
+        });
+      });
 
       function compressImageFile(file, maxW, quality, cb) {
         const reader = new FileReader();
@@ -965,7 +1025,7 @@
         navBtns.forEach(b => b.classList.toggle('active', b.dataset.target === navId));
         if (id === 'chatListScreen' || id === 'chatScreen') chatUnreadDot.classList.add('hidden');
         if (id === 'likesScreen') renderLikesScreen();
-        if (id === 'discoverScreen') renderDiscover();
+        if (id === 'discoverScreen') { syncDiscoverGenderButtons(); renderDiscover(); }
       }
 
       function syncNavHeartState() {
@@ -1004,10 +1064,22 @@
       function renderDiscover() {
         const container = document.getElementById('discoverContainer');
         if (!container) return;
+        syncDiscoverGenderButtons();
         const c = cityFilter.value;
-        const pool = c === 'هەمووان' ? remoteProfiles : remoteProfiles.filter(u => u.city === c);
+        let pool = c === 'هەمووان' ? remoteProfiles : remoteProfiles.filter(u => u.city === c);
+        if (discoverGenderFilter !== 'all') {
+          pool = pool.filter(u => {
+            const g = normalizeGender(u.gender);
+            if (g) return g === discoverGenderFilter;
+            const txt = `${u.name || ''} ${u.bio || ''}`;
+            return discoverGenderFilter === 'female' ? txt.includes('♀') : txt.includes('♂');
+          });
+        }
         if (!pool.length) {
-          container.innerHTML = '<p style="color:#9ca3af;text-align:center;margin-top:40px;">هیچ پڕۆفایلێک لەم شارەدا نییە.</p>';
+          const msg = discoverGenderFilter === 'all'
+            ? 'هیچ پڕۆفایلێک لەم شارەدا نییە.'
+            : `هیچ پڕۆفایلێکی ${discoverGenderFilter === 'male' ? 'نێر' : 'مێ'} لەم فلتەرەدا نییە.`;
+          container.innerHTML = `<p style="color:#9ca3af;text-align:center;margin-top:40px;">${msg}</p>`;
           return;
         }
         if (discoverIndex >= pool.length) discoverIndex = 0;
@@ -1485,6 +1557,7 @@
           gender: p.gender || '', birth_date: p.birth_date || '',
           bio: p.bio || 'بەدوای هاوڕێیەتی و یەکترناسیندا دەگەڕێم.', avatar_url: p.avatar_url || '', letter: (p.name || 'ک').trim().charAt(0) || 'ک'
         }));
+        window.remoteProfiles = remoteProfiles;
         renderStories(); renderChatList(); renderLikesScreen(); renderDiscover();
       }
 
@@ -1806,7 +1879,7 @@
         typingChannel.send({ type: 'broadcast', event: 'typing', payload: { from: me.id, to: active.id, name: me.name } }).catch(() => {});
       });
 
-      cityFilter.addEventListener('change', () => { renderFeed(); renderDiscover(); });
+      cityFilter.addEventListener('change', () => { discoverIndex = 0; renderFeed(); renderDiscover(); });
       navBtns.forEach(b => b.addEventListener('click', () => {
         const target = b.dataset.target; showScreen(target);
         if (target === 'chatListScreen') fetchRecentMessagesForList();
@@ -2014,168 +2087,13 @@
 
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=51').catch(() => {}); });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=52').catch(() => {}); });
     }
     let deferredPrompt;
     const installBtn = document.getElementById('install-kurd-chat');
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; if (installBtn) installBtn.style.display = 'block'; });
     installBtn?.addEventListener('click', async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; installBtn.style.display = 'none'; });
   </script>
-<script src="./chat-rooms.js?v=1"></script>
-<script>window.addEventListener('load',function(){if(typeof renderChatList==='function'&&!window.__origRenderChatList){window.__origRenderChatList=renderChatList;window.renderChatList=function(){var f=document.querySelector('#chatRoomsBar .room-btn.active')?.dataset?.room||'all';if(f==='all'||!Array.isArray(window.remoteProfiles))return window.__origRenderChatList.apply(this,arguments);var p=window.remoteProfiles;window.remoteProfiles=p.filter(function(u){var g=String(u.gender||'').toLowerCase();return f==='male'?['male','m','نێر','man'].includes(g):['female','f','مێ','woman'].includes(g);});try{return window.__origRenderChatList.apply(this,arguments);}finally{window.remoteProfiles=p;}};}});</script>
-<script>
-(function(){
-  function applyRoomFilter(){
-    var active = document.querySelector('#chatRoomsBar .room-btn.active')?.dataset?.room || 'all';
-    document.querySelectorAll('#chatListContainer .conv-row').forEach(function(row){
-      if(active === 'all'){ row.style.display = ''; return; }
-      var txt = (row.textContent || '').toLowerCase();
-      var isMale = txt.includes('♂') || txt.includes('نێر') || txt.includes('male');
-      var isFemale = txt.includes('♀') || txt.includes('مێ') || txt.includes('female');
-      row.style.display = (active === 'male' ? isMale : isFemale) ? '' : 'none';
-    });
-  }
-  document.addEventListener('click', function(e){
-    if(e.target.closest('#chatRoomsBar .room-btn')) setTimeout(applyRoomFilter, 0);
-  });
-  var list = document.getElementById('chatListContainer');
-  if(list) new MutationObserver(applyRoomFilter).observe(list, { childList: true, subtree: true });
-})();
- <script>
-<script>
-(function () {
-  const BAR_ID = 'searchRoomsBar';
-  let filterG = 'all';
-  let timer = null;
-
-  function detectGender(txt) {
-    const t = String(txt || '').toLowerCase();
-    if (t.includes('♀') || t.includes('مێ') || t.includes('female')) return 'female';
-    if (t.includes('♂') || t.includes('نێر') || t.includes('male')) return 'male';
-    return '';
-  }
-
-  function ensureBar() {
-    let bar = document.getElementById(BAR_ID);
-    if (bar) return bar;
-
-    bar = document.createElement('div');
-    bar.id = BAR_ID;
-    bar.style.cssText = [
-      'position:fixed',
-      'left:16px',
-      'right:16px',
-      'bottom:90px',
-      'height:42px',
-      'z-index:2147483647',
-      'display:none',
-      'align-items:center',
-      'gap:8px',
-      'padding:4px',
-      'border-radius:14px',
-      'background:rgba(10,18,14,.97)',
-      'border:1px solid rgba(34,197,94,.45)',
-      'box-shadow:0 8px 24px rgba(0,0,0,.5)',
-      'backdrop-filter:blur(8px)',
-      'box-sizing:border-box'
-    ].join(';');
-
-    [['all', 'هەمووان'], ['male', '♂ نێر'], ['female', '♀ مێ']].forEach(([g, label]) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.dataset.g = g;
-      btn.textContent = label;
-      btn.style.cssText = [
-        'flex:1',
-        'height:100%',
-        'border-radius:10px',
-        'border:0',
-        'font-weight:700',
-        'font-size:13px',
-        'line-height:1',
-        'cursor:pointer',
-        'white-space:nowrap'
-      ].join(';');
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        filterG = g;
-        paint();
-        skipMismatch();
-      });
-      bar.appendChild(btn);
-    });
-
-    document.body.appendChild(bar);
-    paint();
-    return bar;
-  }
-
-  function paint() {
-    const bar = document.getElementById(BAR_ID);
-    if (!bar) return;
-    bar.querySelectorAll('button').forEach(btn => {
-      const active = btn.dataset.g === filterG;
-      btn.style.background = active ? '#22c55e' : '#142019';
-      btn.style.color = active ? '#041109' : '#9ca3af';
-    });
-  }
-
-  function isFeedView() {
-    const txt = document.body ? (document.body.innerText || '') : '';
-    return txt.includes('بڵاوکردنەوە') && txt.includes('مێشکتدا');
-  }
-
-  function findDiscoverCard() {
-    return [...document.querySelectorAll('div, section')].find(el => {
-      if (el.id === BAR_ID || el.closest('#' + BAR_ID)) return false;
-      const r = el.getBoundingClientRect();
-      const txt = el.textContent || '';
-      return r.height > 220 && r.width > 200 && txt.includes('چات');
-    }) || null;
-  }
-
-  function isDiscoverScreen() {
-    if (isFeedView()) return false;
-    return Boolean(findDiscoverCard());
-  }
-
-  function skipMismatch() {
-    if (filterG === 'all' || !isDiscoverScreen()) return;
-    const card = findDiscoverCard();
-    if (!card) return;
-    const g = detectGender(card.textContent || '');
-    if (g && g !== filterG) {
-      const skipBtn = [...card.querySelectorAll('button')].find(b => (b.textContent || '').trim() === '×');
-      if (skipBtn) skipBtn.click();
-    }
-  }
-
-  function sync() {
-    if (!document.body) return;
-    const bar = ensureBar();
-    const show = isDiscoverScreen();
-    bar.style.display = show ? 'flex' : 'none';
-    bar.style.visibility = show ? 'visible' : 'hidden';
-    bar.style.pointerEvents = show ? 'auto' : 'none';
-
-    if (show && filterG !== 'all') {
-      clearTimeout(timer);
-      timer = setTimeout(skipMismatch, 150);
-    }
-  }
-
-  document.addEventListener('click', () => setTimeout(sync, 90), true);
-  window.addEventListener('hashchange', sync);
-  window.addEventListener('popstate', sync);
-  window.addEventListener('load', () => {
-    sync();
-    setInterval(sync, 600);
-    new MutationObserver(() => {
-      clearTimeout(timer);
-      timer = setTimeout(sync, 120);
-    }).observe(document.body, { childList: true, subtree: true });
-  });
-})();
-</script>  
+  <script src="./chat-rooms.js?v=1"></script>
 </body>
 </html>
