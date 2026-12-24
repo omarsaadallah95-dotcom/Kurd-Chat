@@ -220,8 +220,14 @@
       padding: 0 12px; font-weight: 800; font-size: 12.5px; cursor: pointer;
     }
 
-    /* Discover / Search Card Screen */
-    #discoverScreen { position: relative; padding: 10px 12px 62px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    /* Discover / Search Card Screen (Filter on top, Card below) */
+    #discoverScreen {
+      position: relative;
+      padding: 10px 12px 18px;
+      gap: 10px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     .discover-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .discover-card {
       width: 100%; border-radius: 22px; overflow: hidden;
@@ -250,7 +256,7 @@
       transform: rotate(12deg);
     }
     .discover-media {
-      width: 100%; height: 260px; border-radius: 16px; overflow: hidden;
+      width: 100%; height: 240px; border-radius: 16px; overflow: hidden;
       background: radial-gradient(circle at center, rgba(34, 197, 94, 0.16), #0b1c14);
       display: flex; align-items: center; justify-content: center;
     }
@@ -268,12 +274,10 @@
     .disc-btn.skip { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.16); }
     .discover-counter { font-size: 12px; color: #9ca3af; font-weight: 700; line-height: 1.2; }
 
-    /* Discover Gender Filter Bar */
+    /* Discover Gender Filter Bar (Top) */
     .discover-gender-bar {
-      position: absolute;
-      bottom: 8px;
-      left: 12px;
-      right: 12px;
+      width: 100%;
+      flex-shrink: 0;
       display: flex;
       gap: 6px;
       padding: 4px;
@@ -602,12 +606,12 @@
         </section>
 
         <section id="discoverScreen" class="screen">
-          <div class="discover-wrap" id="discoverContainer"></div>
           <div id="discoverGenderBar" class="discover-gender-bar" role="group" aria-label="فلتەری ڕەگەز">
             <button type="button" class="discover-gender-btn active" data-gender="all">هەمووان</button>
             <button type="button" class="discover-gender-btn" data-gender="male">♂ نێر</button>
             <button type="button" class="discover-gender-btn" data-gender="female">♀ مێ</button>
           </div>
+          <div class="discover-wrap" id="discoverContainer"></div>
         </section>
 
         <section id="likesScreen" class="screen">
