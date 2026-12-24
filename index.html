@@ -2021,5 +2021,26 @@
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; if (installBtn) installBtn.style.display = 'block'; });
     installBtn?.addEventListener('click', async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; installBtn.style.display = 'none'; });
   </script>
+<script src="./chat-rooms.js?v=1"></script>
+<script>window.addEventListener('load',function(){if(typeof renderChatList==='function'&&!window.__origRenderChatList){window.__origRenderChatList=renderChatList;window.renderChatList=function(){var f=document.querySelector('#chatRoomsBar .room-btn.active')?.dataset?.room||'all';if(f==='all'||!Array.isArray(window.remoteProfiles))return window.__origRenderChatList.apply(this,arguments);var p=window.remoteProfiles;window.remoteProfiles=p.filter(function(u){var g=String(u.gender||'').toLowerCase();return f==='male'?['male','m','نێر','man'].includes(g):['female','f','مێ','woman'].includes(g);});try{return window.__origRenderChatList.apply(this,arguments);}finally{window.remoteProfiles=p;}};}});</script>
+<script>
+(function(){
+  function applyRoomFilter(){
+    var active = document.querySelector('#chatRoomsBar .room-btn.active')?.dataset?.room || 'all';
+    document.querySelectorAll('#chatListContainer .conv-row').forEach(function(row){
+      if(active === 'all'){ row.style.display = ''; return; }
+      var txt = (row.textContent || '').toLowerCase();
+      var isMale = txt.includes('♂') || txt.includes('نێر') || txt.includes('male');
+      var isFemale = txt.includes('♀') || txt.includes('مێ') || txt.includes('female');
+      row.style.display = (active === 'male' ? isMale : isFemale) ? '' : 'none';
+    });
+  }
+  document.addEventListener('click', function(e){
+    if(e.target.closest('#chatRoomsBar .room-btn')) setTimeout(applyRoomFilter, 0);
+  });
+  var list = document.getElementById('chatListContainer');
+  if(list) new MutationObserver(applyRoomFilter).observe(list, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
