@@ -2182,5 +2182,115 @@
     });
   })();
   </script>  
+<script>
+(function () {
+  const BAR_ID = 'searchRoomsBar';
+  let filterG = 'all';
+
+  function detectGender(txt) {
+    const t = String(txt || '').toLowerCase();
+    if (t.includes('♀') || t.includes('مێ') || t.includes('female')) return 'female';
+    if (t.includes('♂') || t.includes('نێر') || t.includes('male')) return 'male';
+    return '';
+  }
+
+  function ensureBar() {
+    let bar = document.getElementById(BAR_ID);
+    if (bar) return bar;
+
+    bar = document.createElement('div');
+    bar.id = BAR_ID;
+    bar.style.cssText = [
+      'position:fixed',
+      'top:58px',
+      'left:10px',
+      'right:10px',
+      'z-index:99999',
+      'display:none',
+      'gap:6px',
+      'padding:4px',
+      'border-radius:12px',
+      'background:rgba(10,18,14,.96)',
+      'border:1px solid rgba(34,197,94,.4)',
+      'backdrop-filter:blur(8px)'
+    ].join(';');
+
+    [['all', 'هەمووان'], ['male', '♂ نێر'], ['female', '♀ مێ']].forEach(([g, label]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.g = g;
+      btn.textContent = label;
+      btn.style.cssText = 'flex:1;padding:6px;border-radius:9px;border:0;font-weight:700;font-size:12px;cursor:pointer';
+      btn.addEventListener('click', () => {
+        filterG = g;
+        paint();
+        skipMismatch();
+      });
+      bar.appendChild(btn);
+    });
+
+    document.body.appendChild(bar);
+    paint();
+    return bar;
+  }
+
+  function paint() {
+    const bar = document.getElementById(BAR_ID);
+    if (!bar) return;
+    bar.querySelectorAll('button').forEach(btn => {
+      const active = btn.dataset.g === filterG;
+      btn.style.background = active ? '#22c55e' : '#142019';
+      btn.style.color = active ? '#041109' : '#9ca3af';
+    });
+  }
+
+  function getActiveNavLabel() {
+    const navButtons = [...document.querySelectorAll('nav button, nav a, footer button, footer a, [role="tab"]')];
+    const active = navButtons.find(el => {
+      const cls = String(el.className || '');
+      const aria = el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-current') === 'page';
+      return aria || /active|selected|current/i.test(cls);
+    });
+    return (active?.textContent || '').trim();
+  }
+
+  function isDiscoverScreen() {
+    const txt = document.body.innerText || '';
+    const nav = getActiveNavLabel();
+    if (nav.includes('فید') || txt.includes('بڵاوکردنەوە') || txt.includes('مێشکتدا')) return false;
+    if (nav.includes('گەڕان')) return true;
+    return txt.includes('هەموو شارهکان') && !txt.includes('وێنە');
+  }
+
+  function skipMismatch() {
+    if (filterG === 'all' || !isDiscoverScreen()) return;
+    const card = [...document.querySelectorAll('div, section')].find(el => {
+      const r = el.getBoundingClientRect();
+      return r.height > 260 && r.width > 240 && r.top > 80 && (el.textContent || '').includes('چات');
+    });
+    if (!card) return;
+    const g = detectGender(card.textContent || '');
+    if (g && g !== filterG) {
+      const skipBtn = [...card.querySelectorAll('button')].find(b => (b.textContent || '').trim() === '×');
+      if (skipBtn) skipBtn.click();
+    }
+  }
+
+  function sync() {
+    const bar = ensureBar();
+    const show = isDiscoverScreen();
+    bar.style.display = show ? 'flex' : 'none';
+    if (show && filterG !== 'all') setTimeout(skipMismatch, 150);
+  }
+
+  document.addEventListener('click', () => setTimeout(sync, 80), true);
+  window.addEventListener('hashchange', sync);
+  window.addEventListener('popstate', sync);
+  window.addEventListener('load', () => {
+    sync();
+    new MutationObserver(() => setTimeout(sync, 120)).observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
 </body>
 </html>
