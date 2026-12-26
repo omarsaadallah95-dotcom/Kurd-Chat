@@ -15,7 +15,7 @@
   <script>
     const SUPABASE_URL = 'https://xdrjksrnntibywcaeoix.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhkcmprc3JubnRpYnl3Y2Flb2l4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NzgwNjEsImV4cCI6MjExMzQ1NDA2MX0.ubDqsu9sbbGfHE9aYTnVoJLlZAaKGOKg7xOOPcilpgo';
-    const VAPID_PUBLIC_KEY = ''; // ئەگەر Web Pushـی سێرڤەرت هەیە VAPID Public Key لێرە دابنێ
+    const VAPID_PUBLIC_KEY = '';
     window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   </script>
   <style>
@@ -848,15 +848,21 @@
       async function uploadDataUrlToStorage(dataUrl, folder, ext) {
         if (!sb || !dataUrl || !dataUrl.startsWith('data:')) return dataUrl;
         try {
+          const mimeMatch = dataUrl.match(/^data:([^;]+);base64,/);
+          const detectedMime = mimeMatch ? mimeMatch[1] : undefined;
           const res = await fetch(dataUrl);
           const blob = await res.blob();
+          const finalMime = blob.type || detectedMime || undefined;
           const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-          const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, blob, { upsert: false, contentType: blob.type || undefined });
-          if (error) return dataUrl;
+          const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, blob, {
+            upsert: false,
+            contentType: finalMime
+          });
+          if (error) return '';
           const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
-          return data?.publicUrl || dataUrl;
+          return data?.publicUrl || '';
         } catch (e) {
-          return dataUrl;
+          return '';
         }
       }
 
@@ -1740,7 +1746,21 @@
           const img = document.createElement('img'); img.className = 'msg-img'; img.src = content.slice(IMG_PREFIX.length); img.alt = 'وێنەی چات';
           d.appendChild(img);
         } else if (isAud) {
-          const aud = document.createElement('audio'); aud.className = 'msg-audio'; aud.controls = true; aud.src = content.slice(AUDIO_PREFIX.length);
+          const src = content.slice(AUDIO_PREFIX.length);
+          const aud = document.createElement('audio');
+          aud.className = 'msg-audio';
+          aud.controls = true;
+          aud.preload = 'metadata';
+          aud.src = src;
+          aud.addEventListener('error', () => {
+            if (aud.dataset.failed) return;
+            aud.dataset.failed = '1';
+            const note = document.createElement('div');
+            note.style.fontSize = '11px';
+            note.style.opacity = '0.85';
+            note.textContent = 'دەنگەکە نەکرایەوە (فایلی کۆن یان Storage)';
+            aud.replaceWith(note);
+          });
           d.appendChild(aud);
         } else {
           const textNode = document.createElement('div'); textNode.textContent = content; d.appendChild(textNode);
@@ -1939,40 +1959,76 @@
         const file = e.target.files?.[0]; if (!file || !active) return;
         compressImageFile(file, 520, 0.72, async (dataUrl) => {
           const url = await uploadDataUrlToStorage(dataUrl, 'chat-images', 'jpg');
+          if (!url) { addMsg('بارکردنی وێنە سەرکەوتوو نەبوو.', 'error'); return; }
           await sendChatPayload(IMG_PREFIX + url);
         });
         chatImageFile.value = '';
       });
 
-      let mediaRecorder = null, audioChunks = [], isRecordingAudio = false;
+      let mediaRecorder = null, audioChunks = [], isRecordingAudio = false, currentAudioMime = 'audio/mp4';
+
+      function pickSupportedAudioMime() {
+        const types = [
+          'audio/mp4',
+          'audio/aac',
+          'audio/webm;codecs=opus',
+          'audio/webm',
+          'audio/ogg;codecs=opus'
+        ];
+        if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+        return types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+      }
+
       voiceNoteBtn?.addEventListener('click', async () => {
         if (!active) return;
         if (!isRecordingAudio) {
           try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             audioChunks = [];
-            mediaRecorder = new MediaRecorder(stream);
-            mediaRecorder.ondataavailable = ev => { if (ev.data.size > 0) audioChunks.push(ev.data); };
+            const mimeType = pickSupportedAudioMime();
+            mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+            currentAudioMime = mediaRecorder.mimeType || mimeType || 'audio/mp4';
+
+            mediaRecorder.ondataavailable = ev => {
+              if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+            };
             mediaRecorder.onstop = async () => {
               stream.getTracks().forEach(t => t.stop());
-              const blob = new Blob(audioChunks, { type: 'audio/webm' });
+              const blob = new Blob(audioChunks, { type: currentAudioMime });
+              if (!blob.size) {
+                addMsg('تۆمارکردنی دەنگ بەتاڵ بوو.', 'error');
+                return;
+              }
+              const ext = currentAudioMime.includes('mp4') || currentAudioMime.includes('aac') || currentAudioMime.includes('m4a')
+                ? 'm4a'
+                : (currentAudioMime.includes('ogg') ? 'ogg' : 'webm');
+
               const reader = new FileReader();
               reader.onload = async () => {
-                const url = await uploadDataUrlToStorage(reader.result, 'voice-notes', 'webm');
-                await sendChatPayload(AUDIO_PREFIX + url);
+                const dataUrl = String(reader.result || '');
+                const url = await uploadDataUrlToStorage(dataUrl, 'voice-notes', ext);
+                const finalSrc = url || (dataUrl.length <= 1_200_000 ? dataUrl : '');
+                if (!finalSrc) {
+                  addMsg('بارکردنی دەنگ سەرکەوتوو نەبوو؛ bucketـی media لە Supabase بپشکنە.', 'error');
+                  return;
+                }
+                await sendChatPayload(AUDIO_PREFIX + finalSrc);
               };
               reader.readAsDataURL(blob);
             };
+
             mediaRecorder.start();
             isRecordingAudio = true;
             voiceNoteBtn.classList.add('recording');
             voiceNoteBtn.textContent = '⏹';
-          } catch (e) {}
+          } catch (err) {
+            addMsg('مۆڵەتی مایک نەدرا یان پشتگیری ناکرێت.', 'error');
+          }
         } else {
           isRecordingAudio = false;
           voiceNoteBtn.classList.remove('recording');
           voiceNoteBtn.textContent = '🎙';
-          mediaRecorder?.stop();
+          try { mediaRecorder?.stop(); } catch (e) {}
         }
       });
 
