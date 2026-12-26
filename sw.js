@@ -32,7 +32,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // بۆ index.html و داواکارییەکانی پەڕە: Network First (تا کۆدی نوێ خێرا بگات)
   if (req.mode === 'navigate' || url.pathname.endsWith('/index.html')) {
     event.respondWith(
       fetch(req)
@@ -48,7 +47,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // بۆ فایلە جێگیرەکان: Cache First + نوێکردنەوەی باکگراوند
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
