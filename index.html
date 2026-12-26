@@ -279,7 +279,6 @@
     .blocked-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #121c17; border: 1px solid rgba(239, 68, 68, 0.25); font-size: 12.5px; }
     .unblock-mini-btn { border: 0; border-radius: 8px; background: #22c55e; color: #041109; font-weight: 800; padding: 4px 10px; font-size: 11.5px; cursor: pointer; }
 
-    /* Admin Panel Styles */
     .admin-panel-box {
       margin-top: 14px;
       padding: 12px;
@@ -2086,13 +2085,7 @@
       let mediaRecorder = null, audioChunks = [], isRecordingAudio = false, currentAudioMime = 'audio/mp4';
 
       function pickSupportedAudioMime() {
-        const types = [
-          'audio/mp4',
-          'audio/aac',
-          'audio/webm;codecs=opus',
-          'audio/webm',
-          'audio/ogg;codecs=opus'
-        ];
+        const types = ['audio/mp4', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
         if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
         return types.find(t => MediaRecorder.isTypeSupported(t)) || '';
       }
@@ -2106,46 +2099,26 @@
             const mimeType = pickSupportedAudioMime();
             mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
             currentAudioMime = mediaRecorder.mimeType || mimeType || 'audio/mp4';
-
-            mediaRecorder.ondataavailable = ev => {
-              if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
-            };
+            mediaRecorder.ondataavailable = ev => { if (ev.data && ev.data.size > 0) audioChunks.push(ev.data); };
             mediaRecorder.onstop = async () => {
               stream.getTracks().forEach(t => t.stop());
               const blob = new Blob(audioChunks, { type: currentAudioMime });
-              if (!blob.size) {
-                addMsg('تۆمارکردنی دەنگ بەتاڵ بوو.', 'error');
-                return;
-              }
-              const ext = currentAudioMime.includes('mp4') || currentAudioMime.includes('aac') || currentAudioMime.includes('m4a')
-                ? 'm4a'
-                : (currentAudioMime.includes('ogg') ? 'ogg' : 'webm');
-
+              if (!blob.size) { addMsg('تۆمارکردنی دەنگ بەتاڵ بوو.', 'error'); return; }
+              const ext = currentAudioMime.includes('mp4') || currentAudioMime.includes('aac') || currentAudioMime.includes('m4a') ? 'm4a' : (currentAudioMime.includes('ogg') ? 'ogg' : 'webm');
               const reader = new FileReader();
               reader.onload = async () => {
                 const dataUrl = String(reader.result || '');
                 const url = await uploadDataUrlToStorage(dataUrl, 'voice-notes', ext);
                 const finalSrc = url || (dataUrl.length <= 1_200_000 ? dataUrl : '');
-                if (!finalSrc) {
-                  addMsg('بارکردنی دەنگ سەرکەوتوو نەبوو؛ bucketـی media لە Supabase بپشکنە.', 'error');
-                  return;
-                }
+                if (!finalSrc) { addMsg('بارکردنی دەنگ سەرکەوتوو نەبوو؛ bucketـی media لە Supabase بپشکنە.', 'error'); return; }
                 await sendChatPayload(AUDIO_PREFIX + finalSrc);
               };
               reader.readAsDataURL(blob);
             };
-
-            mediaRecorder.start();
-            isRecordingAudio = true;
-            voiceNoteBtn.classList.add('recording');
-            voiceNoteBtn.textContent = '⏹';
-          } catch (err) {
-            addMsg('مۆڵەتی مایک نەدرا یان پشتگیری ناکرێت.', 'error');
-          }
+            mediaRecorder.start(); isRecordingAudio = true; voiceNoteBtn.classList.add('recording'); voiceNoteBtn.textContent = '⏹';
+          } catch (err) { addMsg('مۆڵەتی مایک نەدرا یان پشتگیری ناکرێت.', 'error'); }
         } else {
-          isRecordingAudio = false;
-          voiceNoteBtn.classList.remove('recording');
-          voiceNoteBtn.textContent = '🎙';
+          isRecordingAudio = false; voiceNoteBtn.classList.remove('recording'); voiceNoteBtn.textContent = '🎙';
           try { mediaRecorder?.stop(); } catch (e) {}
         }
       });
@@ -2168,7 +2141,6 @@
       document.getElementById('sendChatBtn').addEventListener('click', sendMsg);
       chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
 
-      // WebRTC Audio & Video Calling with TURN Server Support
       const videoModal = document.getElementById('videoModal');
       const localVideo = document.getElementById('localVideo');
       const remoteVideo = document.getElementById('remoteVideo');
@@ -2189,11 +2161,7 @@
           { urls: 'stun:stun.l.google.com:19302' },
           { urls: 'stun:stun1.l.google.com:19302' },
           {
-            urls: [
-              'turn:openrelay.metered.ca:80',
-              'turn:openrelay.metered.ca:443',
-              'turn:openrelay.metered.ca:443?transport=tcp'
-            ],
+            urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'],
             username: 'openrelayproject',
             credential: 'openrelayproject'
           }
@@ -2201,21 +2169,11 @@
         iceCandidatePoolSize: 10
       };
 
-      let peerConnection = null;
-      let localStream = null;
-      let callPeerId = null;
-      let pendingOffer = null;
-      let pendingCallType = 'video';
-      let pendingIceCandidates = [];
-      let micMuted = false;
-      let camMuted = false;
-      let speakerOff = false;
-      let callTimerInterval = null;
-      let callSeconds = 0;
+      let peerConnection = null, localStream = null, callPeerId = null, pendingOffer = null, pendingCallType = 'video', pendingIceCandidates = [];
+      let micMuted = false, camMuted = false, speakerOff = false, callTimerInterval = null, callSeconds = 0;
 
       function startCallTimer() {
-        stopCallTimer();
-        callSeconds = 0;
+        stopCallTimer(); callSeconds = 0;
         callTimerInterval = setInterval(() => {
           callSeconds += 1;
           videoStatus.textContent = `پەیوەندی چالاکە • ${String(Math.floor(callSeconds / 60)).padStart(2, '0')}:${String(callSeconds % 60).padStart(2, '0')}`;
@@ -2239,12 +2197,7 @@
           incomingCallBanner.classList.remove('hidden');
           if (isNewCall) {
             startIncomingRingTone();
-            await showExternalAlert(
-              pendingCallType === 'audio' ? '📞 پەیوەندیی دەنگیی هاتوو' : '📹 پەیوەندیی ڤیدیۆیی هاتوو',
-              `${caller.name} پەیوەندیت پێوە دەکات`,
-              'kurdchat-call',
-              { callFromId: fromId }
-            );
+            await showExternalAlert(pendingCallType === 'audio' ? '📞 پەیوەندیی دەنگیی هاتوو' : '📹 پەیوەندیی ڤیدیۆیی هاتوو', `${caller.name} پەیوەندیت پێوە دەکات`, 'kurdchat-call', { callFromId: fromId, callType: pendingCallType });
           }
         } else if (payload.type === 'answer' && peerConnection) {
           clearRingRetry(); stopIncomingRingTone();
@@ -2252,9 +2205,7 @@
         } else if (payload.type === 'ice' && payload.candidate) {
           if (peerConnection && peerConnection.remoteDescription) { try { await peerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch (e) {} }
           else pendingIceCandidates.push(payload.candidate);
-        } else if (payload.type === 'hangup' || payload.type === 'decline') {
-          endCall(false);
-        }
+        } else if (payload.type === 'hangup' || payload.type === 'decline') { endCall(false); }
       }
 
       async function sendSignal(targetUserId, payload) {
@@ -2274,7 +2225,16 @@
 
       async function triggerVoipPush(targetUserId, callerName, callType = 'video') {
         if (!sb || !targetUserId) return;
-        try { await sb.functions.invoke('smooth-service', { body: { targetUserId, callerName: callerName || 'هاوڕێ', callType } }); } catch (e) {}
+        try {
+          await sb.functions.invoke('smooth-service', {
+            body: {
+              targetUserId,
+              callerName: callerName || 'هاوڕێ',
+              callType,
+              data: { callFromId: getCurrentUser().id, callType }
+            }
+          });
+        } catch (e) {}
       }
 
       async function ensureLocalMedia(withVideo = true) {
@@ -2471,8 +2431,12 @@
         const { data } = await sb.auth.getSession();
         if (data?.session) await syncAuthSessionToApp(data.session);
         const qp = new URLSearchParams(window.location.search);
+        const callFromId = qp.get('callFrom');
         if (qp.get('room') === 'public') {
           openChat({ id: PUBLIC_ROOM_RECEIVER, name: 'ژووری چاتی گشتی', isPublicRoom: true, letter: '🌐' });
+        } else if (callFromId) {
+          const peer = remoteProfiles.find(p => p.id === callFromId);
+          if (peer) openChat(peer);
         } else if (qp.get('chatEmail')) {
           const peer = remoteProfiles.find(p => sameText(p.email, qp.get('chatEmail')));
           if (peer) openChat(peer);
