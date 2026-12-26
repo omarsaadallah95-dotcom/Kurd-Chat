@@ -15,6 +15,7 @@
   <script>
     const SUPABASE_URL = 'https://xdrjksrnntibywcaeoix.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhkcmprc3JubnRpYnl3Y2Flb2l4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NzgwNjEsImV4cCI6MjExMzQ1NDA2MX0.ubDqsu9sbbGfHE9aYTnVoJLlZAaKGOKg7xOOPcilpgo';
+    const VAPID_PUBLIC_KEY = ''; // ئەگەر Web Pushـی سێرڤەرت هەیە VAPID Public Key لێرە دابنێ
     window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   </script>
   <style>
@@ -278,7 +279,6 @@
     .blocked-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #121c17; border: 1px solid rgba(239, 68, 68, 0.25); font-size: 12.5px; }
     .unblock-mini-btn { border: 0; border-radius: 8px; background: #22c55e; color: #041109; font-weight: 800; padding: 4px 10px; font-size: 11.5px; cursor: pointer; }
 
-    /* Full-Screen Video Call (Edge-to-Edge) */
     .video-modal { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: 100vw; background: #000; z-index: 9999; display: flex; overflow: hidden; }
     .video-box { position: relative; height: 100%; width: 100%; max-width: 100%; padding: 0; gap: 0; text-align: center; overflow: hidden; }
     .webrtc-stage { position: fixed; inset: 0; width: 100%; height: 100%; min-height: 0; border-radius: 0; overflow: hidden; background: #000; border: 0; z-index: 1; }
@@ -651,6 +651,35 @@
       const isValidEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
       const sameText = (a, b) => (a || '').toString().trim().toLowerCase() === (b || '').toString().trim().toLowerCase();
 
+      function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const rawData = window.atob(base64);
+        return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
+      }
+
+      async function registerPushSubscription(userId) {
+        if (!sb || !userId || !VAPID_PUBLIC_KEY) return;
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          let sub = await reg.pushManager.getSubscription();
+          if (!sub) {
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+            });
+          }
+          if (sub) {
+            await sb.from('push_subscriptions').upsert({
+              user_id: userId,
+              subscription: sub.toJSON(),
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'user_id' }).catch(() => {});
+          }
+        } catch (e) {}
+      }
+
       function getBlockedSet() {
         try { return new Set(JSON.parse(getS('kurdchat_blocked_v1') || '[]')); } catch (e) { return new Set(); }
       }
@@ -673,7 +702,6 @@
         return !already;
       }
 
-      // Clear History (Per-user local cutoff timestamp)
       function getClearCutoffMap() {
         try { return JSON.parse(getS('kurdchat_clear_cutoffs_v1') || '{}'); } catch (e) { return {}; }
       }
@@ -695,7 +723,6 @@
         setS('kurdchat_clear_cutoffs_v1', JSON.stringify(map));
       }
 
-      // Background / External Alert Helper
       function isAppInBackground() {
         return document.hidden || document.visibilityState === 'hidden' || !document.hasFocus();
       }
@@ -1523,6 +1550,7 @@
         document.getElementById('myCityDisplay').textContent = `${formatIdentityMeta(city, gender, birthDate)} • ئۆنلاین`;
         renderMyAvatar(name); renderBlockedUsersList(); syncQueueUI();
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+        registerPushSubscription(user.id);
         upsertProfileToDb({ ...user, gender, birth_date: birthDate }).then(() => {
           fetchProfilesFromDb(); fetchLikesSummary(); fetchPosts(); fetchRecentMessagesForList();
           subscribeProfilesRealtime(); subscribePostsRealtime(); subscribePresence({ ...user, name });
@@ -2233,6 +2261,22 @@
         statusEl.textContent = 'پاسۆرد بە سەرکەوتوویی گۆڕدرا.'; setTimeout(() => { statusEl.textContent = ''; }, 2500);
       });
 
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', (event) => {
+          if (event.data?.type !== 'NOTIFICATION_CLICK') return;
+          const d = event.data.data || {};
+          if (d.isPublic) {
+            openChat({ id: PUBLIC_ROOM_RECEIVER, name: 'ژووری چاتی گشتی', isPublicRoom: true, letter: '🌐' });
+          } else if (d.senderEmail) {
+            const peer = remoteProfiles.find(p => sameText(p.email, d.senderEmail));
+            if (peer) openChat(peer);
+          } else if (d.callFromId) {
+            const peer = remoteProfiles.find(p => p.id === d.callFromId);
+            if (peer) openChat(peer);
+          }
+        });
+      }
+
       window.addEventListener('online', () => { syncQueueUI(); document.getElementById('retryQueueBtn')?.click(); });
       window.addEventListener('offline', syncQueueUI);
       document.addEventListener('visibilitychange', () => {
@@ -2246,7 +2290,18 @@
       const cachedBirth = getS('kurdchat_birth_date'); if (cachedBirth && myBirthDateInput) myBirthDateInput.value = cachedBirth;
       fetchPosts(); fetchProfilesFromDb(); fetchLikesSummary(); subscribeProfilesRealtime(); subscribePostsRealtime();
 
-      (async () => { if (sb) { const { data } = await sb.auth.getSession(); if (data?.session) await syncAuthSessionToApp(data.session); } })();
+      (async () => {
+        if (!sb) return;
+        const { data } = await sb.auth.getSession();
+        if (data?.session) await syncAuthSessionToApp(data.session);
+        const qp = new URLSearchParams(window.location.search);
+        if (qp.get('room') === 'public') {
+          openChat({ id: PUBLIC_ROOM_RECEIVER, name: 'ژووری چاتی گشتی', isPublicRoom: true, letter: '🌐' });
+        } else if (qp.get('chatEmail')) {
+          const peer = remoteProfiles.find(p => sameText(p.email, qp.get('chatEmail')));
+          if (peer) openChat(peer);
+        }
+      })();
     })();
   </script>
   <button id="install-kurd-chat" style="display:none;position:fixed;bottom:16px;left:16px;z-index:9999;padding:10px 14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;">
