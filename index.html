@@ -229,16 +229,17 @@
     .conv-preview.unread { color: #ecfdf5; font-weight: 700; }
     .conv-unread-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
 
-    .chat-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: #0d1411; border-bottom: 1px solid rgba(34, 197, 94, 0.2); flex-shrink: 0; }
-    .chat-user-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; overflow: hidden; }
+    .chat-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 12px; background: #0d1411; border-bottom: 1px solid rgba(34, 197, 94, 0.2); flex-shrink: 0; }
+    .chat-user-info { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; overflow: hidden; }
     .chat-user-text { min-width: 0; overflow: hidden; text-align: right; }
-    .chat-user-info h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; line-height: 1.25; }
+    .chat-user-info h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14.5px; line-height: 1.25; }
     .mini-avatar { width: 36px; height: 36px; border-radius: 50%; background: #22c55e; color: #041109; display: flex; align-items: center; justify-content: center; font-weight: 800; overflow: hidden; flex-shrink: 0; }
     .mini-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
     .chat-user-info span { display: block; font-size: 11px; color: #4ade80; }
     .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.1); color: #fff; cursor: pointer; flex-shrink: 0; }
-    .video-call-btn { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); padding: 6px 9px; border-radius: 999px; cursor: pointer; flex-shrink: 0; font-size: 12px; }
-    .block-btn { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); padding: 6px 9px; border-radius: 999px; cursor: pointer; flex-shrink: 0; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .video-call-btn { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); padding: 6px 8px; border-radius: 999px; cursor: pointer; flex-shrink: 0; font-size: 12px; }
+    .clear-chat-btn { background: rgba(148, 163, 184, 0.14); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35); padding: 6px 8px; border-radius: 999px; cursor: pointer; flex-shrink: 0; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .block-btn { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); padding: 6px 8px; border-radius: 999px; cursor: pointer; flex-shrink: 0; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .chat-messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; -webkit-overflow-scrolling: touch; }
     .msg { position: relative; max-width: 78%; padding: 9px 13px; border-radius: 15px; font-size: 14px; word-break: break-word; }
     .msg-sender-tag { font-size: 10.5px; font-weight: 800; color: #86efac; margin-bottom: 3px; }
@@ -504,7 +505,8 @@
                 <span id="chatOnlineStatus">ئۆنلاین</span>
               </div>
             </div>
-            <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;" id="chatHeaderActions">
+            <div style="display:flex; gap:4px; align-items:center; flex-shrink:0;" id="chatHeaderActions">
+              <button type="button" id="clearChatBtn" class="clear-chat-btn" title="پاککردنەوەی چات لە لای خۆت">پاککردنەوە</button>
               <button type="button" id="blockPeerBtn" class="block-btn">بلۆک</button>
               <button type="button" id="startAudioBtn" class="video-call-btn">📞</button>
               <button type="button" id="startVideoBtn" class="video-call-btn">📹</button>
@@ -671,6 +673,58 @@
         return !already;
       }
 
+      // Clear History (Per-user local cutoff timestamp)
+      function getClearCutoffMap() {
+        try { return JSON.parse(getS('kurdchat_clear_cutoffs_v1') || '{}'); } catch (e) { return {}; }
+      }
+      function getChatThreadKey(peer) {
+        if (!peer) return '';
+        if (peer.isPublicRoom) return PUBLIC_ROOM_RECEIVER;
+        return peer.id ? `id:${peer.id}` : `email:${normalizeEmail(peer.email || peer.name)}`;
+      }
+      function getClearCutoff(peer) {
+        const key = getChatThreadKey(peer);
+        if (!key) return 0;
+        return Number(getClearCutoffMap()[key] || 0);
+      }
+      function setClearCutoff(peer, tsMs) {
+        const key = getChatThreadKey(peer);
+        if (!key) return;
+        const map = getClearCutoffMap();
+        map[key] = Number(tsMs || Date.now());
+        setS('kurdchat_clear_cutoffs_v1', JSON.stringify(map));
+      }
+
+      // Background / External Alert Helper
+      function isAppInBackground() {
+        return document.hidden || document.visibilityState === 'hidden' || !document.hasFocus();
+      }
+      async function showExternalAlert(title, body, tag, targetData = {}) {
+        if (!isAppInBackground()) return;
+        if ('Notification' in window && Notification.permission === 'default') {
+          try { await Notification.requestPermission(); } catch (e) {}
+        }
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        try {
+          if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+            const reg = await navigator.serviceWorker.ready;
+            await reg.showNotification(title, {
+              body,
+              tag: tag || 'kurdchat-alert',
+              renotify: true,
+              icon: './icon-512.png.JPEG?v=52',
+              badge: './icon-512.png.JPEG?v=52',
+              data: targetData
+            });
+            return;
+          }
+        } catch (e) {}
+        try {
+          const n = new Notification(title, { body, tag: tag || 'kurdchat-alert', icon: './icon-512.png.JPEG?v=52' });
+          n.onclick = () => { window.focus(); n.close(); };
+        } catch (e) {}
+      }
+
       function calcAge(birthDateStr) {
         if (!birthDateStr) return null;
         const dob = new Date(birthDateStr);
@@ -736,7 +790,6 @@
       confirmCancelBtn?.addEventListener('click', () => { confirmModal.classList.add('hidden'); if (confirmResolver) { confirmResolver(false); confirmResolver = null; } });
       confirmOkBtn?.addEventListener('click', () => { confirmModal.classList.add('hidden'); if (confirmResolver) { confirmResolver(true); confirmResolver = null; } });
 
-      // Offline Retry Queue
       function getPendingQueue() {
         try { return JSON.parse(getS('kurdchat_pending_queue_v1') || '[]'); } catch (e) { return []; }
       }
@@ -861,6 +914,7 @@
       const chatSearchInput = document.getElementById('chatSearchInput');
       const publicRoomBanner = document.getElementById('publicRoomBanner');
       const publicRoomMeta = document.getElementById('publicRoomMeta');
+      const clearChatBtn = document.getElementById('clearChatBtn');
       const blockPeerBtn = document.getElementById('blockPeerBtn');
       const startAudioBtn = document.getElementById('startAudioBtn');
       const startVideoBtn = document.getElementById('startVideoBtn');
@@ -1452,6 +1506,7 @@
           feedAlertDot?.classList.remove('hidden');
           playTone(1046, 1318, 0.25); if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
           const senderProfile = remoteProfiles.find(p => p.id === payload.fromId) || { id: payload.fromId, name: payload.fromName || 'هاوڕێ', city: 'کوردستان', email: '', avatar_url: '', gender: '', birth_date: '', letter: (payload.fromName || 'ک').trim().charAt(0) || 'ک' };
+          await showExternalAlert('❤️ دڵێکی نوێ لە کورد چات', `${senderProfile.name} دڵی بۆ ناردیت`, 'kurdchat-like', { peerId: senderProfile.id });
           await openChat(senderProfile); addMsg(`❤️ ${senderProfile.name} دڵی بۆ ناردیت`, 'system-heart');
         }).subscribe();
       }
@@ -1587,7 +1642,8 @@
         const list = remoteProfiles.filter(u => !isBlockedUser(u) && (!q || u.name.toLowerCase().includes(q)));
         if (!list.length) { chatListContainer.innerHTML = '<p style="color:#9ca3af;text-align:center;margin-top:24px;font-size:13.5px;">هیچ کەس نەدۆزرایەوە.</p>'; return; }
         const enriched = list.map(u => {
-          const lastMsg = allRecentMessages.find(m => isMessageForActiveChat(m, me, u)) || null;
+          const cutoff = getClearCutoff(u);
+          const lastMsg = allRecentMessages.find(m => isMessageForActiveChat(m, me, u) && new Date(m.created_at).getTime() > cutoff) || null;
           const gotHeart = receivedLikeFromIds.has(u.id);
           return { user: u, lastMsg, gotHeart, ts: lastMsg ? new Date(lastMsg.created_at).getTime() : (gotHeart ? 1 : 0) };
         });
@@ -1721,14 +1777,26 @@
             const isPublic = m.receiver_name === PUBLIC_ROOM_RECEIVER;
             const isIncomingToMe = !sameText(m.sender_email, me.email) && (isPublic || sameText(m.receiver_name, me.name) || sameText(m.receiver_name, me.email));
             const chatVisible = document.getElementById('chatScreen').classList.contains('active');
+            const senderProfile = remoteProfiles.find(p => sameText(p.email, m.sender_email));
+            const senderName = senderProfile?.name || m.sender_email || 'هاوڕێ';
+            if (isIncomingToMe) {
+              playMessageRing();
+              await showExternalAlert(
+                isPublic ? `🌐 ژووری گشتی • ${senderName}` : `💬 ${senderName}`,
+                formatMsgPreview(m.body) || 'نامەیەکی نوێ',
+                isPublic ? 'kurdchat-public' : `kurdchat-msg-${m.sender_email}`,
+                { isPublic, senderEmail: m.sender_email }
+              );
+            }
             if (chatVisible && active && isMessageForActiveChat(m, me, active)) {
+              const msgTime = m.created_at ? new Date(m.created_at).getTime() : Date.now();
+              if (msgTime <= getClearCutoff(active)) return;
               const type = sameText(m.sender_email, me.email) ? 'sent' : 'received';
               const exists = [...chatMessages.querySelectorAll('.msg')].some(el => el.dataset.msgId === String(m.id));
-              const senderProfile = remoteProfiles.find(p => sameText(p.email, m.sender_email));
-              const senderLabel = active.isPublicRoom ? (type === 'sent' ? (me.name || 'تۆ') : (senderProfile?.name || m.sender_email || 'هاوڕێ')) : null;
+              const senderLabel = active.isPublicRoom ? (type === 'sent' ? (me.name || 'تۆ') : senderName) : null;
               if (!exists) addMsg(m.body, type, Boolean(m.is_read), m.created_at, m.id, senderLabel);
-              if (type === 'received') { typingIndicator.textContent = ''; playMessageRing(); if (!isPublic && m.sender_email) await markMessagesRead(m.sender_email, me.name); }
-            } else if (isIncomingToMe) { playMessageRing(); chatUnreadDot.classList.remove('hidden'); }
+              if (type === 'received') { typingIndicator.textContent = ''; if (!isPublic && m.sender_email) await markMessagesRead(m.sender_email, me.name); }
+            } else if (isIncomingToMe) { chatUnreadDot.classList.remove('hidden'); }
           })
           .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: TABLE_NAME }, payload => {
             const m = payload.new; if (!m || m.id == null) return;
@@ -1753,9 +1821,11 @@
         } else {
           chatOnlineStatus.textContent = onlineUserIds.has(active?.id) ? 'ئۆنلاین' : 'ئۆفلاین';
         }
+        const cutoff = getClearCutoff(active);
         (data || [])
           .filter(m => !(m.sender_email && blocked.has(`email:${normalizeEmail(m.sender_email)}`)))
           .filter(m => isMessageForActiveChat(m, me, active))
+          .filter(m => (m.created_at ? new Date(m.created_at).getTime() : 0) > cutoff)
           .forEach(m => {
             const isSent = sameText(m.sender_email, me.email);
             const senderProfile = remoteProfiles.find(p => sameText(p.email, m.sender_email));
@@ -1784,6 +1854,20 @@
 
       publicRoomBanner?.addEventListener('click', () => {
         openChat({ id: PUBLIC_ROOM_RECEIVER, name: 'ژووری چاتی گشتی', isPublicRoom: true, letter: '🌐' });
+      });
+
+      clearChatBtn?.addEventListener('click', async () => {
+        if (!active) return;
+        const ok = await askConfirm(
+          'پاککردنەوەی چات لە لای خۆت',
+          `نامەکانی ${active.name} تەنها لە شاشەی تۆ دەسڕدرێنەوە (لە لای بەرامبەر نامێنێت).`,
+          'پاککردنەوە'
+        );
+        if (!ok) return;
+        setClearCutoff(active, Date.now());
+        chatMessages.innerHTML = '';
+        renderChatList();
+        addMsg('مێژووی ئەم چاتە لە لای تۆ پاککرایەوە.', 'error');
       });
 
       blockPeerBtn?.addEventListener('click', async () => {
@@ -1832,7 +1916,6 @@
         chatImageFile.value = '';
       });
 
-      // Voice Note Recording
       let mediaRecorder = null, audioChunks = [], isRecordingAudio = false;
       voiceNoteBtn?.addEventListener('click', async () => {
         if (!active) return;
@@ -1952,7 +2035,15 @@
           incomingCallerAvatar.innerHTML = caller.avatar_url ? `<img src="${escapeHtml(caller.avatar_url)}" alt="${escapeHtml(caller.name)}">` : escapeHtml(caller.letter);
           if (incomingSub) incomingSub.textContent = pendingCallType === 'audio' ? 'Incoming • دەیەوێت بە دەنگ قسەت لەگەڵ بکات' : 'Incoming • دەیەوێت بە ڤیدیۆ قسەت لەگەڵ بکات';
           incomingCallBanner.classList.remove('hidden');
-          if (isNewCall) startIncomingRingTone();
+          if (isNewCall) {
+            startIncomingRingTone();
+            await showExternalAlert(
+              pendingCallType === 'audio' ? '📞 پەیوەندیی دەنگیی هاتوو' : '📹 پەیوەندیی ڤیدیۆیی هاتوو',
+              `${caller.name} پەیوەندیت پێوە دەکات`,
+              'kurdchat-call',
+              { callFromId: fromId }
+            );
+          }
         } else if (payload.type === 'answer' && peerConnection) {
           clearRingRetry(); stopIncomingRingTone();
           try { if (!peerConnection.currentRemoteDescription) { await peerConnection.setRemoteDescription(new RTCSessionDescription(payload.sdp)); await flushPendingIce(peerConnection); videoStatus.textContent = 'بەسترا...'; } } catch (e) {}
@@ -2144,6 +2235,12 @@
 
       window.addEventListener('online', () => { syncQueueUI(); document.getElementById('retryQueueBtn')?.click(); });
       window.addEventListener('offline', syncQueueUI);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          fetchRecentMessagesForList();
+          if (active && document.getElementById('chatScreen')?.classList.contains('active')) loadMessages();
+        }
+      });
 
       renderStories(); renderMyAvatar('ک'); renderBlockedUsersList(); syncQueueUI();
       const cachedBirth = getS('kurdchat_birth_date'); if (cachedBirth && myBirthDateInput) myBirthDateInput.value = cachedBirth;
