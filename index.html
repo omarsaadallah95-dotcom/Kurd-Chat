@@ -279,6 +279,38 @@
     .blocked-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #121c17; border: 1px solid rgba(239, 68, 68, 0.25); font-size: 12.5px; }
     .unblock-mini-btn { border: 0; border-radius: 8px; background: #22c55e; color: #041109; font-weight: 800; padding: 4px 10px; font-size: 11.5px; cursor: pointer; }
 
+    /* Admin Panel Styles */
+    .admin-panel-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #0d1611;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      text-align: right;
+    }
+    .admin-user-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      border-radius: 10px;
+      background: #121c17;
+      font-size: 12.5px;
+    }
+    .admin-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .admin-btn.ban { background: #ef4444; color: #fff; }
+    .admin-btn.unban { background: #22c55e; color: #041109; }
+    .admin-btn.del { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+
     .video-modal { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: 100vw; background: #000; z-index: 9999; display: flex; overflow: hidden; }
     .video-box { position: relative; height: 100%; width: 100%; max-width: 100%; padding: 0; gap: 0; text-align: center; overflow: hidden; }
     .webrtc-stage { position: fixed; inset: 0; width: 100%; height: 100%; min-height: 0; border-radius: 0; overflow: hidden; background: #000; border: 0; z-index: 1; }
@@ -590,6 +622,15 @@
             <h3 style="color:#fca5a5;font-size:14px;margin-bottom:6px;">بلۆککراوەکان</h3>
             <div id="blockedUsersList" class="blocked-list"></div>
           </div>
+
+          <div id="adminPanelBox" class="admin-panel-box hidden">
+            <h3 style="color:#facc15;font-size:14px;margin-bottom:6px;">🛡 پانێڵی ئەدمین (کۆنتڕۆڵی تەواو)</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+              <button type="button" id="adminRefreshBtn" class="admin-btn unban">نوێکردنەوەی لیست</button>
+              <button type="button" id="adminClearPublicBtn" class="admin-btn del">پاککردنەوەی چاتی گشتی</button>
+            </div>
+            <div id="adminUsersList"></div>
+          </div>
         </section>
       </main>
 
@@ -639,6 +680,8 @@
       const PROFILES_TABLE = 'profiles';
       const LIKES_TABLE = 'profile_likes';
       const POSTS_TABLE = 'posts';
+      const ADMIN_EMAIL = ''; // ئیمەیڵی ئەدمین لێرە بنووسە (بۆ نموونە: 'admin@gmail.com')
+
       const mem = {};
       const getS = k => { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } };
       const setS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } };
@@ -650,6 +693,12 @@
       const normalizeEmail = val => (val || '').replace(/[\u200B-\u200D\uFEFF\s]+/g, '').toLowerCase();
       const isValidEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
       const sameText = (a, b) => (a || '').toString().trim().toLowerCase() === (b || '').toString().trim().toLowerCase();
+
+      let isCurrentUserAdmin = false;
+      function checkIsAdmin(userObj) {
+        const email = normalizeEmail(userObj?.email || '');
+        return Boolean(userObj?.role === 'admin' || (ADMIN_EMAIL && email === normalizeEmail(ADMIN_EMAIL)));
+      }
 
       function urlBase64ToUint8Array(base64String) {
         const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -992,6 +1041,66 @@
         });
       }
 
+      async function refreshAdminPanel() {
+        const box = document.getElementById('adminPanelBox');
+        const listEl = document.getElementById('adminUsersList');
+        if (!box || !listEl) return;
+        if (!isCurrentUserAdmin || !sb) {
+          box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        listEl.innerHTML = '<div style="font-size:12px;color:#9ca3af;">بارکردن...</div>';
+
+        const { data, error } = await sb
+          .from(PROFILES_TABLE)
+          .select('id, name, email, city, role, is_banned')
+          .order('updated_at', { ascending: false })
+          .limit(100);
+
+        if (error || !Array.isArray(data)) {
+          listEl.innerHTML = '<div style="font-size:12px;color:#f87171;">نەتوانرا بەکارهێنەران بهێنرێن.</div>';
+          return;
+        }
+
+        listEl.innerHTML = '';
+        data.forEach(u => {
+          const row = document.createElement('div');
+          row.className = 'admin-user-row';
+          const banned = Boolean(u.is_banned);
+          row.innerHTML = `
+            <div>
+              <strong>${escapeHtml(u.name || 'بێ ناو')}</strong>
+              <div style="font-size:11px;color:#9ca3af;">${escapeHtml(u.email || '')} • ${banned ? '🚫 باندکراو' : 'چالاک'}</div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="admin-btn ${banned ? 'unban' : 'ban'}">${banned ? 'کردنەوە' : 'باند'}</button>
+              <button type="button" class="admin-btn del">سڕینەوە</button>
+            </div>
+          `;
+          row.querySelector('button.ban, button.unban')?.addEventListener('click', async () => {
+            await sb.from(PROFILES_TABLE).update({ is_banned: !banned }).eq('id', u.id);
+            refreshAdminPanel();
+          });
+          row.querySelector('button.del')?.addEventListener('click', async () => {
+            const ok = await askConfirm('سڕینەوەی پڕۆفایل', `پڕۆفایلی ${u.name || u.email} بسڕدرێتەوە؟`);
+            if (!ok) return;
+            await sb.from(PROFILES_TABLE).delete().eq('id', u.id);
+            fetchProfilesFromDb();
+            refreshAdminPanel();
+          });
+          listEl.appendChild(row);
+        });
+      }
+
+      document.getElementById('adminRefreshBtn')?.addEventListener('click', refreshAdminPanel);
+      document.getElementById('adminClearPublicBtn')?.addEventListener('click', async () => {
+        const ok = await askConfirm('پاککردنەوەی چاتی گشتی', 'هەموو نامەکانی ژووری گشتی دەسڕدرێنەوە.');
+        if (!ok) return;
+        await sb.from(TABLE_NAME).delete().eq('receiver_name', PUBLIC_ROOM_RECEIVER);
+        if (active?.isPublicRoom) loadMessages();
+      });
+
       function syncDiscoverGenderButtons() {
         discoverGenderBar?.querySelectorAll('.discover-gender-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.gender === discoverGenderFilter);
@@ -1114,7 +1223,7 @@
 
       function getCurrentUser() {
         try { const u = JSON.parse(getS('kurdchat_curr') || 'null'); if (u && u.id) return u; } catch (e) {}
-        return { id: '', name: 'میوان', email: '', gender: '', birth_date: '' };
+        return { id: '', name: 'میوان', email: '', gender: '', birth_date: '', role: 'user' };
       }
 
       function renderMyAvatar(name) {
@@ -1141,7 +1250,7 @@
         if (id === 'chatListScreen' || id === 'chatScreen') chatUnreadDot.classList.add('hidden');
         if (id === 'likesScreen') renderLikesScreen();
         if (id === 'discoverScreen') { syncDiscoverGenderButtons(); renderDiscover(); }
-        if (id === 'profileScreen') renderBlockedUsersList();
+        if (id === 'profileScreen') { renderBlockedUsersList(); refreshAdminPanel(); }
       }
 
       function syncNavHeartState() { if (navHeartCount) navHeartCount.textContent = String(receivedLikeFromIds.size || 0); }
@@ -1304,6 +1413,7 @@
           const likeKey = `kurdchat_post_liked_${p.id}`;
           const likedByMe = Boolean(getS(likeKey));
           const isOwner = (p.userId && me.id && p.userId === me.id) || (p.authorEmail && me.email && sameText(p.authorEmail, me.email));
+          const canManagePost = isOwner || isCurrentUserAdmin;
           const avatarHtml = p.authorAvatar ? `<img src="${escapeHtml(p.authorAvatar)}" alt="${escapeHtml(p.authorName)}">` : escapeHtml((p.authorName || 'ک').trim().charAt(0) || 'ک');
           const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.imageUrl ? [p.imageUrl] : []);
 
@@ -1318,7 +1428,7 @@
                 </div>
               </div>
               <div class="post-owner-actions">
-                ${isOwner ? `<button type="button" class="edit-post-btn">دەستکاری</button><button type="button" class="delete-post-btn" title="سڕینەوەی پۆست">🗑</button>` : `<button type="button" class="report-post-btn" title="ڕاپۆرت">🚩</button>`}
+                ${canManagePost ? `<button type="button" class="edit-post-btn">دەستکاری</button><button type="button" class="delete-post-btn" title="سڕینەوەی پۆست">🗑</button>` : `<button type="button" class="report-post-btn" title="ڕاپۆرت">🚩</button>`}
               </div>
             </div>
             ${isEditing ? `
@@ -1348,7 +1458,7 @@
             </div>
             <div class="comments-box ${isCommentsOpen ? '' : 'hidden'}">
               ${comments.map((cm, cIdx) => {
-                const canDelComment = isOwner || (cm.author && me.name && sameText(cm.author, me.name));
+                const canDelComment = canManagePost || (cm.author && me.name && sameText(cm.author, me.name));
                 return `<div class="comment-item"><div><strong>${escapeHtml(cm.author)}:</strong><span>${escapeHtml(cm.text)}</span></div>${canDelComment ? `<button type="button" class="comment-del-btn" data-cidx="${cIdx}" title="سڕینەوەی کۆمێنت">✕</button>` : ''}</div>`;
               }).join('')}
               <div class="comment-form">
@@ -1550,11 +1660,13 @@
         const gender = normalizeGender(myGenderInput?.value || user?.gender);
         const birthDate = (myBirthDateInput?.value || user?.birth_date || getS('kurdchat_birth_date') || '').trim();
         if (birthDate && myBirthDateInput) myBirthDateInput.value = birthDate; if (birthDate) setS('kurdchat_birth_date', birthDate);
+        isCurrentUserAdmin = checkIsAdmin(user);
         authScreen.classList.add('hidden'); mainApp.classList.remove('hidden');
         if (!appOpenedOnce) { showScreen('feedScreen'); appOpenedOnce = true; }
-        document.getElementById('myNameDisplay').textContent = name; document.getElementById('myNameInput').value = name;
+        document.getElementById('myNameDisplay').textContent = name + (isCurrentUserAdmin ? ' 🛡' : '');
+        document.getElementById('myNameInput').value = name;
         document.getElementById('myCityDisplay').textContent = `${formatIdentityMeta(city, gender, birthDate)} • ئۆنلاین`;
-        renderMyAvatar(name); renderBlockedUsersList(); syncQueueUI();
+        renderMyAvatar(name); renderBlockedUsersList(); refreshAdminPanel(); syncQueueUI();
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
         registerPushSubscription(user.id);
         upsertProfileToDb({ ...user, gender, birth_date: birthDate }).then(() => {
@@ -1566,13 +1678,19 @@
 
       async function syncAuthSessionToApp(session) {
         const sessUser = session?.user; if (!sessUser || !sb) return;
-        let { data: prof } = await sb.from(PROFILES_TABLE).select('id, email, name, city, gender, birth_date, bio, avatar_url').eq('id', sessUser.id).maybeSingle();
+        let { data: prof } = await sb.from(PROFILES_TABLE).select('id, email, name, city, gender, birth_date, bio, avatar_url, role, is_banned').eq('id', sessUser.id).maybeSingle();
         if (!prof) ({ data: prof } = await sb.from(PROFILES_TABLE).select('id, email, name, city, bio, avatar_url').eq('id', sessUser.id).maybeSingle());
+        if (prof?.is_banned) {
+          authError.textContent = 'هەژمارەکەت لەلایەن ئەدمینەوە ڕاگیراوە.';
+          await sb.auth.signOut().catch(() => {});
+          return;
+        }
         const email = normalizeEmail(sessUser.email);
         const metaName = sessUser.user_metadata?.full_name || sessUser.user_metadata?.name || (email ? email.split('@')[0] : 'هاوڕێ');
         const gender = normalizeGender(prof?.gender || sessUser.user_metadata?.gender);
         const birthDate = (prof?.birth_date || sessUser.user_metadata?.birth_date || getS('kurdchat_birth_date') || '').trim();
-        const u = { id: sessUser.id, name: prof?.name || metaName, email, gender, birth_date: birthDate };
+        const role = prof?.role || 'user';
+        const u = { id: sessUser.id, name: prof?.name || metaName, email, gender, birth_date: birthDate, role };
         setS('kurdchat_curr', JSON.stringify(u)); if (birthDate) setS('kurdchat_birth_date', birthDate);
         if (prof?.city) document.getElementById('myCityInput').value = prof.city;
         if (gender && myGenderInput) myGenderInput.value = gender;
@@ -1615,7 +1733,7 @@
           const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name, gender, birth_date: birthDate } } });
           if (error) { authError.textContent = 'هەڵە: ' + error.message; return; }
           if (myGenderInput) myGenderInput.value = gender; if (myBirthDateInput) myBirthDateInput.value = birthDate; if (birthDate) setS('kurdchat_birth_date', birthDate);
-          if (data.user?.id && data.session) { const u = { id: data.user.id, name, email, gender, birth_date: birthDate }; setS('kurdchat_curr', JSON.stringify(u)); await upsertProfileToDb(u); appOpenedOnce = false; openApp(u); }
+          if (data.user?.id && data.session) { const u = { id: data.user.id, name, email, gender, birth_date: birthDate, role: 'user' }; setS('kurdchat_curr', JSON.stringify(u)); await upsertProfileToDb(u); appOpenedOnce = false; openApp(u); }
           else authError.textContent = 'هەژمار دروست کرا؛ ئیمەیڵەکەت پشتڕاست بکەرەوە.';
         } else {
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
@@ -1629,7 +1747,7 @@
         if (likesChannel && sb) { sb.removeChannel(likesChannel); likesChannel = null; }
         if (presenceChannel && sb) { sb.removeChannel(presenceChannel); presenceChannel = null; }
         if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
-        delS('kurdchat_curr'); active = null; appOpenedOnce = false; mainApp.classList.add('hidden'); authScreen.classList.remove('hidden');
+        delS('kurdchat_curr'); isCurrentUserAdmin = false; active = null; appOpenedOnce = false; mainApp.classList.add('hidden'); authScreen.classList.remove('hidden');
       });
 
       changeAvatarBtn.addEventListener('click', () => avatarFile.click()); myAvatar.addEventListener('click', () => avatarFile.click());
@@ -1795,7 +1913,7 @@
             copyBtn.addEventListener('click', () => { navigator.clipboard?.writeText(content).catch(() => {}); copyBtn.textContent = 'کۆپی کرا'; setTimeout(() => { copyBtn.textContent = 'کۆپی'; }, 1000); });
             meta.appendChild(copyBtn);
           }
-          if (type === 'sent' && msgId != null && sb) {
+          if ((type === 'sent' || isCurrentUserAdmin) && msgId != null && sb) {
             const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'msg-action'; delBtn.textContent = 'سڕینەوە';
             delBtn.addEventListener('click', async () => { const { error } = await sb.from(TABLE_NAME).delete().eq('id', msgId); if (!error) d.remove(); });
             meta.appendChild(delBtn);
@@ -2293,7 +2411,9 @@
         const gender = normalizeGender(myGenderInput?.value) || 'male'; const birthDate = (myBirthDateInput?.value || getS('kurdchat_birth_date') || '').trim();
         if (birthDate) setS('kurdchat_birth_date', birthDate); else delS('kurdchat_birth_date');
         const curr = getCurrentUser(); const updatedUser = { ...curr, name, gender, birth_date: birthDate };
-        setS('kurdchat_curr', JSON.stringify(updatedUser)); document.getElementById('myNameDisplay').textContent = name; renderMyAvatar(name);
+        setS('kurdchat_curr', JSON.stringify(updatedUser));
+        document.getElementById('myNameDisplay').textContent = name + (isCurrentUserAdmin ? ' 🛡' : '');
+        renderMyAvatar(name);
         document.getElementById('myCityDisplay').textContent = `${formatIdentityMeta(city, gender, birthDate)} • ئۆنلاین`;
         const { error } = await upsertProfileToDb(updatedUser); await fetchProfilesFromDb(); subscribePresence(updatedUser);
         const s = document.getElementById('saveStatus'); s.textContent = error ? ('هەڵە: ' + error.message) : 'پاشەکەوت کرا و بڵاو بووەوە.'; setTimeout(() => { s.textContent = ''; }, 2500);
@@ -2365,7 +2485,7 @@
   </button>
 
   <script>
-    if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=53').catch(() => {}); }); }
+    if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=54').catch(() => {}); }); }
     let deferredPrompt; const installBtn = document.getElementById('install-kurd-chat');
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; if (installBtn) installBtn.style.display = 'block'; });
     installBtn?.addEventListener('click', async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; installBtn.style.display = 'none'; });
