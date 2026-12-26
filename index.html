@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <link rel="manifest" href="./manifest.json?v=51">
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png.JPEG?v=51">
-  <link rel="icon" type="image/jpeg" sizes="512x512" href="./icon-512.png.JPEG?v=51">
+  <link rel="manifest" href="./manifest.json?v=52">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png.JPEG?v=52">
+  <link rel="icon" type="image/jpeg" sizes="512x512" href="./icon-512.png.JPEG?v=52">
   <meta name="theme-color" content="#16a34a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -216,15 +216,16 @@
     .conv-preview.unread { color: #ecfdf5; font-weight: 700; }
     .conv-unread-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
 
-    .chat-header-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #0d1411; border-bottom: 1px solid rgba(34, 197, 94, 0.2); flex-shrink: 0; }
-    .chat-user-info { display: flex; align-items: center; gap: 10px; flex: 1; margin: 0 8px; min-width: 0; }
-    .chat-user-info h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+    .chat-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: #0d1411; border-bottom: 1px solid rgba(34, 197, 94, 0.2); flex-shrink: 0; }
+    .chat-user-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; overflow: hidden; }
+    .chat-user-text { min-width: 0; overflow: hidden; text-align: right; }
+    .chat-user-info h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; line-height: 1.25; }
     .mini-avatar { width: 36px; height: 36px; border-radius: 50%; background: #22c55e; color: #041109; display: flex; align-items: center; justify-content: center; font-weight: 800; overflow: hidden; flex-shrink: 0; }
     .mini-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
-    .chat-user-info span { font-size: 11px; color: #4ade80; }
+    .chat-user-info span { display: block; font-size: 11px; color: #4ade80; }
     .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.1); color: #fff; cursor: pointer; flex-shrink: 0; }
     .video-call-btn { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); padding: 6px 9px; border-radius: 999px; cursor: pointer; flex-shrink: 0; font-size: 12px; }
-    .block-btn { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); padding: 6px 9px; border-radius: 999px; cursor: pointer; flex-shrink: 0; font-size: 11.5px; font-weight: 700; }
+    .block-btn { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); padding: 6px 9px; border-radius: 999px; cursor: pointer; flex-shrink: 0; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
     .chat-messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; -webkit-overflow-scrolling: touch; }
     .msg { position: relative; max-width: 78%; padding: 9px 13px; border-radius: 15px; font-size: 14px; word-break: break-word; }
     .msg-sender-tag { font-size: 10.5px; font-weight: 800; color: #86efac; margin-bottom: 3px; }
@@ -329,7 +330,7 @@
 
     <section id="authScreen" class="auth-screen">
       <div class="brand-box">
-        <div class="brand-logo"><img src="./icon-512.png.JPEG?v=51" alt="Kurd Chat"></div>
+        <div class="brand-logo"><img src="./icon-512.png.JPEG?v=52" alt="Kurd Chat"></div>
         <h1>کورد چات</h1>
         <p>چات و یەکترناسینی ڕاستەوخۆی کوردستان</p>
       </div>
@@ -466,12 +467,12 @@
             <button type="button" id="backToChatList" class="icon-btn">→</button>
             <div class="chat-user-info">
               <div class="mini-avatar" id="chatAvatar">ک</div>
-              <div>
+              <div class="chat-user-text">
                 <h3 id="chatUserName">هیچ کەس هەڵنەبژێردراوە</h3>
                 <span id="chatOnlineStatus">ئۆنلاین</span>
               </div>
             </div>
-            <div style="display:flex; gap:5px; align-items:center;" id="chatHeaderActions">
+            <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;" id="chatHeaderActions">
               <button type="button" id="blockPeerBtn" class="block-btn">بلۆک</button>
               <button type="button" id="startAudioBtn" class="video-call-btn">📞</button>
               <button type="button" id="startVideoBtn" class="video-call-btn">📹</button>
@@ -1379,7 +1380,7 @@
       function renderChatList() {
         if (!chatListContainer) return;
         const me = getCurrentUser(); const q = (chatSearchInput?.value || '').trim().toLowerCase();
-        const list = remoteProfiles.filter(u => !isBlockedUser(u) && (!q || u.name.toLowerCase().includes(q) || u.city.toLowerCase().includes(q)));
+        const list = remoteProfiles.filter(u => !isBlockedUser(u) && (!q || u.name.toLowerCase().includes(q)));
         if (!list.length) { chatListContainer.innerHTML = '<p style="color:#9ca3af;text-align:center;margin-top:24px;font-size:13.5px;">هیچ کەس نەدۆزرایەوە.</p>'; return; }
         const enriched = list.map(u => {
           const lastMsg = allRecentMessages.find(m => isMessageForActiveChat(m, me, u)) || null;
@@ -1392,8 +1393,7 @@
           const isOnline = onlineUserIds.has(u.id);
           const row = document.createElement('div'); row.className = 'conv-row';
           const avatarHtml = u.avatar_url ? `<img src="${escapeHtml(u.avatar_url)}" alt="${escapeHtml(u.name)}">` : escapeHtml(u.letter);
-          const metaText = formatIdentityMeta(u.city, u.gender, u.birth_date);
-          let preview = gotHeart ? '❤️ دڵی بۆ ناردیت' : `${isOnline ? 'ئۆنلاین' : 'ئۆفلاین'} • ${metaText}`;
+          let preview = gotHeart ? '❤️ دڵی بۆ ناردیت' : (isOnline ? 'ئۆنلاین' : 'ئۆفلاین');
           let timeStr = '', isUnread = gotHeart;
           if (lastMsg) {
             const fromMe = sameText(lastMsg.sender_email, me.email);
@@ -1530,7 +1530,7 @@
           blockPeerBtn.classList.add('hidden'); startAudioBtn.classList.add('hidden'); startVideoBtn.classList.add('hidden');
         } else {
           chatAvatar.innerHTML = u.avatar_url ? `<img src="${escapeHtml(u.avatar_url)}" alt="${escapeHtml(u.name)}">` : escapeHtml(u.letter);
-          document.getElementById('chatUserName').textContent = `${u.name} • ${formatIdentityMeta(u.city, u.gender, u.birth_date)}`;
+          document.getElementById('chatUserName').textContent = u.name;
           blockPeerBtn.classList.remove('hidden'); startAudioBtn.classList.remove('hidden'); startVideoBtn.classList.remove('hidden');
           blockPeerBtn.textContent = isBlockedUser(u) ? 'کردنەوە' : 'بلۆک';
         }
@@ -1592,16 +1592,72 @@
       document.getElementById('sendChatBtn').addEventListener('click', sendMsg);
       chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
 
-      const videoModal = document.getElementById('videoModal'); const localVideo = document.getElementById('localVideo'); const remoteVideo = document.getElementById('remoteVideo');
-      const videoStatus = document.getElementById('videoStatus'); const toggleMicBtn = document.getElementById('toggleMicBtn'); const toggleCamBtn = document.getElementById('toggleCamBtn'); const switchCamBtn = document.getElementById('switchCamBtn');
-      const incomingCallBanner = document.getElementById('incomingCallBanner'); const incomingCallerName = document.getElementById('incomingCallerName'); const incomingCallerAvatar = document.getElementById('incomingCallerAvatar');
-      const incomingSub = document.querySelector('#incomingCallBanner .incoming-sub'); const acceptCallBtn = document.getElementById('acceptCallBtn'); const declineCallBtn = document.getElementById('declineCallBtn');
-      const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
-      let peerConnection = null, localStream = null, callPeerId = null, pendingOffer = null, pendingCallType = 'video', pendingIceCandidates = [], micMuted = false, camMuted = false, callTimerInterval = null, callSeconds = 0;
+      // WebRTC Audio & Video Calling with TURN Server Support
+      const videoModal = document.getElementById('videoModal');
+      const localVideo = document.getElementById('localVideo');
+      const remoteVideo = document.getElementById('remoteVideo');
+      const videoStatus = document.getElementById('videoStatus');
+      const toggleMicBtn = document.getElementById('toggleMicBtn');
+      const toggleCamBtn = document.getElementById('toggleCamBtn');
+      const switchCamBtn = document.getElementById('switchCamBtn');
+      const incomingCallBanner = document.getElementById('incomingCallBanner');
+      const incomingCallerName = document.getElementById('incomingCallerName');
+      const incomingCallerAvatar = document.getElementById('incomingCallerAvatar');
+      const incomingSub = document.querySelector('#incomingCallBanner .incoming-sub');
+      const acceptCallBtn = document.getElementById('acceptCallBtn');
+      const declineCallBtn = document.getElementById('declineCallBtn');
 
-      function startCallTimer() { stopCallTimer(); callSeconds = 0; callTimerInterval = setInterval(() => { callSeconds += 1; videoStatus.textContent = `پەیوەندی چالاکە • ${String(Math.floor(callSeconds / 60)).padStart(2, '0')}:${String(callSeconds % 60).padStart(2, '0')}`; }, 1000); }
-      function stopCallTimer() { if (callTimerInterval) { clearInterval(callTimerInterval); callTimerInterval = null; } callSeconds = 0; }
-      function clearRingRetry() { if (ringRetryTimer) { clearInterval(ringRetryTimer); ringRetryTimer = null; } }
+      const rtcConfig = {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          {
+            urls: [
+              'turn:openrelay.metered.ca:80',
+              'turn:openrelay.metered.ca:443',
+              'turn:openrelay.metered.ca:443?transport=tcp'
+            ],
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+          }
+        ],
+        iceCandidatePoolSize: 10
+      };
+
+      let peerConnection = null;
+      let localStream = null;
+      let callPeerId = null;
+      let pendingOffer = null;
+      let pendingCallType = 'video';
+      let pendingIceCandidates = [];
+      let micMuted = false;
+      let camMuted = false;
+      let callTimerInterval = null;
+      let callSeconds = 0;
+
+      function startCallTimer() {
+        stopCallTimer();
+        callSeconds = 0;
+        callTimerInterval = setInterval(() => {
+          callSeconds += 1;
+          videoStatus.textContent = `پەیوەندی چالاکە • ${String(Math.floor(callSeconds / 60)).padStart(2, '0')}:${String(callSeconds % 60).padStart(2, '0')}`;
+        }, 1000);
+      }
+
+      function stopCallTimer() {
+        if (callTimerInterval) {
+          clearInterval(callTimerInterval);
+          callTimerInterval = null;
+        }
+        callSeconds = 0;
+      }
+
+      function clearRingRetry() {
+        if (ringRetryTimer) {
+          clearInterval(ringRetryTimer);
+          ringRetryTimer = null;
+        }
+      }
 
       async function handleIncomingSignalPayload(payload, myUserId) {
         if (!payload || payload.to !== myUserId) return;
@@ -1610,51 +1666,125 @@
           if (callPeerId && callPeerId !== fromId && peerConnection) return;
           const caller = remoteProfiles.find(p => p.id === fromId) || { id: fromId, name: payload.fromName || 'هاوڕێ', avatar_url: '', letter: (payload.fromName || 'ک').trim().charAt(0) || 'ک' };
           if (isBlockedUser(caller)) return;
-          const isNewCall = !pendingOffer && !peerConnection; callPeerId = fromId; pendingOffer = payload.sdp; pendingCallType = payload.callType === 'audio' ? 'audio' : 'video';
-          incomingCallerName.textContent = caller.name; incomingCallerAvatar.innerHTML = caller.avatar_url ? `<img src="${escapeHtml(caller.avatar_url)}" alt="${escapeHtml(caller.name)}">` : escapeHtml(caller.letter);
+          const isNewCall = !pendingOffer && !peerConnection;
+          callPeerId = fromId;
+          pendingOffer = payload.sdp;
+          pendingCallType = payload.callType === 'audio' ? 'audio' : 'video';
+          incomingCallerName.textContent = caller.name;
+          incomingCallerAvatar.innerHTML = caller.avatar_url ? `<img src="${escapeHtml(caller.avatar_url)}" alt="${escapeHtml(caller.name)}">` : escapeHtml(caller.letter);
           if (incomingSub) incomingSub.textContent = pendingCallType === 'audio' ? 'Incoming • دەیەوێت بە دەنگ قسەت لەگەڵ بکات' : 'Incoming • دەیەوێت بە ڤیدیۆ قسەت لەگەڵ بکات';
-          incomingCallBanner.classList.remove('hidden'); if (isNewCall) startIncomingRingTone();
+          incomingCallBanner.classList.remove('hidden');
+          if (isNewCall) startIncomingRingTone();
         } else if (payload.type === 'answer' && peerConnection) {
-          clearRingRetry(); stopIncomingRingTone();
-          if (!peerConnection.currentRemoteDescription) { await peerConnection.setRemoteDescription(new RTCSessionDescription(payload.sdp)); await flushPendingIce(peerConnection); videoStatus.textContent = 'بەسترا...'; }
+          clearRingRetry();
+          stopIncomingRingTone();
+          try {
+            if (!peerConnection.currentRemoteDescription) {
+              await peerConnection.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+              await flushPendingIce(peerConnection);
+              videoStatus.textContent = 'بەسترا...';
+            }
+          } catch (e) {}
         } else if (payload.type === 'ice' && payload.candidate) {
-          if (peerConnection && peerConnection.remoteDescription) { try { await peerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch (e) {} } else pendingIceCandidates.push(payload.candidate);
-        } else if (payload.type === 'hangup' || payload.type === 'decline') endCall(false);
+          if (peerConnection && peerConnection.remoteDescription) {
+            try { await peerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch (e) {}
+          } else {
+            pendingIceCandidates.push(payload.candidate);
+          }
+        } else if (payload.type === 'hangup' || payload.type === 'decline') {
+          endCall(false);
+        }
       }
 
       async function sendSignal(targetUserId, payload) {
         if (!sb || !targetUserId) return;
-        const me = getCurrentUser(); const messagePayload = { to: targetUserId, from: me.id, ...payload };
-        if (globalCallChannel) await globalCallChannel.send({ type: 'broadcast', event: 'webrtc-signal', payload: messagePayload }).catch(() => {});
+        const me = getCurrentUser();
+        const messagePayload = { to: targetUserId, from: me.id, ...payload };
+        if (globalCallChannel) {
+          await globalCallChannel.send({ type: 'broadcast', event: 'webrtc-signal', payload: messagePayload }).catch(() => {});
+        }
         const ch = sb.channel(`webrtc-${targetUserId}`, { config: { broadcast: { ack: true } } });
-        await new Promise((resolve) => { let settled = false; const done = () => { if (!settled) { settled = true; resolve(); } }; const timer = setTimeout(done, 1200); ch.subscribe((status) => { if (status === 'SUBSCRIBED') { clearTimeout(timer); done(); } }); });
-        await ch.send({ type: 'broadcast', event: 'webrtc-signal', payload: messagePayload }).catch(() => {}); setTimeout(() => { sb.removeChannel(ch); }, 1000);
+        await new Promise((resolve) => {
+          let settled = false;
+          const done = () => { if (!settled) { settled = true; resolve(); } };
+          const timer = setTimeout(done, 1200);
+          ch.subscribe((status) => {
+            if (status === 'SUBSCRIBED') {
+              clearTimeout(timer);
+              done();
+            }
+          });
+        });
+        await ch.send({ type: 'broadcast', event: 'webrtc-signal', payload: messagePayload }).catch(() => {});
+        setTimeout(() => { sb.removeChannel(ch); }, 1000);
       }
 
       async function triggerVoipPush(targetUserId, callerName, callType = 'video') {
-        if (!sb || !targetUserId) return; try { await sb.functions.invoke('smooth-service', { body: { targetUserId, callerName: callerName || 'هاوڕێ', callType } }); } catch (e) {}
+        if (!sb || !targetUserId) return;
+        try {
+          await sb.functions.invoke('smooth-service', { body: { targetUserId, callerName: callerName || 'هاوڕێ', callType } });
+        } catch (e) {}
       }
 
       async function ensureLocalMedia(withVideo = true) {
-        if (localStream) return localStream;
-        localStream = await navigator.mediaDevices.getUserMedia({ video: withVideo ? { facingMode: 'user' } : false, audio: true });
-        localVideo.srcObject = localStream; if (withVideo) await localVideo.play().catch(() => {}); return localStream;
+        if (localStream) {
+          localStream.getTracks().forEach(t => t.stop());
+          localStream = null;
+        }
+        const constraints = {
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+          video: withVideo ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } : false
+        };
+        localStream = await navigator.mediaDevices.getUserMedia(constraints);
+        localVideo.srcObject = localStream;
+        localVideo.muted = true;
+        if (withVideo) await localVideo.play().catch(() => {});
+        return localStream;
       }
 
       async function flushPendingIce(pc) {
         if (!pc || !pc.remoteDescription || !pendingIceCandidates.length) return;
-        const queue = [...pendingIceCandidates]; pendingIceCandidates = [];
-        for (const c of queue) { try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {} }
+        const queue = [...pendingIceCandidates];
+        pendingIceCandidates = [];
+        for (const c of queue) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
+        }
       }
 
       function createPeerConnection(targetUserId) {
-        if (peerConnection) { peerConnection.close(); peerConnection = null; }
+        if (peerConnection) {
+          peerConnection.close();
+          peerConnection = null;
+        }
         const pc = new RTCPeerConnection(rtcConfig);
-        if (localStream) localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-        pc.ontrack = async (event) => { remoteVideo.srcObject = event.streams[0]; await remoteVideo.play().catch(() => {}); startCallTimer(); };
-        pc.onicecandidate = (event) => { if (event.candidate) sendSignal(targetUserId, { type: 'ice', candidate: event.candidate }); };
-        pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected') startCallTimer(); else if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') { stopCallTimer(); videoStatus.textContent = 'پەیوەندی پچڕا'; } };
-        peerConnection = pc; return pc;
+        if (localStream) {
+          localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+        }
+        pc.ontrack = (event) => {
+          const stream = event.streams && event.streams[0] ? event.streams[0] : new MediaStream([event.track]);
+          if (remoteVideo.srcObject !== stream) {
+            remoteVideo.srcObject = stream;
+          }
+          remoteVideo.muted = false;
+          remoteVideo.play().catch(() => {});
+          startCallTimer();
+        };
+        pc.onicecandidate = (event) => {
+          if (event.candidate) sendSignal(targetUserId, { type: 'ice', candidate: event.candidate });
+        };
+        pc.onconnectionstatechange = () => {
+          if (pc.connectionState === 'connected') startCallTimer();
+          else if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+            stopCallTimer();
+            videoStatus.textContent = 'پەیوەندی پچڕا';
+          }
+        };
+        peerConnection = pc;
+        return pc;
       }
 
       function subscribeCallSignaling(myUserId) {
@@ -1662,62 +1792,159 @@
         if (callSignalingChannel) { sb.removeChannel(callSignalingChannel); callSignalingChannel = null; }
         if (globalCallChannel) { sb.removeChannel(globalCallChannel); globalCallChannel = null; }
         callSignalingChannel = sb.channel(`webrtc-${myUserId}`, { config: { broadcast: { ack: true } } });
-        callSignalingChannel.on('broadcast', { event: 'webrtc-signal' }, async ({ payload }) => { await handleIncomingSignalPayload(payload, myUserId); }).subscribe();
+        callSignalingChannel.on('broadcast', { event: 'webrtc-signal' }, async ({ payload }) => {
+          await handleIncomingSignalPayload(payload, myUserId);
+        }).subscribe();
         globalCallChannel = sb.channel('kurdchat-calls');
-        globalCallChannel.on('broadcast', { event: 'webrtc-signal' }, async ({ payload }) => { await handleIncomingSignalPayload(payload, myUserId); }).subscribe();
+        globalCallChannel.on('broadcast', { event: 'webrtc-signal' }, async ({ payload }) => {
+          await handleIncomingSignalPayload(payload, myUserId);
+        }).subscribe();
       }
 
       async function startCall(isVideo = true) {
         if (!active || !active.id || active.isPublicRoom) return;
-        const me = getCurrentUser(); callPeerId = active.id; pendingIceCandidates = []; micMuted = false; camMuted = !isVideo;
-        toggleMicBtn.classList.remove('muted'); toggleCamBtn.classList.toggle('muted', !isVideo);
-        toggleCamBtn.style.display = isVideo ? '' : 'none'; switchCamBtn.style.display = isVideo ? '' : 'none'; localVideo.style.display = isVideo ? '' : 'none'; remoteVideo.style.display = isVideo ? '' : 'none';
-        document.getElementById('videoAvatar').textContent = active.letter; document.getElementById('videoName').textContent = active.name;
-        videoStatus.textContent = isVideo ? 'داوای مۆڵەتی کامێرا و مایک...' : 'داوای مۆڵەتی مایک...'; videoModal.classList.remove('hidden');
+        const me = getCurrentUser();
+        callPeerId = active.id;
+        pendingIceCandidates = [];
+        micMuted = false;
+        camMuted = !isVideo;
+        toggleMicBtn.classList.remove('muted');
+        toggleCamBtn.classList.toggle('muted', !isVideo);
+        toggleCamBtn.style.display = isVideo ? '' : 'none';
+        switchCamBtn.style.display = isVideo ? '' : 'none';
+        localVideo.style.display = isVideo ? '' : 'none';
+        remoteVideo.style.display = '';
+        remoteVideo.muted = false;
+        document.getElementById('videoAvatar').textContent = active.letter;
+        document.getElementById('videoName').textContent = active.name;
+        videoStatus.textContent = isVideo ? 'داوای مۆڵەتی کامێرا و مایک...' : 'داوای مۆڵەتی مایک...';
+        videoModal.classList.remove('hidden');
         try {
-          await ensureLocalMedia(isVideo); const pc = createPeerConnection(callPeerId); const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
-          const callType = isVideo ? 'video' : 'audio'; const sendOffer = () => sendSignal(callPeerId, { type: 'offer', sdp: offer, fromName: me.name, callType });
-          await sendOffer(); await triggerVoipPush(callPeerId, me.name, callType);
-          clearRingRetry(); ringRetryTimer = setInterval(() => { if (peerConnection && !peerConnection.currentRemoteDescription && callPeerId) sendOffer().catch(() => {}); else clearRingRetry(); }, 2000);
+          await ensureLocalMedia(isVideo);
+          const pc = createPeerConnection(callPeerId);
+          const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: isVideo });
+          await pc.setLocalDescription(offer);
+          const callType = isVideo ? 'video' : 'audio';
+          const sendOffer = () => sendSignal(callPeerId, { type: 'offer', sdp: offer, fromName: me.name, callType });
+          await sendOffer();
+          await triggerVoipPush(callPeerId, me.name, callType);
+          clearRingRetry();
+          ringRetryTimer = setInterval(() => {
+            if (peerConnection && !peerConnection.currentRemoteDescription && callPeerId) sendOffer().catch(() => {});
+            else clearRingRetry();
+          }, 2000);
           videoStatus.textContent = 'زەنگ لێ دەدات بۆ بەرامبەر...';
-        } catch (err) { videoStatus.textContent = 'کامێرا یان مایک نەکرایەوە: ' + (err.message || 'مۆڵەت بدە'); }
+        } catch (err) {
+          videoStatus.textContent = 'کامێرا یان مایک نەکرایەوە: ' + (err.message || 'مۆڵەت بدە');
+        }
       }
 
-      startVideoBtn.addEventListener('click', () => startCall(true)); startAudioBtn.addEventListener('click', () => startCall(false));
+      startVideoBtn.addEventListener('click', () => startCall(true));
+      startAudioBtn.addEventListener('click', () => startCall(false));
 
       acceptCallBtn.addEventListener('click', async () => {
-        stopIncomingRingTone(); clearRingRetry(); incomingCallBanner.classList.add('hidden'); if (!callPeerId || !pendingOffer) return;
-        const caller = remoteProfiles.find(p => p.id === callPeerId) || { name: 'هاوڕێ', letter: 'ک' }; const isVideoCall = pendingCallType !== 'audio';
-        toggleCamBtn.style.display = isVideoCall ? '' : 'none'; switchCamBtn.style.display = isVideoCall ? '' : 'none'; localVideo.style.display = isVideoCall ? '' : 'none'; remoteVideo.style.display = isVideoCall ? '' : 'none';
-        document.getElementById('videoAvatar').textContent = caller.letter; document.getElementById('videoName').textContent = caller.name;
-        videoStatus.textContent = isVideoCall ? 'کردنەوەی کامێرا...' : 'کردنەوەی مایک...'; videoModal.classList.remove('hidden');
+        stopIncomingRingTone();
+        clearRingRetry();
+        incomingCallBanner.classList.add('hidden');
+        if (!callPeerId || !pendingOffer) return;
+        const caller = remoteProfiles.find(p => p.id === callPeerId) || { name: 'هاوڕێ', letter: 'ک' };
+        const isVideoCall = pendingCallType !== 'audio';
+        toggleCamBtn.style.display = isVideoCall ? '' : 'none';
+        switchCamBtn.style.display = isVideoCall ? '' : 'none';
+        localVideo.style.display = isVideoCall ? '' : 'none';
+        remoteVideo.style.display = '';
+        remoteVideo.muted = false;
+        document.getElementById('videoAvatar').textContent = caller.letter;
+        document.getElementById('videoName').textContent = caller.name;
+        videoStatus.textContent = isVideoCall ? 'کردنەوەی کامێرا...' : 'کردنەوەی مایک...';
+        videoModal.classList.remove('hidden');
         try {
-          await ensureLocalMedia(isVideoCall); const pc = createPeerConnection(callPeerId); await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer));
-          await flushPendingIce(pc); const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
-          await sendSignal(callPeerId, { type: 'answer', sdp: answer }); pendingOffer = null; videoStatus.textContent = 'بەسترا...';
-        } catch (err) { videoStatus.textContent = 'هەڵە لە وەڵامدانەوە: ' + (err.message || ''); }
+          await ensureLocalMedia(isVideoCall);
+          const pc = createPeerConnection(callPeerId);
+          await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer));
+          await flushPendingIce(pc);
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await sendSignal(callPeerId, { type: 'answer', sdp: answer });
+          pendingOffer = null;
+          videoStatus.textContent = 'بەسترا...';
+        } catch (err) {
+          videoStatus.textContent = 'هەڵە لە وەڵامدانەوە: ' + (err.message || '');
+        }
       });
 
-      declineCallBtn.addEventListener('click', () => { stopIncomingRingTone(); clearRingRetry(); incomingCallBanner.classList.add('hidden'); if (callPeerId) sendSignal(callPeerId, { type: 'decline' }); pendingOffer = null; pendingCallType = 'video'; pendingIceCandidates = []; callPeerId = null; });
-      toggleMicBtn.addEventListener('click', () => { if (!localStream) return; micMuted = !micMuted; localStream.getAudioTracks().forEach(t => { t.enabled = !micMuted; }); toggleMicBtn.classList.toggle('muted', micMuted); });
-      toggleCamBtn.addEventListener('click', () => { if (!localStream) return; camMuted = !camMuted; localStream.getVideoTracks().forEach(t => { t.enabled = !camMuted; }); toggleCamBtn.classList.toggle('muted', camMuted); });
+      declineCallBtn.addEventListener('click', () => {
+        stopIncomingRingTone();
+        clearRingRetry();
+        incomingCallBanner.classList.add('hidden');
+        if (callPeerId) sendSignal(callPeerId, { type: 'decline' });
+        pendingOffer = null;
+        pendingCallType = 'video';
+        pendingIceCandidates = [];
+        callPeerId = null;
+      });
+
+      toggleMicBtn.addEventListener('click', () => {
+        if (!localStream) return;
+        micMuted = !micMuted;
+        localStream.getAudioTracks().forEach(t => { t.enabled = !micMuted; });
+        toggleMicBtn.classList.toggle('muted', micMuted);
+      });
+
+      toggleCamBtn.addEventListener('click', () => {
+        if (!localStream) return;
+        camMuted = !camMuted;
+        localStream.getVideoTracks().forEach(t => { t.enabled = !camMuted; });
+        toggleCamBtn.classList.toggle('muted', camMuted);
+      });
+
       switchCamBtn.addEventListener('click', async () => {
         if (!localStream || !navigator.mediaDevices?.getUserMedia) return;
-        const currentTrack = localStream.getVideoTracks()[0]; const nextFacing = currentTrack?.getSettings?.().facingMode === 'environment' ? 'user' : 'environment';
+        const currentTrack = localStream.getVideoTracks()[0];
+        const nextFacing = currentTrack?.getSettings?.().facingMode === 'environment' ? 'user' : 'environment';
         try {
-          const newStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: nextFacing }, audio: false }); const newVideoTrack = newStream.getVideoTracks()[0];
-          if (peerConnection) { const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video'); if (sender) await sender.replaceTrack(newVideoTrack); }
-          if (currentTrack) { localStream.removeTrack(currentTrack); currentTrack.stop(); }
-          localStream.addTrack(newVideoTrack); localVideo.srcObject = localStream; await localVideo.play().catch(() => {}); localVideo.style.transform = nextFacing === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
+          const newStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: nextFacing }, audio: false });
+          const newVideoTrack = newStream.getVideoTracks()[0];
+          if (peerConnection) {
+            const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+            if (sender) await sender.replaceTrack(newVideoTrack);
+          }
+          if (currentTrack) {
+            localStream.removeTrack(currentTrack);
+            currentTrack.stop();
+          }
+          localStream.addTrack(newVideoTrack);
+          localVideo.srcObject = localStream;
+          await localVideo.play().catch(() => {});
+          localVideo.style.transform = nextFacing === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
         } catch (e) {}
       });
 
       function endCall(notifyPeer = true) {
-        stopIncomingRingTone(); clearRingRetry(); stopCallTimer(); if (notifyPeer && callPeerId) sendSignal(callPeerId, { type: 'hangup' });
-        if (peerConnection) { peerConnection.close(); peerConnection = null; } if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-        localVideo.srcObject = null; remoteVideo.srcObject = null; pendingOffer = null; pendingCallType = 'video'; pendingIceCandidates = []; callPeerId = null;
-        toggleCamBtn.style.display = ''; switchCamBtn.style.display = ''; localVideo.style.display = ''; remoteVideo.style.display = '';
-        incomingCallBanner.classList.add('hidden'); videoModal.classList.add('hidden');
+        stopIncomingRingTone();
+        clearRingRetry();
+        stopCallTimer();
+        if (notifyPeer && callPeerId) sendSignal(callPeerId, { type: 'hangup' });
+        if (peerConnection) {
+          peerConnection.close();
+          peerConnection = null;
+        }
+        if (localStream) {
+          localStream.getTracks().forEach(t => t.stop());
+          localStream = null;
+        }
+        localVideo.srcObject = null;
+        remoteVideo.srcObject = null;
+        pendingOffer = null;
+        pendingCallType = 'video';
+        pendingIceCandidates = [];
+        callPeerId = null;
+        toggleCamBtn.style.display = '';
+        switchCamBtn.style.display = '';
+        localVideo.style.display = '';
+        remoteVideo.style.display = '';
+        incomingCallBanner.classList.add('hidden');
+        videoModal.classList.add('hidden');
       }
       document.getElementById('endVideoBtn').addEventListener('click', () => endCall(true));
 
@@ -1765,7 +1992,7 @@
   </button>
 
   <script>
-    if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=52').catch(() => {}); }); }
+    if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=53').catch(() => {}); }); }
     let deferredPrompt; const installBtn = document.getElementById('install-kurd-chat');
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; if (installBtn) installBtn.style.display = 'block'; });
     installBtn?.addEventListener('click', async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; installBtn.style.display = 'none'; });
